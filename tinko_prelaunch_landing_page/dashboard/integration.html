@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Integration — Tinko</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Fonts & Icons -->
+  <link rel="stylesheet" href="../assets/css/plus-jakarta-sans.css">
+  <link rel="stylesheet" href="../assets/vendor/phosphor/phosphor.css">
+  <link rel="stylesheet" href="../assets/css/tailwind.css">
+
+  <style>
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* step-badge left here in case you reuse it elsewhere */
+    .step-badge {
+      /* This @apply only works if Tailwind is compiled in your build step */
+      /* @apply w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold; */
+    }
+  </style>
+</head>
+
+<body class="min-h-screen p-4 md:p-8">
+  <!-- Header -->
+  <header class="max-w-7xl mx-auto mb-8">
+    <div class="bg-white border border-slate-200 rounded-xl px-6 py-4 flex items-center justify-between shadow-sm">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-tinko-blue rounded-lg flex items-center justify-center text-white font-bold text-xl">
+          T
+        </div>
+        <span class="font-extrabold tracking-tight text-tinko-blue text-xl">Tinko.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="dashboard-preview.html"
+          class="text-slate-500 hover:text-tinko-blue text-sm font-medium flex items-center gap-2 transition">
+          <i class="ph-bold ph-squares-four"></i> Dashboard
+        </a>
+        <button onclick="logout()"
+          class="px-5 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-semibold text-slate-700 transition">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto space-y-8">
+
+    <!-- Page Intro -->
+    <section>
+      <h1 class="text-3xl font-bold text-slate-900">Payment Gateway Integrations</h1>
+      <p class="text-slate-500 mt-2 max-w-2xl">
+        Connect one or more gateways. Tinko listens to your payment events, detects failures instantly, and sends smart
+        recovery links to your customers — without ever touching your money.
+      </p>
+
+      <!-- Trust Banner -->
+      <div class="mt-4 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 flex gap-3 items-start">
+        <div class="mt-0.5">
+          <i class="ph-bold ph-shield-check text-emerald-600"></i>
+        </div>
+        <div class="text-sm text-emerald-900">
+          <p class="font-semibold">You stay in full control of your money.</p>
+          <p class="mt-0.5">
+            Tinko can <strong>never</strong> debit funds or move money from your payment gateway account. We only read
+            payment status (success / failed) so we can trigger recovery flows on your behalf.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layout: Left (list + config) + Right (explainer) -->
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1.4fr)] gap-6">
+
+      <!-- LEFT COLUMN -->
+      <div class="space-y-6">
+
+        <!-- GoDaddy-style list of gateways -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-slate-900">Your gateways</h2>
+            <p class="text-xs text-slate-500">
+              Click <span class="font-semibold">Add</span> to set up a new integration or
+              <span class="font-semibold">Manage</span> to edit an existing one.
+            </p>
+          </div>
+
+          <div id="gateway-list" class="space-y-3">
+            <!-- Rows will be injected by JS -->
+          </div>
+        </section>
+
+        <!-- CONFIG PANEL (shown only when a gateway is selected) -->
+        <section id="config-panel" class="space-y-6 hidden">
+          <!-- Selected gateway header -->
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 id="config-gateway-title" class="text-xl font-bold text-slate-900"></h2>
+              <p id="config-gateway-subtitle" class="text-sm text-slate-500 mt-1"></p>
+            </div>
+            <span id="config-gateway-status"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border">
+              <!-- Filled by JS -->
+            </span>
+          </div>
+
+          <!-- Step 1: Connect (OAuth if supported) -->
+          <section id="connect-gateway-section" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-start gap-4 mb-3">
+              <div class="w-8 h-8 rounded-full bg-slate-900/5 flex items-center justify-center text-xs font-bold">
+                1
+              </div>
+              <div>
+                <h3 class="text-base md:text-lg font-semibold text-slate-900">Connect gateway (optional)</h3>
+                <p id="connect-gateway-subtitle" class="text-xs text-slate-500 mt-1">
+                  <!-- Filled by JS -->
+                </p>
+              </div>
+            </div>
+
+            <button id="connect-gateway-button" onclick="connectGateway()"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-tinko-blue text-white text-xs font-semibold shadow-sm hover:bg-tinko-blue/90 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              <i class="ph-bold ph-plug-charging text-sm"></i>
+              <span>Connect</span>
+            </button>
+          </section>
+
+          <!-- Step 2: Webhook -->
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-start gap-4 mb-3">
+              <div class="w-8 h-8 rounded-full bg-slate-900/5 flex items-center justify-center text-xs font-bold">
+                2
+              </div>
+              <div>
+                <h3 class="text-base md:text-lg font-semibold text-slate-900">Webhook configuration</h3>
+                <p class="text-xs text-slate-500 mt-1">
+                  Add this URL in your gateway settings so Tinko can detect failed payments in real time.
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center gap-3">
+              <code id="webhook-url"
+                class="flex-1 font-mono text-sm text-slate-800 break-all">https://api.tinko.in</code>
+              <button type="button" onclick="copyWebhookUrl()"
+                class="p-2 hover:bg-white rounded-lg transition text-slate-500 hover:text-tinko-blue border border-transparent hover:border-slate-200">
+                <i class="ph-bold ph-copy text-lg"></i>
+              </button>
+            </div>
+          </section>
+
+          <!-- Step 3: API keys -->
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-start gap-4 mb-3">
+              <div class="w-8 h-8 rounded-full bg-slate-900/5 flex items-center justify-center text-xs font-bold">
+                3
+              </div>
+              <div>
+                <h3 class="text-base md:text-lg font-semibold text-slate-900">API keys</h3>
+                <p id="api-keys-subtitle" class="text-xs text-slate-500 mt-1">
+                  <!-- Filled by JS -->
+                </p>
+              </div>
+            </div>
+
+            <form class="space-y-4" onsubmit="saveManualKeys(event)">
+              <div>
+                <label id="label-key-id" class="block text-xs font-bold text-slate-500 uppercase mb-2">
+                  Key ID
+                </label>
+                <div
+                  class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 flex items-center gap-2 focus-within:border-tinko-blue focus-within:ring-1 focus-within:ring-tinko-blue/30">
+                  <i class="ph-bold ph-key text-slate-400 text-sm"></i>
+                  <input type="text" id="gateway_key_id" placeholder=""
+                    class="flex-1 bg-transparent outline-none text-sm text-slate-800 placeholder:text-slate-400">
+                </div>
+              </div>
+
+              <div>
+                <label id="label-key-secret" class="block text-xs font-bold text-slate-500 uppercase mb-2">
+                  Key Secret
+                </label>
+                <div
+                  class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 flex items-center gap-2 focus-within:border-tinko-blue focus-within:ring-1 focus-within:ring-tinko-blue/30">
+                  <i class="ph-bold ph-eye-closed text-slate-400 text-sm"></i>
+                  <input type="password" id="gateway_key_secret" placeholder="••••••••••••••••••••••••"
+                    class="flex-1 bg-transparent outline-none text-sm text-slate-800 placeholder:text-slate-400">
+                  <button type="button" onclick="toggleSecretVisibility('gateway_key_secret', this)"
+                    class="text-xs text-slate-500 hover:text-slate-700">
+                    Show
+                  </button>
+                </div>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between gap-3">
+                <button type="submit"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+                  <i class="ph-bold ph-floppy-disk text-sm"></i>
+                  Save keys
+                </button>
+                <p class="text-[11px] text-slate-400 flex items-center gap-1">
+                  <i class="ph-bold ph-lock text-[11px]"></i>
+                  Keys are encrypted at rest. You can rotate them anytime.
+                </p>
+              </div>
+            </form>
+          </section>
+
+          <!-- Step 4: Test Magic Link -->
+          <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-start gap-4 mb-4">
+              <div
+                class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs font-bold">
+                4
+              </div>
+              <div>
+                <h3 class="text-base md:text-lg font-semibold text-slate-900">Test recovery experience</h3>
+                <p class="text-xs text-slate-500 mt-1">
+                  Send yourself a sample recovery link to see exactly what your customers will receive when a payment
+                  fails.
+                </p>
+              </div>
+            </div>
+
+            <form class="space-y-3 max-w-md" onsubmit="sendTestMagicLink(event)">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-2">
+                  Send test link to
+                </label>
+                <div
+                  class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 flex items-center gap-2 focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500/30">
+                  <i class="ph-bold ph-envelope-simple text-slate-400 text-sm"></i>
+                  <input type="email" id="test_magic_email" placeholder="you@yourbusiness.com"
+                    class="flex-1 bg-transparent outline-none text-sm text-slate-800 placeholder:text-slate-400">
+                </div>
+              </div>
+
+              <button type="submit"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">
+                <i class="ph-bold ph-paper-plane-tilt text-sm"></i>
+                Send test recovery link
+              </button>
+
+              <p class="text-[11px] text-slate-400">
+                We’ll simulate a failed payment and send you the same magic link flow your customers will see.
+              </p>
+            </form>
+          </section>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Explainer -->
+      <aside class="space-y-4 lg:space-y-5">
+        <!-- How Tinko Works Card -->
+        <div class="bg-slate-900 text-slate-50 rounded-2xl p-5 md:p-6 shadow-md">
+          <div class="flex items-center gap-2 mb-4">
+            <i class="ph-bold ph-pulse text-lg"></i>
+            <h3 class="text-sm font-semibold tracking-wide uppercase">What Tinko Does Here</h3>
+          </div>
+          <ol class="space-y-3 text-sm text-slate-100/90">
+            <li class="flex gap-2">
+              <span class="mt-0.5 text-xs px-1.5 py-0.5 rounded bg-slate-800/70">1</span>
+              <p><strong>Listen:</strong> Your payment gateway notifies Tinko whenever a payment is authorized, failed,
+                or captured.</p>
+            </li>
+            <li class="flex gap-2">
+              <span class="mt-0.5 text-xs px-1.5 py-0.5 rounded bg-slate-800/70">2</span>
+              <p><strong>Detect:</strong> Tinko detects failures in real time and checks your retry rules.</p>
+            </li>
+            <li class="flex gap-2">
+              <span class="mt-0.5 text-xs px-1.5 py-0.5 rounded bg-slate-800/70">3</span>
+              <p><strong>Reach out:</strong> We send a branded magic link to your customer over SMS, email, or WhatsApp.
+              </p>
+            </li>
+            <li class="flex gap-2">
+              <span class="mt-0.5 text-xs px-1.5 py-0.5 rounded bg-slate-800/70">4</span>
+              <p><strong>Recover:</strong> Customer completes the payment. Your original gateway settles the money to
+                you as usual.</p>
+            </li>
+          </ol>
+          <div class="mt-4 border-t border-slate-700/60 pt-3 text-[11px] text-slate-400">
+            No lock-in. Disable webhooks, rotate keys, or revoke access anytime to stop Tinko from listening to events.
+          </div>
+        </div>
+
+        <!-- Health / Status card -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-900">Integration Health</h3>
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-100">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Live
+            </span>
+          </div>
+          <ul class="text-xs text-slate-500 space-y-1.5">
+            <li class="flex items-center gap-2">
+              <i class="ph-bold ph-check-circle text-emerald-500 text-xs"></i>
+              <span>Webhook URL saved and reachable.</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <i class="ph-bold ph-check-circle text-emerald-500 text-xs"></i>
+              <span>OAuth or API keys configured.</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <i class="ph-bold ph-check-circle text-emerald-500 text-xs"></i>
+              <span>Last event received: <span id="last_event_time">Not yet received</span></span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Help / Support -->
+        <div class="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-5 text-xs text-slate-600 space-y-2">
+          <div class="flex items-center gap-2 mb-1">
+            <i class="ph-bold ph-lifebuoy text-slate-500 text-sm"></i>
+            <h3 class="text-xs font-semibold uppercase tracking-wide">Need help with setup?</h3>
+          </div>
+          <p>If you’re stuck anywhere on this screen, send us a screenshot of your gateway settings and our team will
+            guide you step by step.</p>
+          <p class="font-semibold text-slate-800">
+            Email: <a href="mailto:support@tinko.in" class="text-tinko-blue hover:underline">support@tinko.in</a>
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="auth-guard.js"></script>
+  <script>
+    function logout() {
+      localStorage.removeItem('tinko_access_token');
+      window.location.href = '../login.html';
+    }
+
+    function toggleSecretVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    const API_BASE = (() => {
+      const hostname = window.location.hostname;
+      if (!hostname || hostname === "localhost" || hostname === "127.0.0.1") {
+        return "http://127.0.0.1:8000";
+      }
+      return "https://tinko-2.onrender.com";
+    })();
+
+    const GATEWAYS = {
+      razorpay: {
+        name: "Razorpay",
+        supportsOAuth: true,
+        webhookPath: "/v1/webhooks/razorpay",
+        keyIdLabel: "Razorpay Key ID",
+        keySecretLabel: "Razorpay Key Secret",
+        keyIdPlaceholder: "rzp_live_XXXXXXXXXXXXXXXX",
+        apiSubtitle: "Use your Razorpay Key ID and Key Secret. You can find them under Settings → API Keys.",
+      },
+      stripe: {
+        name: "Stripe",
+        supportsOAuth: true,
+        webhookPath: "/v1/webhooks/stripe",
+        keyIdLabel: "Stripe Secret Key",
+        keySecretLabel: "Webhook Secret (optional)",
+        keyIdPlaceholder: "sk_live_XXXXXXXXXXXXXXXX",
+        apiSubtitle: "Paste your Stripe secret key. Optional: add your webhook secret for extra protection.",
+      },
+      cashfree: {
+        name: "Cashfree",
+        supportsOAuth: false,
+        webhookPath: "/v1/webhooks/cashfree",
+        keyIdLabel: "Client ID",
+        keySecretLabel: "Client Secret",
+        keyIdPlaceholder: "CFxxxxxx",
+        apiSubtitle: "Use Cashfree Client ID and Secret from your dashboard.",
+      },
+      payu: {
+        name: "PayU",
+        supportsOAuth: false,
+        webhookPath: "/v1/webhooks/payu",
+        keyIdLabel: "Merchant Key",
+        keySecretLabel: "Salt",
+        keyIdPlaceholder: "Your PayU Merchant Key",
+        apiSubtitle: "Use your PayU Merchant Key and Salt from dashboard → Settings.",
+      },
+      phonepe: {
+        name: "PhonePe",
+        supportsOAuth: false,
+        webhookPath: "/v1/webhooks/phonepe",
+        keyIdLabel: "Merchant ID",
+        keySecretLabel: "Secret Key",
+        keyIdPlaceholder: "Your PhonePe Merchant ID",
+        apiSubtitle: "Use Merchant ID and Secret from PhonePe for Business.",
+      },
+      paytm: {
+        name: "Paytm",
+        supportsOAuth: false,
+        webhookPath: "/v1/webhooks/paytm",
+        keyIdLabel: "MID",
+        keySecretLabel: "Merchant Key",
+        keyIdPlaceholder: "Your Paytm MID",
+        apiSubtitle: "Use MID and Merchant Key from Paytm dashboard.",
+      },
+      ccavenue: {
+        name: "CCAvenue",
+        supportsOAuth: false,
+        webhookPath: "/v1/webhooks/ccavenue",
+        keyIdLabel: "Merchant ID",
+        keySecretLabel: "Working Key",
+        keyIdPlaceholder: "Your CCAvenue Merchant ID",
+        apiSubtitle: "Use Merchant ID and Working Key from CCAvenue.",
+      },
+      juspay: {
+        name: "Juspay",
+        supportsOAuth: false,
+        webhookPath: "/v1/webhooks/juspay",
+        keyIdLabel: "API Key",
+        keySecretLabel: "Secret",
+        keyIdPlaceholder: "Your Juspay API Key",
+        apiSubtitle: "Use your Juspay API Key and Secret.",
+      },
+      other: {
+        name: "Other / Custom",
+        supportsOAuth: false,
+        webhookPath: "/v1/webhooks/custom",
+        keyIdLabel: "API Key / Client ID",
+        keySecretLabel: "Secret / Password",
+        keyIdPlaceholder: "Your API key or client ID",
+        apiSubtitle: "Use API credentials from your custom provider. We’ll still listen via webhook.",
+      },
+    };
+
+    let currentGateway = null;
+    // Later you can hydrate this from backend to show which are actually connected
+    const CONNECTED_GATEWAYS = {}; // e.g. { razorpay: true }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderGatewayList();
+    });
+
+    function renderGatewayList() {
+      const container = document.getElementById("gateway-list");
+      if (!container) return;
+
+      container.innerHTML = "";
+
+      Object.entries(GATEWAYS).forEach(([id, cfg]) => {
+        const isConnected = !!CONNECTED_GATEWAYS[id];
+
+        const row = document.createElement("div");
+        row.className =
+          "flex items-center justify-between gap-4 px-3 py-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50/60";
+
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-slate-900/5 flex items-center justify-center text-[11px] font-semibold text-slate-700 uppercase">
+              ${cfg.name[0]}
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-slate-900">${cfg.name}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                ${isConnected ? "Connected to Tinko." : "Not connected yet. Click Add to configure."}
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold
+              ${isConnected
+            ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
+            : "bg-slate-100 text-slate-500 border border-slate-200"}">
+              <span class="w-1.5 h-1.5 rounded-full ${isConnected ? "bg-emerald-500" : "bg-slate-400"
+          }"></span>
+              ${isConnected ? "Connected" : "Not connected"}
+            </span>
+            <button
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition
+              ${isConnected
+            ? "bg-white text-slate-800 border-slate-300 hover:border-slate-500"
+            : "bg-slate-900 text-white border-slate-900 hover:bg-slate-800"}"
+              onclick="openGatewayConfig('${id}')">
+              ${isConnected ? "Manage" : "Add"}
+            </button>
+          </div>
+        `;
+
+        container.appendChild(row);
+      });
+    }
+
+    function openGatewayConfig(id) {
+      currentGateway = id;
+      const cfg = GATEWAYS[id];
+      const panel = document.getElementById("config-panel");
+      if (!cfg || !panel) return;
+
+      panel.classList.remove("hidden");
+
+      // Header
+      document.getElementById("config-gateway-title").textContent = cfg.name;
+      document.getElementById("config-gateway-subtitle").textContent =
+        `Configure webhooks, API keys and test recovery flows for ${cfg.name}.`;
+
+      const statusSpan = document.getElementById("config-gateway-status");
+      const isConnected = !!CONNECTED_GATEWAYS[id];
+      statusSpan.textContent = isConnected ? "Connected" : "Not connected";
+      statusSpan.className =
+        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border " +
+        (isConnected
+          ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+          : "bg-slate-100 text-slate-500 border-slate-200");
+
+      // Webhook URL
+      const webhookEl = document.getElementById("webhook-url");
+      webhookEl.textContent = `${API_BASE}${cfg.webhookPath}`;
+
+      // Key labels / placeholders
+      document.getElementById("label-key-id").textContent = cfg.keyIdLabel;
+      document.getElementById("label-key-secret").textContent = cfg.keySecretLabel;
+      document.getElementById("gateway_key_id").placeholder = cfg.keyIdPlaceholder;
+      document.getElementById("api-keys-subtitle").textContent = cfg.apiSubtitle;
+
+      // Connect section
+      const connectSection = document.getElementById("connect-gateway-section");
+      const connectButton = document.getElementById("connect-gateway-button");
+      const connectSubtitle = document.getElementById("connect-gateway-subtitle");
+
+      if (cfg.supportsOAuth) {
+        connectSection.classList.remove("opacity-50", "pointer-events-none");
+        connectButton.disabled = false;
+        connectSubtitle.textContent =
+          `Use one-click secure authorization with ${cfg.name}. Recommended if available.`;
+      } else {
+        connectSection.classList.add("opacity-50", "pointer-events-none");
+        connectButton.disabled = true;
+        connectSubtitle.textContent =
+          `${cfg.name} currently supports manual setup via API keys and webhook. OAuth will be added when available.`;
+      }
+    }
+
+    function copyWebhookUrl() {
+      const webhookEl = document.getElementById("webhook-url");
+      if (!webhookEl) return;
+      const text = webhookEl.textContent.trim();
+      if (!text) return;
+
+      navigator.clipboard.writeText(text)
+        .then(() => alert("Webhook URL copied!"))
+        .catch(() => alert("Unable to copy. Please copy manually."));
+    }
+
+    async function connectGateway() {
+      const cfg = GATEWAYS[currentGateway];
+      if (!cfg || !cfg.supportsOAuth) return;
+
+      const token = localStorage.getItem("tinko_access_token");
+      if (!token) {
+        alert("You are not logged in. Please log in again.");
+        window.location.href = "../login.html";
+        return;
+      }
+
+      try {
+        const resp = await fetch(`${API_BASE}/v1/gateways/connect/${currentGateway}`, {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+          },
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          alert(data.detail || `Failed to start ${cfg.name} connect.`);
+          return;
+        }
+
+        if (!data.redirect_url) {
+          alert("Backend did not return a redirect URL.");
+          return;
+        }
+
+        window.location.href = data.redirect_url;
+      } catch (e) {
+        console.error(e);
+        alert(`Error starting ${cfg.name} connect. Please try again.`);
+      }
+    }
+
+    async function saveManualKeys(event) {
+      event.preventDefault();
+      if (!currentGateway) {
+        alert("Select a gateway first.");
+        return;
+      }
+
+      const keyId = document.getElementById("gateway_key_id").value.trim();
+      const keySecret = document.getElementById("gateway_key_secret").value.trim();
+
+      if (!keyId || !keySecret) {
+        alert("Please enter both key fields.");
+        return;
+      }
+
+      const token = localStorage.getItem("tinko_access_token");
+      if (!token) {
+        alert("You are not logged in. Please log in again.");
+        window.location.href = "../login.html";
+        return;
+      }
+
+      try {
+        const resp = await fetch(`${API_BASE}/v1/gateways/verify`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            gateway: currentGateway,
+            key_id: keyId,
+            key_secret: keySecret,
+          }),
+        });
+
+        const data = await resp.json().catch(() => ({}));
+
+        if (!resp.ok) {
+          alert(data.detail || "Failed to verify/save keys.");
+          return;
+        }
+
+        alert(data.message || `${GATEWAYS[currentGateway].name} keys saved successfully.`);
+        CONNECTED_GATEWAYS[currentGateway] = true;
+        renderGatewayList();
+        openGatewayConfig(currentGateway);
+      } catch (err) {
+        console.error(err);
+        alert("Failed to save keys. Please try again.");
+      }
+    }
+
+    async function sendTestMagicLink(event) {
+      event.preventDefault();
+      const email = document.getElementById("test_magic_email").value.trim();
+      if (!email) {
+        alert("Enter an email to send the test link.");
+        return;
+      }
+
+      if (!currentGateway) {
+        alert("Select a gateway first.");
+        return;
+      }
+
+      const token = localStorage.getItem("tinko_access_token");
+      if (!token) {
+        alert("You are not logged in. Please log in again.");
+        window.location.href = "../login.html";
+        return;
+      }
+
+      try {
+        const resp = await fetch(`${API_BASE}/v1/recoveries/test-magic-link`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+          body: JSON.stringify({ email, gateway: currentGateway }),
+        });
+
+        const data = await resp.json().catch(() => ({}));
+
+        if (!resp.ok) {
+          alert(data.detail || "Unable to send test link.");
+          return;
+        }
+
+        alert(data.message || "Test magic link triggered. Check your inbox.");
+      } catch (err) {
+        console.error(err);
+        alert("Unable to send test link. Please try again.");
+      }
+    }
+  </script>
+</body>
+
+</html>

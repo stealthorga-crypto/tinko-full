@@ -1,250 +1,417 @@
-<h2 class="text-xl font-bold mb-4">Payment Gateway Configuration</h2>
-<p class="text-slate-400 mb-6 text-sm">Update your API keys or switch gateways.</p>
+<!DOCTYPE html>
+<html lang="en">
 
-<div class="mb-6">
-    <label class="block text-xs uppercase text-slate-500 font-bold mb-3">Active Gateways</label>
-    <div class="flex flex-wrap gap-2" id="gatewayContainer">
-        <!-- JS Generated -->
-    </div>
-</div>
+<head>
+    <meta charset="UTF-8">
+    <title>Settings — Tinko</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<div id="gatewayConfigContainer" class="space-y-6">
-    <!-- Dynamic Configs -->
-</div>
+    <link rel="stylesheet" href="../assets/css/plus-jakarta-sans.css">
+    <link rel="stylesheet" href="../assets/vendor/phosphor/phosphor.css">
+    <link rel="stylesheet" href="../assets/css/tailwind.css">
+    <style>
+        body {
+            font-family: "Plus Jakarta Sans", sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+        }
 
-<!-- RECOVERY CHANNELS -->
-<div class="mt-8 pt-8 border-t border-slate-700">
-    <h3 class="font-bold text-white mb-4">Recovery Channels</h3>
-    <p class="text-slate-400 text-sm mb-4">Select how Tinko should contact customers for recovery.</p>
+        .pill-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #475569;
+            background-color: white;
+            transition: all 0.2s;
+        }
 
-    <div class="space-y-3">
-        <label
-            class="flex items-center justify-between p-3 bg-slate-900/50 rounded-lg border border-slate-700 cursor-pointer hover:border-slate-600 transition">
-            <div class="flex items-center gap-3">
-                <i class="fas fa-envelope text-blue-400"></i>
-                <div>
-                    <span class="font-semibold block">Email</span>
-                    <span class="text-xs text-slate-500">Send recovery links via email</span>
+        .pill-btn:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .pill-btn.active {
+            background-color: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #cbd5e1;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .input-field:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+    </style>
+    <script src="auth-guard.js"></script>
+</head>
+
+<body class="bg-slate-50">
+
+    <!-- Navbar -->
+    <nav class="bg-white/90 border border-slate-200 sticky top-4 z-50 backdrop-blur mx-4 rounded-2xl shadow-sm mt-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-8">
+                    <a href="index.html" class="flex items-center gap-2">
+                        <div
+                            class="w-8 h-8 bg-tinko-blue rounded-lg flex items-center justify-center text-white font-bold text-lg">
+                            T</div>
+                        <span class="font-bold text-xl text-slate-900">Tinko</span>
+                    </a>
+                    <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-500">
+                        <a href="index.html" class="hover:text-slate-900 transition">Dashboard</a>
+                        <a href="transactions.html" class="hover:text-slate-900 transition">Transactions</a>
+                        <a href="demo.html" class="hover:text-slate-900 transition">Demo</a>
+                        <a href="settings.html" class="text-tinko-blue font-bold">Settings</a>
+                        <a href="support.html" class="hover:text-slate-900 transition">Get Support</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="logout()"
+                        class="text-sm font-medium text-slate-500 hover:text-red-600 transition">Sign Out</button>
                 </div>
             </div>
-            <input type="checkbox" id="channelEmail" class="w-5 h-5 accent-tinko-orange" checked>
-        </label>
+        </div>
+    </nav>
 
-        <label
-            class="flex items-center justify-between p-3 bg-slate-900/50 rounded-lg border border-slate-700 cursor-pointer hover:border-slate-600 transition">
-            <div class="flex items-center gap-3">
-                <i class="fas fa-comment-sms text-green-400"></i>
-                <div>
-                    <span class="font-semibold block">SMS</span>
-                    <span class="text-xs text-slate-500">Send recovery links via SMS</span>
-                </div>
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-12">
+            <h1 class="text-3xl font-bold text-slate-900 mb-2">Settings</h1>
+            <p class="text-slate-500">Manage your payment gateways and account preferences.</p>
+        </div>
+
+        <!-- Gateway Configuration -->
+        <section class="bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm mb-12">
+            <h2 class="text-xl font-bold text-slate-900 mb-4">Payment Gateways</h2>
+            <p class="text-sm text-slate-500 mb-6">Select the gateways you want to use for recovery.</p>
+
+            <div class="flex flex-wrap gap-3 mb-6" id="gatewayContainer">
+                <!-- Populated by JS -->
             </div>
-            <input type="checkbox" id="channelSMS" class="w-5 h-5 accent-tinko-orange">
-        </label>
 
-        <label
-            class="flex items-center justify-between p-3 bg-slate-900/50 rounded-lg border border-slate-700 cursor-pointer hover:border-slate-600 transition">
-            <div class="flex items-center gap-3">
-                <i class="fab fa-whatsapp text-emerald-500"></i>
-                <div>
-                    <span class="font-semibold block">WhatsApp</span>
-                    <span class="text-xs text-slate-500">Send recovery links via WhatsApp (Premium)</span>
-                </div>
+            <div id="gatewayConfigContainer" class="space-y-4">
+                <!-- Config forms injected here -->
             </div>
-            <input type="checkbox" id="channelWhatsApp" class="w-5 h-5 accent-tinko-orange">
-        </label>
-    </div>
-</div>
+        </section>
 
-<div class="mt-8 flex justify-end">
-    <button id="saveBtn" onclick="saveSettings()"
-        class="bg-tinko-orange hover:bg-orange-600 text-white font-bold py-2 px-6 rounded-lg transition shadow-lg">
-        Save Changes
-    </button>
-</div>
-</section>
+        <!-- Recovery Channels -->
+        <section class="bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm mb-12">
+            <h2 class="text-xl font-bold text-slate-900 mb-4">Recovery Channels</h2>
+            <p class="text-sm text-slate-500 mb-6">Choose how Tinko should contact your customers.</p>
 
-<!-- DANGER ZONE -->
-<section class="bg-red-900/10 border border-red-900/30 rounded-xl p-6 md:p-8">
-    <h2 class="text-xl font-bold text-red-500 mb-2">Danger Zone</h2>
-    <p class="text-slate-400 mb-6 text-sm">Permanently delete your account and all data.</p>
+            <div class="space-y-3">
+                <label
+                    class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
+                    <input type="checkbox" id="channelEmail"
+                        class="w-5 h-5 text-tinko-blue rounded focus:ring-tinko-blue">
+                    <div>
+                        <span class="block font-semibold text-slate-900">Email</span>
+                        <span class="text-xs text-slate-500">Send recovery links via email</span>
+                    </div>
+                </label>
+                <label
+                    class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
+                    <input type="checkbox" id="channelSMS"
+                        class="w-5 h-5 text-tinko-blue rounded focus:ring-tinko-blue">
+                    <div>
+                        <span class="block font-semibold text-slate-900">SMS</span>
+                        <span class="text-xs text-slate-500">Send recovery links via SMS (Coming Soon)</span>
+                    </div>
+                </label>
+                <label
+                    class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
+                    <input type="checkbox" id="channelWhatsApp"
+                        class="w-5 h-5 text-tinko-blue rounded focus:ring-tinko-blue">
+                    <div>
+                        <span class="block font-semibold text-slate-900">WhatsApp</span>
+                        <span class="text-xs text-slate-500">Send recovery links via WhatsApp (Coming
+                            Soon)</span>
+                    </div>
+                </label>
+            </div>
+        </section>
 
-    <button onclick="confirmDelete()"
-        class="border border-red-500 text-red-500 hover:bg-red-500 hover:text-white font-bold py-2 px-6 rounded-lg transition">
-        Delete Account
-    </button>
-</section>
+        <!-- Save Button -->
+        <div class="flex justify-end mb-12">
+            <button id="saveBtn" onclick="saveSettings()"
+                class="bg-tinko-blue hover:bg-tinko-dark text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-blue-200 transition transform active:scale-[0.98]">
+                Save Changes
+            </button>
+        </div>
 
-</main>
+        <!-- Danger Zone -->
+        <section class="border border-red-200 bg-red-50 rounded-xl p-6 md:p-8">
+            <h2 class="text-xl font-bold text-red-700 mb-2">Danger Zone</h2>
+            <p class="text-sm text-red-600 mb-6">Irreversible actions for your account.</p>
 
-<script>
-    const API_BASE = (() => {
-        const h = window.location.hostname;
-        if (!h || h === 'localhost' || h === '127.0.0.1') return "http://127.0.0.1:8000";
-        return 'https://tinko-clean-backend.onrender.com';
-    })();
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="font-semibold text-red-900">Delete Account</p>
+                    <p class="text-xs text-red-500">Permanently remove your data and access.</p>
+                </div>
+                <button onclick="confirmDelete()"
+                    class="px-4 py-2 bg-white border border-red-200 text-red-600 font-semibold rounded-lg hover:bg-red-100 transition">
+                    Delete Account
+                </button>
+            </div>
+        </section>
+    </main>
 
-    const GATEWAYS = ["Razorpay", "Stripe", "Cashfree", "PayU", "PhonePe", "Paytm", "CCAvenue", "Juspay", "Custom Gateway (Not listed here?)"];
-    const selectedGateways = new Set();
+    <script src="logout.js"></script>
+    <script>
+        const API_BASE = (() => {
+            const h = window.location.hostname;
+            if (!h || h === 'localhost' || h === '127.0.0.1') return "http://127.0.0.1:8000";
+            return 'https://tinko-clean-backend.onrender.com';
+        })();
 
-    // Load current settings
-    async function loadSettings() {
-        const token = localStorage.getItem("tinko_access_token");
-        if (!token) return window.location.href = "../index.html";
+        const GATEWAYS = ["Razorpay", "Stripe", "Cashfree", "Custom Gateway (Not listed here?)"];
+        const selectedGateways = new Set();
+        let gatewayCredentials = {};
 
-        try {
-            const res = await fetch(`${API_BASE}/v1/customer/profile`, {
-                headers: { "Authorization": "Bearer " + token }
-            });
-            if (res.ok) {
-                const profile = await res.json();
+        async function loadSettings() {
+            const token = localStorage.getItem("tinko_access_token");
+            if (!token) return;
 
-                // Pre-select channels
-                if (profile.recovery_channels) {
-                    document.getElementById("channelEmail").checked = profile.recovery_channels.includes("email");
-                    document.getElementById("channelSMS").checked = profile.recovery_channels.includes("sms");
-                    document.getElementById("channelWhatsApp").checked = profile.recovery_channels.includes("whatsapp");
+            try {
+                const res = await fetch(`${API_BASE}/v1/customer/profile`, {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+                if (res.ok) {
+                    const profile = await res.json();
+
+                    // Store credentials
+                    gatewayCredentials = profile.gateway_credentials || {};
+
+                    // Pre-select gateways based on saved credentials
+                    if (gatewayCredentials.razorpay) selectedGateways.add("Razorpay");
+                    if (gatewayCredentials.stripe) selectedGateways.add("Stripe");
+                    // Add others as we implement them
+
+                    // Pre-fill channels
+                    if (profile.recovery_channels) {
+                        const emailEl = document.getElementById("channelEmail");
+                        const smsEl = document.getElementById("channelSMS");
+                        const waEl = document.getElementById("channelWhatsApp");
+
+                        if (emailEl) emailEl.checked = profile.recovery_channels.includes("email");
+                        if (smsEl) smsEl.checked = profile.recovery_channels.includes("sms");
+                        if (waEl) waEl.checked = profile.recovery_channels.includes("whatsapp");
+                    }
+
+                    renderGateways();
+                } else {
+                    console.error("Failed to load profile:", res.status);
+                    renderGateways();
                 }
-
-                // In a real app, we would parse profile.payment_gateways and pre-select them
-                // For now, we start empty or default
+            } catch (e) {
+                console.error("Error loading settings:", e);
                 renderGateways();
             }
-        } catch (e) {
-            console.error(e);
         }
-    }
 
-    function renderGateways() {
-        const container = document.getElementById("gatewayContainer");
-        container.innerHTML = "";
-        GATEWAYS.forEach(gw => {
-            const btn = document.createElement("button");
-            btn.className = "pill-btn " + (selectedGateways.has(gw) ? "active" : "");
-            btn.textContent = gw;
-            btn.onclick = () => {
-                if (selectedGateways.has(gw)) {
-                    selectedGateways.delete(gw);
-                    btn.classList.remove("active");
+        function renderGateways() {
+            const container = document.getElementById("gatewayContainer");
+            if (!container) return;
+            container.innerHTML = "";
+            GATEWAYS.forEach(gw => {
+                const btn = document.createElement("button");
+                btn.className = "pill-btn " + (selectedGateways.has(gw) ? "active" : "");
+                btn.textContent = gw;
+                btn.onclick = () => {
+                    if (selectedGateways.has(gw)) {
+                        selectedGateways.delete(gw);
+                        btn.classList.remove("active");
+                    } else {
+                        selectedGateways.add(gw);
+                        btn.classList.add("active");
+                    }
+                    renderGatewayConfig();
+                };
+                container.appendChild(btn);
+            });
+            renderGatewayConfig();
+        }
+
+        function renderGatewayConfig() {
+            const container = document.getElementById("gatewayConfigContainer");
+            if (!container) return;
+            container.innerHTML = "";
+
+            if (selectedGateways.size === 0) {
+                container.innerHTML = '<p class="text-sm text-slate-500 italic">Select gateways above to configure.</p>';
+                return;
+            }
+
+            selectedGateways.forEach(gw => {
+                const div = document.createElement("div");
+                div.className = "bg-slate-800/50 p-4 rounded-lg border border-slate-700";
+
+                // Get saved values
+                const saved = gatewayCredentials[gw.toLowerCase()] || {};
+                const savedKeyId = saved.key_id || "";
+                const savedKeySecret = saved.key_secret || "";
+
+                if (gw === "Razorpay") {
+                    div.innerHTML = `
+                        <h3 class="font-bold text-white mb-3 flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full bg-blue-500"></div> Razorpay Configuration
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="bg-blue-900/20 border border-blue-900/50 p-4 rounded-lg">
+                                <p class="text-xs text-blue-200 flex items-center gap-2">
+                                    <i class="ph-fill ph-info"></i>
+                                    Enter your <strong>Live</strong> or <strong>Test</strong> keys from the Razorpay Dashboard.
+                                </p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Key ID</label>
+                                    <input type="text" id="rzp_key_id" class="input-field text-sm" placeholder="rzp_live_..." value="${savedKeyId}">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Key Secret</label>
+                                    <input type="password" id="rzp_key_secret" class="input-field text-sm" placeholder="Your secret key" value="${savedKeySecret}">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (gw === "Custom Gateway (Not listed here?)") {
+                    div.innerHTML = `
+                        <h3 class="font-bold text-white mb-3 flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full bg-gray-500"></div> Custom Gateway
+                        </h3>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Gateway Name & Details</label>
+                            <textarea class="input-field text-sm" rows="3" placeholder="e.g. Worldline."></textarea>
+                        </div>
+                    `;
                 } else {
-                    selectedGateways.add(gw);
-                    btn.classList.add("active");
+                    div.innerHTML = `
+                        <h3 class="font-bold text-white mb-3 flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full bg-green-500"></div> ${gw} Configuration
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Key ID / API Key</label>
+                                <input type="password" class="input-field text-sm" placeholder="${gw} Key ID">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Key Secret</label>
+                                <input type="password" class="input-field text-sm" placeholder="${gw} Secret">
+                            </div>
+                        </div>
+                    `;
                 }
-                renderGatewayConfig();
-            };
-            container.appendChild(btn);
-        });
-        renderGatewayConfig();
-    }
-
-    function renderGatewayConfig() {
-        const container = document.getElementById("gatewayConfigContainer");
-        container.innerHTML = "";
-
-        if (selectedGateways.size === 0) {
-            container.innerHTML = '<p class="text-sm text-slate-500 italic">Select gateways above to configure.</p>';
-            return;
-        }
-
-        selectedGateways.forEach(gw => {
-            const div = document.createElement("div");
-            div.className = "bg-slate-800/50 p-4 rounded-lg border border-slate-700";
-
-            if (gw === "Custom Gateway (Not listed here?)") {
-                div.innerHTML = `
-            <h3 class="font-bold text-white mb-3 flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-gray-500"></div> Custom Gateway</h3>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Gateway Name & Details</label>
-              <textarea class="input-field text-sm" rows="3" placeholder="e.g. Worldline."></textarea>
-            </div>
-          `;
-            } else {
-                div.innerHTML = `
-            <h3 class="font-bold text-white mb-3 flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-green-500"></div> ${gw} Configuration</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Key ID / API Key</label>
-                <input type="password" class="input-field text-sm" placeholder="${gw} Key ID">
-              </div>
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Key Secret</label>
-                <input type="password" class="input-field text-sm" placeholder="${gw} Secret">
-              </div>
-            </div>
-          `;
-            }
-            container.appendChild(div);
-        });
-    }
-
-    async function saveSettings() {
-        const btn = document.getElementById("saveBtn");
-        btn.textContent = "Saving...";
-        btn.disabled = true;
-
-        // Collect Recovery Channels
-        const channels = [];
-        if (document.getElementById("channelEmail").checked) channels.push("email");
-        if (document.getElementById("channelSMS").checked) channels.push("sms");
-        if (document.getElementById("channelWhatsApp").checked) channels.push("whatsapp");
-
-        const token = localStorage.getItem("tinko_access_token");
-
-        try {
-            // We are using the onboarding endpoint which accepts partial updates
-            const res = await fetch(`${API_BASE}/v1/customer/onboarding`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "Bearer " + token
-                },
-                body: JSON.stringify({
-                    // We only send what we want to update. 
-                    // Note: The backend schema might require other fields or be lenient.
-                    // Based on previous work, it updates the org.
-                    recovery_channels: channels
-                    // TODO: Also send gateway credentials here if we were implementing full gateway save
-                })
+                container.appendChild(div);
             });
-
-            if (res.ok) {
-                alert("Settings saved successfully!");
-            } else {
-                alert("Failed to save settings.");
-            }
-        } catch (e) {
-            console.error(e);
-            alert("Network error saving settings.");
         }
 
-        btn.textContent = "Save Changes";
-        btn.disabled = false;
-    }
+        async function saveSettings() {
+            const btn = document.getElementById("saveBtn");
+            btn.textContent = "Saving...";
+            btn.disabled = true;
 
-    async function confirmDelete() {
-        if (!confirm("Are you sure you want to delete your account? This action cannot be undone.")) return;
+            const token = localStorage.getItem("tinko_access_token");
 
-        const token = localStorage.getItem("tinko_access_token");
-        try {
-            const res = await fetch(`${API_BASE}/v1/customer/profile`, {
-                method: "DELETE",
-                headers: { "Authorization": "Bearer " + token }
-            });
+            // 1. Save Razorpay Keys if entered
+            const rzpKeyId = document.getElementById("rzp_key_id")?.value;
+            const rzpKeySecret = document.getElementById("rzp_key_secret")?.value;
 
-            if (res.ok) {
-                alert("Account deleted.");
-                localStorage.removeItem("tinko_access_token");
-                window.location.href = "../index.html";
-            } else {
-                alert("Failed to delete account.");
+            if (rzpKeyId && rzpKeySecret) {
+                try {
+                    const res = await fetch(`${API_BASE}/v1/gateways/verify`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + token
+                        },
+                        body: JSON.stringify({
+                            gateway: "razorpay",
+                            key_id: rzpKeyId,
+                            key_secret: rzpKeySecret
+                        })
+                    });
+
+                    if (!res.ok) {
+                        const err = await res.json();
+                        alert("Failed to save Razorpay keys: " + err.detail);
+                        btn.textContent = "Save Changes";
+                        btn.disabled = false;
+                        return; // Stop if keys fail
+                    }
+                } catch (e) {
+                    console.error("Error saving keys:", e);
+                    alert("Network error saving keys.");
+                }
             }
-        } catch (e) {
-            alert("Network error.");
-        }
-    }
 
-    document.addEventListener("DOMContentLoaded", loadSettings);
-</script>
+            // 2. Save Recovery Channels
+            const channels = [];
+            if (document.getElementById("channelEmail").checked) channels.push("email");
+            if (document.getElementById("channelSMS").checked) channels.push("sms");
+            if (document.getElementById("channelWhatsApp").checked) channels.push("whatsapp");
+
+            try {
+                const res = await fetch(`${API_BASE}/v1/customer/onboarding`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify({ recovery_channels: channels })
+                });
+
+                if (res.ok) {
+                    alert("Settings saved successfully!");
+                } else {
+                    alert("Failed to save settings.");
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Network error saving settings.");
+            }
+
+            btn.textContent = "Save Changes";
+            btn.disabled = false;
+        }
+
+        async function confirmDelete() {
+            if (!confirm("Are you sure you want to delete your account? This action cannot be undone.")) return;
+
+            const token = localStorage.getItem("tinko_access_token");
+
+            try {
+                const res = await fetch(`${API_BASE}/v1/customer/profile`, {
+                    method: "DELETE",
+                    headers: { "Authorization": "Bearer " + token }
+                });
+
+                if (res.ok) {
+                    alert("Account deleted.");
+                    localStorage.removeItem("tinko_access_token");
+                    window.location.href = "../index.html";
+                } else {
+                    alert("Failed to delete account.");
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Network error.");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadSettings);
+    </script>
 </body>
 
 </html>

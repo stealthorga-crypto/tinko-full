@@ -5,27 +5,11 @@
     <meta charset="UTF-8">
     <title>Dashboard — Tinko</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet" />
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        "tinko-blue": "#0044CC",
-                        "tinko-dark": "#0F172A",
-                        "tinko-muted": "#64748B"
-                    },
-                    fontFamily: {
-                        jakarta: ['"Plus Jakarta Sans"', "sans-serif"]
-                    }
-                }
-            }
-        }
-    </script>
+
+    <link rel="stylesheet" href="../assets/css/plus-jakarta-sans.css">
+    <link rel="stylesheet" href="../assets/vendor/phosphor/phosphor.css">
+    <link rel="stylesheet" href="../assets/css/tailwind.css">
     <style>
         body {
             font-family: "Plus Jakarta Sans", sans-serif;
@@ -33,168 +17,189 @@
             color: #0f172a;
         }
     </style>
-</head>
+    <h1 class="text-3xl md:text-4xl font-bold mb-2">Welcome back ! 👋</h1>
+    <p class="text-white/90 text-lg" id="businessGreeting">Loading your business performance...</p>
+    </section>
 
-<body class="min-h-screen p-4 md:p-8">
+    <!-- Stats Grid -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+        <!-- Total Revenue Recovered -->
+        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+            <p class="text-slate-500 text-sm font-semibold mb-2">Total Revenue Recovered</p>
+            <p class="text-3xl font-bold text-emerald-600" id="totalRecovered">Loading...</p>
+            <p class="text-xs text-slate-400 mt-2">Since you joined Tinko</p>
+        </div>
+        <!-- Failed Payments Detected -->
+        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+            <p class="text-slate-500 text-sm font-semibold mb-2">Failed Payments</p>
+            <p class="text-3xl font-bold text-amber-500" id="totalFailed">Loading...</p>
+            <p class="text-xs text-slate-400 mt-2">Detected by Tinko</p>
+        </div>
+        <!-- Recovery Rate -->
+        <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+            <p class="text-slate-500 text-sm font-semibold mb-2">Recovery Rate</p>
+            <p class="text-3xl font-bold text-blue-600" id="recoveryRate">Loading...</p>
+            <p class="text-xs text-slate-400 mt-2">Success percentage</p>
+        </div>
+    </section>
 
-    <!-- Header -->
-    <header class="max-w-7xl mx-auto mb-8">
-        <div class="bg-white border border-slate-200 rounded-xl px-6 py-4 flex items-center justify-between shadow-sm">
-            <div class="flex items-center gap-2">
-                <div
-                    class="w-8 h-8 bg-tinko-blue rounded-lg flex items-center justify-center text-white font-bold text-xl">
-                    T</div>
-                <span class="font-extrabold tracking-tight text-tinko-blue text-xl">Tinko.</span>
-            </div>
-            <div class="flex items-center gap-4">
-                <a href="../index.html"
-                    class="text-slate-500 hover:text-tinko-blue text-sm font-medium flex items-center gap-2 transition">
-                    <i class="ph-bold ph-house text-xl md:text-lg"></i> <span class="hidden md:inline">Home</span>
-                </a>
-                <a href="transactions.html"
-                    class="text-slate-500 hover:text-tinko-blue text-sm font-medium flex items-center gap-2 transition">
-                    <i class="ph-bold ph-list-dashes text-xl md:text-lg"></i> <span
-                        class="hidden md:inline">Transactions</span>
-                </a>
-                <button id="logoutBtn" onclick="logout()"
-                    class="px-3 md:px-5 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-semibold text-slate-700 transition flex items-center gap-2">
-                    <i class="ph-bold ph-sign-out text-lg"></i> <span class="hidden md:inline">Logout</span>
-                </button>
+    <!-- Gateway Health Widget -->
+    <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm mt-8">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i
+                    class="ph-fill ph-activity text-tinko-blue"></i> Gateway Health Monitor</h2>
+            <div
+                class="flex items-center gap-2 text-xs font-semibold bg-green-50 text-green-700 px-3 py-1 rounded-full border border-green-100">
+                <span class="relative flex h-2 w-2">
+                    <span
+                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                </span>
+                All Systems Operational
             </div>
         </div>
-    </header>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-700">Razorpay</span>
+                <span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded">99.9%</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-700">Stripe</span>
+                <span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded">100%</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-700">Cashfree</span>
+                <span class="text-xs font-bold text-yellow-600 bg-yellow-100 px-2 py-0.5 rounded">98.2%</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-700">UPI</span>
+                <span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded">99.5%</span>
+            </div>
+        </div>
+    </section>
 
-    <main class="max-w-7xl mx-auto">
-        <section class="bg-gradient-to-br from-tinko-blue to-blue-700 rounded-2xl p-8 shadow-xl text-white">
-            <h1 class="text-3xl md:text-4xl font-bold mb-2">Welcome back ! 👋</h1>
-            <p class="text-white/90 text-lg" id="businessGreeting">Here's how Acme Store is performing with Tinko.</p>
-        </section>
+    <!-- Quick Actions -->
+    <section class="bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm mt-8">
+        <h2 class="text-xl font-bold mb-6 text-slate-900">Quick Actions</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <a href="transactions.html"
+                class="flex items-center justify-between p-5 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 transition group">
+                <div>
+                    <h3 class="font-semibold mb-1 text-slate-900">View All Transactions</h3>
+                    <p class="text-sm text-slate-500">See your complete payment history</p>
+                </div>
+                <span class="text-2xl text-slate-400 group-hover:translate-x-1 transition">→</span>
+            </a>
+            <a href="settings.html"
+                class="flex items-center justify-between p-5 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 transition group">
+        </div>
+        <span class="text-2xl text-slate-400 group-hover:translate-x-1 transition">→</span>
+        </a>
+        </div>
+    </section>
 
-        <!-- Stats Grid -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-            <!-- Total Revenue Recovered -->
-            <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-                <p class="text-slate-500 text-sm font-semibold mb-2">Total Revenue Recovered</p>
-                <p class="text-3xl font-bold text-emerald-600" id="totalRecovered">₹24,750</p>
-                <p class="text-xs text-slate-400 mt-2">Since you joined Tinko</p>
-            </div>
-            <!-- Failed Payments Detected -->
-            <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-                <p class="text-slate-500 text-sm font-semibold mb-2">Failed Payments</p>
-                <p class="text-3xl font-bold text-amber-500" id="totalFailed">127</p>
-                <p class="text-xs text-slate-400 mt-2">Detected by Tinko</p>
-            </div>
-            <!-- Recovery Rate -->
-            <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-                <p class="text-slate-500 text-sm font-semibold mb-2">Recovery Rate</p>
-                <p class="text-3xl font-bold text-blue-600" id="recoveryRate">68%</p>
-                <p class="text-xs text-slate-400 mt-2">Success percentage</p>
-            </div>
-        </section>
-
-        <!-- Gateway Health Widget -->
-        <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm mt-8">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i
-                        class="ph-fill ph-activity text-tinko-blue"></i> Gateway Health Monitor</h2>
-                <div
-                    class="flex items-center gap-2 text-xs font-semibold bg-green-50 text-green-700 px-3 py-1 rounded-full border border-green-100">
-                    <span class="relative flex h-2 w-2">
-                        <span
-                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                    </span>
-                    All Systems Operational
-                </div>
-            </div>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div class="p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between">
-                    <span class="text-sm font-medium text-slate-700">Razorpay</span>
-                    <span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded">99.9%</span>
-                </div>
-                <div class="p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between">
-                    <span class="text-sm font-medium text-slate-700">Stripe</span>
-                    <span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded">100%</span>
-                </div>
-                <div class="p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between">
-                    <span class="text-sm font-medium text-slate-700">Cashfree</span>
-                    <span class="text-xs font-bold text-yellow-600 bg-yellow-100 px-2 py-0.5 rounded">98.2%</span>
-                </div>
-                <div class="p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between">
-                    <span class="text-sm font-medium text-slate-700">UPI</span>
-                    <span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded">99.5%</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- Quick Actions -->
-        <section class="bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm mt-8">
-            <h2 class="text-xl font-bold mb-6 text-slate-900">Quick Actions</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <a href="transactions.html"
-                    class="flex items-center justify-between p-5 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 transition group">
-                    <div>
-                        <h3 class="font-semibold mb-1 text-slate-900">View All Transactions</h3>
-                        <p class="text-sm text-slate-500">See your complete payment history</p>
-                    </div>
-                    <span class="text-2xl text-slate-400 group-hover:translate-x-1 transition">→</span>
-                </a>
-                <a href="settings.html"
-                    class="flex items-center justify-between p-5 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 transition group">
-                    <div>
-                        <h3 class="font-semibold mb-1 text-slate-900">Integration Settings</h3>
-                        <p class="text-sm text-slate-500">Configure payment gateway</p>
-                    </div>
-                    <span class="text-2xl text-slate-400 group-hover:translate-x-1 transition">→</span>
-                </a>
-                <a href="#analytics"
-                    class="flex items-center justify-between p-5 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 transition group">
-                    <div>
-                        <h3 class="font-semibold mb-1 text-slate-900">Analytics & Reports</h3>
-                        <p class="text-sm text-slate-500">Deep dive into your metrics</p>
-                    </div>
-                    <span class="text-2xl text-slate-400 group-hover:translate-x-1 transition">→</span>
-                </a>
-                <a href="../contact-us.html"
-                    class="flex items-center justify-between p-5 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 transition group">
-                    <div>
-                        <h3 class="font-semibold mb-1 text-slate-900">Get Support</h3>
-                        <p class="text-sm text-slate-500">Contact our team for help</p>
-                    </div>
-                    <span class="text-2xl text-slate-400 group-hover:translate-x-1 transition">→</span>
-                </a>
-            </div>
-        </section>
-
-        <!-- Recent Activity -->
-        <section class="bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm mt-8">
-            <h2 class="text-xl font-bold mb-6 text-slate-900">Recent Activity</h2>
-            <div id="activityList" class="space-y-3">
-                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-100">
-                    <div>
-                        <p class="font-semibold text-sm text-slate-900">Payment Recovered</p>
-                        <p class="text-xs text-slate-500">Transaction #TXN_1234 • 2 hours ago</p>
-                    </div>
-                    <p class="text-emerald-600 font-bold">₹4,999</p>
-                </div>
-                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-100">
-                    <div>
-                        <p class="font-semibold text-sm text-slate-900">Failed Payment Detected</p>
-                        <p class="text-xs text-slate-500">Transaction #TXN_1235 • 5 hours ago</p>
-                    </div>
-                    <p class="text-amber-500 font-bold">₹2,499</p>
-                </div>
-            </div>
-        </section>
+    <!-- Recent Activity -->
+    <section class="bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm mt-8">
+        <h2 class="text-xl font-bold mb-6 text-slate-900">Recent Activity</h2>
+        <div id="activityList" class="space-y-3">
+            <p class="text-slate-500 text-sm text-center py-4">Loading recent activity...</p>
+        </div>
+    </section>
     </main>
 
     <script src="auth-guard.js"></script>
     <script>
         function logout() {
             localStorage.removeItem('tinko_access_token');
-            window.location.href = 'login.html';
+            window.location.href = '../login.html';
         }
+
+        const API_BASE = (() => {
+            const h = window.location.hostname;
+            if (!h || h === 'localhost' || h === '127.0.0.1') return "http://127.0.0.1:8000";
+            return 'https://tinko-clean-backend.onrender.com';
+        })();
+
+        async function loadStats() {
+            const token = localStorage.getItem("tinko_access_token");
+            if (!token) return;
+
+            try {
+                // Fetch transactions to calculate stats
+                const res = await fetch(`${API_BASE}/v1/customer/transactions`, {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+
+                if (res.ok) {
+                    const txns = await res.json();
+                    calculateStats(txns);
+                    renderActivity(txns.slice(0, 5)); // Show last 5
+                } else {
+                    throw new Error("Failed to fetch transactions");
+                }
+            } catch (e) {
+                console.error("Failed to load stats", e);
+                document.getElementById('businessGreeting').innerText = "Unable to load data. Please try again later.";
+                document.getElementById('totalRecovered').innerText = "-";
+                document.getElementById('totalFailed').innerText = "-";
+                document.getElementById('recoveryRate').innerText = "-";
+                document.getElementById('activityList').innerHTML = '<p class="text-red-500 text-sm text-center py-4">Failed to load activity.</p>';
+            }
+        }
+
+        function calculateStats(txns) {
+            // Simple client-side calculation for MVP
+            let totalRecovered = 0;
+            let failedCount = 0;
+            let recoveredCount = 0;
+
+            txns.forEach(tx => {
+                // Assuming we have a status field or similar. 
+                // For now, let's assume all 'transactions' in this list are recovered ones 
+                // unless we have a specific status. 
+                // Actually, the Transaction model usually stores successful recoveries.
+                totalRecovered += (tx.amount || 0);
+                recoveredCount++;
+            });
+
+            // Update UI
+            document.getElementById('totalRecovered').innerText = formatCurrency(totalRecovered);
+            document.getElementById('totalFailed').innerText = "0"; // We need a separate endpoint for failed events if not in tx list
+            document.getElementById('recoveryRate').innerText = failedCount > 0 ? Math.round((recoveredCount / (recoveredCount + failedCount)) * 100) + "%" : "0%";
+
+            // Update greeting
+            document.getElementById('businessGreeting').innerText = "Here's how your business is performing with Tinko.";
+        }
+
+        function renderActivity(txns) {
+            const container = document.getElementById('activityList');
+            if (txns.length === 0) {
+                container.innerHTML = '<p class="text-slate-500 text-sm text-center py-4">No recent activity</p>';
+                return;
+            }
+
+            container.innerHTML = txns.map(tx => `
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-100">
+                    <div>
+                        <p class="font-semibold text-sm text-slate-900">Payment Recovered</p>
+                        <p class="text-xs text-slate-500">Ref: ${tx.transaction_ref || 'N/A'} • ${new Date(tx.created_at).toLocaleDateString()}</p>
+                    </div>
+                    <p class="text-emerald-600 font-bold">${formatCurrency(tx.amount)}</p>
+                </div>
+            `).join('');
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Load on start
+        loadStats();
     </script>
-</body>
+    </body>
 
 </html>

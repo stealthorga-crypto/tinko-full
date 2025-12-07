@@ -1,201 +1,118 @@
-// --------------------------------
-// CONFIGURATION & CONSTANTS
-// --------------------------------
+// -------------------------------
+// TINKO AUTH0 LOGIN CONTROLLER
+// -------------------------------
+
+// UPDATE THESE
+const AUTH0_DOMAIN = "dev-ukr8ritsk6nfv768.us.auth0.com";
+const AUTH0_CLIENT_ID = "mwXrWjQ75jsqOQLxiTgESqLBhAU4yMS0";
+const AUTH0_AUDIENCE = "https://api.tinko.in"; // Must match backend expectation
+
 const API_BASE = (() => {
   const hostname = window.location.hostname;
 
-  // Local development
   if (!hostname || hostname === "localhost" || hostname === "127.0.0.1") {
     return "http://127.0.0.1:8000";
   }
-
-  // Production (NO TRAILING SLASH)
   return "https://tinko-2.onrender.com";
 })();
 
-// ENDPOINTS
 const PROFILE_URL = `${API_BASE}/v1/customer/profile`;
 
-console.log("Using API Base:", API_BASE);
+let auth0Client = null;
 
+// -----------------------------------
+// Initialize Auth0
+// -----------------------------------
+async function initAuth() {
+  try {
+    auth0Client = await auth0.createAuth0Client({
+      domain: AUTH0_DOMAIN,
+      clientId: AUTH0_CLIENT_ID,
+      authorizationParams: {
+        redirect_uri: window.location.origin + window.location.pathname
+      }
+    });
 
-// --------------------------------
-// DOM ELEMENTS
-// --------------------------------
-const step1 = document.getElementById("step1");
-const step2 = document.getElementById("step2");
-const emailInput = document.getElementById("login_email");
-const otpInput = document.getElementById("otp_code");
-const sendOtpBtn = document.getElementById("sendOtpBtn");
-const verifyOtpBtn = document.getElementById("verifyOtpBtn");
-const resendOtp = document.getElementById("resendOtp");
-const loginMessage = document.getElementById("loginMessage");
+    // If redirected from Auth0
+    if (window.location.search.includes("code=") && window.location.search.includes("state=")) {
+      await auth0Client.handleRedirectCallback();
+      window.history.replaceState({}, document.title, "/");
+    }
 
-// Toggle UI Elements
-const tabLogin = document.getElementById("tabLogin");
-const tabSignup = document.getElementById("tabSignup");
-const authHeader = document.getElementById("authHeader");
+    const isLoggedIn = await auth0Client.isAuthenticated();
 
-// State
-let currentIntent = "login";
-
-
-// --------------------------------
-// MODE (Login / Signup)
-// --------------------------------
-if (tabLogin && tabSignup) {
-  tabLogin.addEventListener("click", () => setMode("login"));
-  tabSignup.addEventListener("click", () => setMode("signup"));
-}
-
-function setMode(mode) {
-  currentIntent = mode;
-  setMessage("");
-
-  if (mode === "login") {
-    tabLogin.classList.add("bg-tinko-blue", "text-white");
-    tabLogin.classList.remove("text-slate-300");
-
-    tabSignup.classList.remove("bg-tinko-blue", "text-white");
-    tabSignup.classList.add("text-slate-300");
-
-    authHeader.textContent = "Welcome Back";
-    sendOtpBtn.textContent = "Send Login OTP";
-  } else {
-    tabSignup.classList.add("bg-tinko-blue", "text-white");
-    tabSignup.classList.remove("text-slate-300");
-
-    tabLogin.classList.remove("bg-tinko-blue", "text-white");
-    tabLogin.classList.add("text-slate-300");
-
-    authHeader.textContent = "Get Started";
-    sendOtpBtn.textContent = "Create Account";
+    if (isLoggedIn) {
+      await processLogin();
+    }
+  } catch (err) {
+    console.error("Auth0 Init Error:", err);
+    showError("Authentication Initialization Failed");
   }
 }
 
-
-// --------------------------------
-// MESSAGE HANDLER
-// --------------------------------
-function setMessage(msg, isError = false) {
-  if (!loginMessage) return;
-  loginMessage.textContent = msg;
-  loginMessage.style.color = isError ? "#f87171" : "#34d399";
-}
-
-
-// --------------------------------
-// SEND OTP
-// --------------------------------
-if (sendOtpBtn) {
-  sendOtpBtn.addEventListener("click", async () => {
-    const email = emailInput?.value.trim();
-    if (!email) return alert("Enter a valid email");
-
-    sendOtpBtn.disabled = true;
-    const originalText = sendOtpBtn.textContent;
-    sendOtpBtn.textContent = "Sending...";
-
-    try {
-      const res = await fetch(`${API_BASE}/v1/auth/email/send-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, intent: currentIntent })
-      });
-
-      if (res.ok) {
-        setMessage(`OTP sent! Please check your email.`);
-        step1.classList.add("hidden");
-        step2.classList.remove("hidden");
-      } else {
-        const data = await res.json();
-        setMessage(data.detail || "Failed to send OTP.", true);
-      }
-    } catch (err) {
-      console.error("SEND OTP ERROR:", err);
-      setMessage(`Backend unreachable (${API_BASE}).`, true);
-    } finally {
-      sendOtpBtn.disabled = false;
-      sendOtpBtn.textContent = originalText;
-    }
-  });
-}
-
-
-// --------------------------------
-// VERIFY OTP
-// --------------------------------
-if (verifyOtpBtn) {
-  verifyOtpBtn.addEventListener("click", async () => {
-    const otp = otpInput?.value.trim();
-    const email = emailInput?.value.trim();
-
-    if (!otp) return alert("Enter OTP");
-
-    verifyOtpBtn.disabled = true;
-    verifyOtpBtn.textContent = "Verifying...";
-
-    try {
-      const res = await fetch(`${API_BASE}/v1/auth/email/verify-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp })
-      });
-
-      const data = await res.json();
-      console.log("Verify OTP Response:", data);
-
-      if (data.access_token) {
-        setMessage("Success! Redirecting...");
-        await handlePostLoginRedirect(data.access_token);
-      } else {
-        setMessage("Invalid OTP.", true);
-      }
-    } catch (err) {
-      console.error("VERIFY OTP ERROR:", err);
-      setMessage(`Backend unreachable (${API_BASE}).`, true);
-    } finally {
-      verifyOtpBtn.disabled = false;
-      verifyOtpBtn.textContent = "Verify OTP";
-    }
-  });
-}
-
-
-// --------------------------------
-// RESEND OTP
-// --------------------------------
-if (resendOtp) {
-  resendOtp.addEventListener("click", () => {
-    if (sendOtpBtn) sendOtpBtn.click();
-  });
-}
-
-
-// --------------------------------
-// POST LOGIN REDIRECT
-// --------------------------------
-async function handlePostLoginRedirect(token) {
+// -----------------------------------
+// Process Login: Fetch token + Identify user
+// -----------------------------------
+async function processLogin() {
   try {
+    const token = await auth0Client.getTokenSilently();
     localStorage.setItem("tinko_access_token", token);
 
     const res = await fetch(PROFILE_URL, {
       method: "GET",
       headers: {
-        "Content-Type": "application/json",
         Authorization: "Bearer " + token
       }
     });
 
     if (res.ok) {
-      window.location.href = "dashboard/index.html";   // Existing user
+      // Dynamic path handling to support subdirectories
+      const path = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+      window.location.href = path + "/dashboard/index.html";   // Existing merchant
     } else if (res.status === 404) {
-      window.location.href = "dashboard/onboarding.html"; // New user
+      const path = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+      window.location.href = path + "/dashboard/onboarding.html"; // New merchant
     } else {
-      window.location.href = "dashboard/index.html";
+      const path = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+      window.location.href = path + "/dashboard/index.html";
     }
   } catch (err) {
-    console.error("POST LOGIN REDIRECT ERROR:", err);
-    window.location.href = "dashboard/index.html";
+    console.error("LOGIN FLOW ERROR:", err);
+    showError("Could not complete login.");
   }
 }
+
+// -----------------------------------
+// Login Button Handler
+// -----------------------------------
+async function startLogin() {
+  try {
+    await auth0Client.loginWithPopup();
+    const isLoggedIn = await auth0Client.isAuthenticated();
+    if (isLoggedIn) {
+      await processLogin();
+    }
+  } catch (err) {
+    console.error("Login Error:", err);
+    showError("Login failed.");
+  }
+}
+
+// -----------------------------------
+// Helper: Display Error
+// -----------------------------------
+function showError(msg) {
+  const box = document.getElementById("errorBox");
+  if (box) {
+    box.textContent = msg;
+    box.style.display = "block";
+  }
+}
+
+// -----------------------------------
+// Attach Events
+// -----------------------------------
+document.getElementById("loginBtn").addEventListener("click", startLogin);
+
+// Start Auth0
+initAuth();

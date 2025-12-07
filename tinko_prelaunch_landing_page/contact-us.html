@@ -3,100 +3,225 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contact Us - Tinko</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        tinko: {
-                            blue: '#0044CC',
-                            dark: '#002a80',
-                            light: '#E6F0FF',
-                            text: '#0F172A',
-                            gray: '#64748B'
-                        },
-                        primary: '#DE6B06',
-                        secondary: '#0b1220'
-                    },
-                    fontFamily: {
-                        'jakarta': ['"Plus Jakarta Sans"', 'sans-serif'],
-                        'sans': ['"Plus Jakarta Sans"', 'sans-serif']
-                    }
-                }
-            }
+    <title>Contact Us — Tinko</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="assets/css/plus-jakarta-sans.css">
+    <link rel="stylesheet" href="assets/vendor/phosphor/phosphor.css">
+    <link rel="stylesheet" href="assets/css/tailwind.css">
+    <style>
+        body {
+            font-family: "Plus Jakarta Sans", sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
         }
-    </script>
+    </style>
 </head>
 
-<body class="font-sans text-tinko-text antialiased bg-gray-50">
+<body class="bg-slate-50">
 
-    <!-- NAVIGATION -->
-    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-gray-100">
+    <!-- Navbar -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-200 fixed w-full z-50 top-0 transition-all duration-300"
+        id="navbar">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 <!-- Logo -->
+                <a href="index.html" class="flex items-center gap-2 group">
+                    <div
+                        class="w-8 h-8 bg-tinko-blue rounded-lg flex items-center justify-center text-white font-bold transition-transform group-hover:scale-110">
+                        T</div>
+                    <span class="font-bold text-xl tracking-tight text-tinko-blue">Tinko.</span>
+                </a>
 
-                <div class="space-y-8 text-sm leading-relaxed">
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html#features"
+                        class="text-sm font-medium text-gray-600 hover:text-tinko-blue transition">Features</a>
+                    <a href="index.html#how-it-works"
+                        class="text-sm font-medium text-gray-600 hover:text-tinko-blue transition">How it Works</a>
+                    <a href="index.html#pricing"
+                        class="text-sm font-medium text-gray-600 hover:text-tinko-blue transition">Pricing</a>
+                </div>
 
-                    <section>
-                        <h2 class="text-lg font-bold mb-2">Get in Touch</h2>
-                        <p>If you have any questions about Tinko, need support, or want to discuss a partnership, please
-                            reach out to us using the details below.</p>
-                    </section>
-
-                    <section class="bg-gray-50 p-6 rounded-lg border border-gray-200">
-                        <h3 class="font-bold text-lg mb-4 text-tinko-text">Blocks & Loops Technologies Pvt Ltd</h3>
-
-                        <div class="space-y-4">
-                            <div class="flex items-start gap-3">
-                                <div class="font-semibold w-24">Address:</div>
-                                <div>
-                                    306, Artha Grihasta, Alambadi<br>
-                                    Malur, Kolar,<br>
-                                    Karnataka - 563160<br>
-                                    India
-                                </div>
-                            </div>
-
-                    </section>
-
-                    <section>
-                        <h2 class="text-lg font-bold mb-2">Support</h2>
-                        <p>For existing customers, please log in to your dashboard and use the in-app chat for faster
-                            resolution.</p>
-                        <p class="mt-2">Or email us at <a href="mailto:support@tinko.in"
-                                class="text-tinko-blue hover:underline">support@tinko.in</a></p>
-                    </section>
-
+                <!-- CTA -->
+                <div class="hidden md:flex items-center gap-4" id="navAuthSection">
+                    <!-- JS will populate this -->
+                    <a href="login.html"
+                        class="text-sm font-semibold text-tinko-blue hover:text-tinko-dark transition">Login</a>
+                    <a href="login.html"
+                        class="bg-tinko-blue hover:bg-tinko-dark text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-lg hover:shadow-tinko-blue/25">
+                        Get Started
+                    </a>
                 </div>
             </div>
-            </section>
+        </div>
+    </nav>
 
-            <!-- FOOTER -->
-            <footer class="bg-gray-900 text-white py-12 border-t border-gray-800">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex flex-col md:flex-row justify-between items-center">
-                        <div class="flex items-center gap-2 mb-4 md:mb-0">
-                            <div
-                                class="w-8 h-8 bg-tinko-blue rounded-lg flex items-center justify-center text-white font-bold">
-                                T</div>
-                            <span class="font-bold text-xl">Tinko.</span>
+    <!-- Main Content -->
+    <main class="pt-32 pb-20">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold text-slate-900 mb-4">Get in Touch</h1>
+                <p class="text-lg text-slate-600">Have questions about Tinko? We're here to help.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+                <div class="p-8 md:p-10">
+                    <form id="supportForm" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">First Name</label>
+                                <input type="text" id="firstName" required
+                                    class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-tinko-blue focus:ring-2 focus:ring-tinko-blue/20 outline-none transition"
+                                    placeholder="John">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">Last Name</label>
+                                <input type="text" id="lastName" required
+                                    class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-tinko-blue focus:ring-2 focus:ring-tinko-blue/20 outline-none transition"
+                                    placeholder="Doe">
+                            </div>
                         </div>
-                        <div class="text-gray-400 text-sm">
-                            &copy; 2025 Blocks & Loops Technologies Pvt Ltd. All rights reserved.
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Email Address</label>
+                            <input type="email" id="email" required
+                                class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-tinko-blue focus:ring-2 focus:ring-tinko-blue/20 outline-none transition"
+                                placeholder="john@company.com">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Message</label>
+                            <textarea id="message" rows="4" required
+                                class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-tinko-blue focus:ring-2 focus:ring-tinko-blue/20 outline-none transition"
+                                placeholder="How can we help you?"></textarea>
+                        </div>
+
+                        <button type="submit" id="submitBtn"
+                            class="w-full bg-tinko-blue hover:bg-tinko-dark text-white font-bold py-4 rounded-xl transition shadow-lg hover:shadow-tinko-blue/25 flex items-center justify-center gap-2">
+                            <span>Send Message</span>
+                        </button>
+                    </form>
+                </div>
+                <div class="bg-slate-50 p-8 md:p-10 border-t border-slate-100">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="font-bold text-slate-900 mb-2">Email Us</h3>
+                            <a href="mailto:contact@tinko.in"
+                                class="text-tinko-blue hover:underline">contact@tinko.in</a>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 mb-2">Office</h3>
+                            <p class="text-slate-600 text-sm leading-relaxed">
+                                Blocks & Loops Technologies Pvt Ltd<br>
+                                306, Artha Grihasta, Alambadi<br>
+                                Malur, Kolar, Karnataka - 563160<br>
+                                India
+                            </p>
                         </div>
                     </div>
                 </div>
-            </footer>
+            </div>
+        </div>
+    </main>
 
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-100 py-12">
+        <div
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-2">
+                <div
+                    class="w-6 h-6 bg-tinko-blue rounded flex items-center justify-center text-white font-bold text-xs">
+                    T</div>
+                <span class="font-bold text-lg text-tinko-blue">Tinko.</span>
+            </div>
+            <div class="text-gray-400 text-sm">
+                &copy; 2025 Blocks & Loops Technologies Pvt Ltd. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE = (() => {
+            const h = window.location.hostname;
+            if (!h || h === 'localhost' || h === '127.0.0.1') return "http://127.0.0.1:8000";
+            return 'https://tinko-clean-backend.onrender.com';
+        })();
+
+        // Check Auth State
+        document.addEventListener("DOMContentLoaded", async () => {
+            const token = localStorage.getItem("tinko_access_token");
+            const navAuthSection = document.getElementById("navAuthSection");
+            const emailInput = document.getElementById("email");
+            const firstNameInput = document.getElementById("firstName");
+            const lastNameInput = document.getElementById("lastName");
+
+            if (token) {
+                // User is logged in
+                navAuthSection.innerHTML = `
+                        <a href="dashboard/index.html"
+                            class="bg-tinko-blue hover:bg-tinko-dark text-white px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-lg hover:shadow-tinko-blue/25">
+                            Go to Dashboard
+                        </a>
+                    `;
+
+                // Try to pre-fill form
+                try {
+                    const res = await fetch(`${API_BASE}/v1/customer/profile`, {
+                        headers: { "Authorization": "Bearer " + token }
+                    });
+                    if (res.ok) {
+                        const profile = await res.json();
+                        if (profile.email) {
+                            emailInput.value = profile.email;
+                            // Removed readOnly to allow editing
+                        }
+                    }
+                } catch (e) {
+                    console.error("Failed to fetch profile", e);
+                }
+            }
+        });
+
+        // Handle Form Submission
+        document.getElementById("supportForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById("submitBtn");
+            const originalText = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="ph-bold ph-spinner animate-spin"></i> Sending...`;
+
+            const payload = {
+                first_name: document.getElementById("firstName").value,
+                last_name: document.getElementById("lastName").value,
+                email: document.getElementById("email").value,
+                message: document.getElementById("message").value
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/v1/support/ticket`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    alert("Message sent successfully! We'll get back to you shortly.");
+                    document.getElementById("supportForm").reset();
+                } else {
+                    const err = await res.json();
+                    alert("Failed to send message: " + (err.detail || "Unknown error"));
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Network error. Please try again.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        });
+    </script>
 </body>
 
 </html>

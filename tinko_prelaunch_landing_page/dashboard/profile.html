@@ -5,27 +5,11 @@
     <meta charset="UTF-8">
     <title>Profile — Tinko</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet" />
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        "tinko-blue": "#0044CC",
-                        "tinko-dark": "#0F172A",
-                        "tinko-muted": "#64748B",
-                        "tinko-orange": "#DE6B06"
-                    },
-                    fontFamily: {
-                        jakarta: ['"Plus Jakarta Sans"', "sans-serif"]
-                    }
-                }
-            }
-        }
-    </script>
+
+
+    <link rel="stylesheet" href="../assets/css/plus-jakarta-sans.css">
+    <link rel="stylesheet" href="../assets/vendor/phosphor/phosphor.css">
+    <link rel="stylesheet" href="../assets/css/tailwind.css">
     <style>
         body {
             font-family: "Plus Jakarta Sans", sans-serif;
@@ -118,7 +102,7 @@
 
         async function loadProfile() {
             const token = localStorage.getItem("tinko_access_token");
-            if (!token) return window.location.href = "login.html";
+            if (!token) return window.location.href = "../login.html";
 
             try {
                 const res = await fetch(`${API_BASE}/v1/customer/profile`, {

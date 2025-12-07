@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Demo — Tinko</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="../assets/css/plus-jakarta-sans.css">
+    <link rel="stylesheet" href="../assets/vendor/phosphor/phosphor.css">
+    <link rel="stylesheet" href="../assets/css/tailwind.css">
+
+    <style>
+        body {
+            font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <script src="auth-guard.js"></script>
+</head>
+
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white/90 border border-slate-200 sticky top-4 z-50 backdrop-blur mx-4 rounded-2xl shadow-sm mt-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-8">
+                    <a href="index.html" class="flex items-center gap-2">
+                        <div
+                            class="w-8 h-8 bg-tinko-blue rounded-lg flex items-center justify-center text-white font-bold text-lg">
+                            T</div>
+                        <span class="font-bold text-xl text-slate-900">Tinko</span>
+                    </a>
+                    <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-500">
+                        <a href="index.html" class="hover:text-slate-900 transition">Dashboard</a>
+                        <a href="transactions.html" class="hover:text-slate-900 transition">Transactions</a>
+                        <a href="demo.html" class="text-tinko-blue font-bold">Demo</a>
+                        <a href="settings.html" class="hover:text-slate-900 transition">Settings</a>
+                        <a href="support.html" class="hover:text-slate-900 transition">Get Support</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="logout()"
+                        class="text-sm font-medium text-slate-500 hover:text-red-600 transition">Sign Out</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center p-6 md:p-12">
+        <div class="w-full max-w-6xl fade-up">
+
+            <!-- Title -->
+            <div class="mb-12 max-w-2xl">
+                <div
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-tinko-blue text-xs font-bold uppercase tracking-wide mb-4">
+                    <i class="ph-bold ph-lightning"></i> Interactive Demo
+                </div>
+                <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-3">
+                    Recovery Simulator
+                </h1>
+                <p class="text-lg text-slate-500 leading-relaxed">
+                    Test your brand's recovery experience. Send a real magic link to your inbox.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-12 items-start">
+
+                <!-- LEFT COLUMN: Inputs (7 cols) -->
+                <div class="lg:col-span-7 space-y-12">
+
+                    <!-- Section: Brand Config -->
+                    <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-base font-bold text-slate-900 mb-6 flex items-center gap-2">
+                            <i class="ph-bold ph-paint-brush-broad text-slate-400"></i> Brand Configuration
+                        </h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-700">Brand Name</label>
+                                <input id="brandName" type="text"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-tinko-blue focus:ring-4 focus:ring-tinko-blue/10 outline-none transition"
+                                    placeholder="e.g. Acme Corp" oninput="updatePreview()">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-700">Product Name</label>
+                                <input id="productName" type="text"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-tinko-blue focus:ring-4 focus:ring-tinko-blue/10 outline-none transition"
+                                    placeholder="e.g. Premium Plan" value="Premium Subscription"
+                                    oninput="updatePreview()">
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-700">Customer Name</label>
+                                <input id="customerName" type="text"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-tinko-blue focus:ring-4 focus:ring-tinko-blue/10 outline-none transition"
+                                    placeholder="e.g. John Doe" value="Customer" oninput="updatePreview()">
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-700">Brand Color</label>
+                                <div class="flex items-center gap-3">
+                                    <input type="color" id="brandColor" value="#0044CC" oninput="updatePreview()"
+                                        class="h-10 w-10 p-0 border-0 rounded-lg cursor-pointer shadow-sm">
+                                    <input type="text" id="brandColorText" value="#0044CC"
+                                        oninput="document.getElementById('brandColor').value = this.value; updatePreview()"
+                                        class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-tinko-blue focus:ring-4 focus:ring-tinko-blue/10 outline-none transition uppercase">
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-700">Amount (₹)</label>
+                                <input id="amount" type="number"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-tinko-blue focus:ring-4 focus:ring-tinko-blue/10 outline-none transition"
+                                    placeholder="e.g. 100" value="100" oninput="updatePreview()">
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-6 border-t border-slate-100">
+                            <button onclick="updatePreview()"
+                                class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl transition flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-arrows-clockwise"></i> Update Preview
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Section: Typography -->
+                    <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-base font-bold text-slate-900 mb-6 flex items-center gap-2">
+                            <i class="ph-bold ph-text-aa text-slate-400"></i> Typography
+                        </h3>
+                        <div class="space-y-2">
+                            <label class="text-sm font-semibold text-slate-700">Font Family</label>
+                            <select id="fontFamily" onchange="updatePreview()"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-tinko-blue focus:ring-4 focus:ring-tinko-blue/10 outline-none transition bg-white">
+                                <option value="sans-serif">Modern Sans (Inter/Jakarta)</option>
+                                <option value="serif">Elegant Serif (Merriweather)</option>
+                                <option value="monospace">Tech Mono (JetBrains)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section: AI Voice -->
+                    <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="text-base font-bold text-slate-900 mb-6 flex items-center gap-2">
+                            <i class="ph-bold ph-microphone-stage text-slate-400"></i> AI Voice Persona
+                        </h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <label class="cursor-pointer group">
+                                <input type="radio" name="voice_preference" value="FRIENDLY" class="peer sr-only"
+                                    checked onchange="updatePreview()">
+                                <div
+                                    class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-slate-300 peer-checked:border-tinko-blue peer-checked:bg-blue-50/50 peer-checked:ring-1 peer-checked:ring-tinko-blue transition h-full">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <i class="ph-fill ph-hand-heart text-tinko-blue text-lg"></i>
+                                        <span class="font-bold text-sm text-slate-900">Friendly Peer</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 leading-relaxed">Warm, empathetic, and
+                                        professional. Best for high-touch services.</p>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer group">
+                                <input type="radio" name="voice_preference" value="WITTY" class="peer sr-only"
+                                    onchange="updatePreview()">
+                                <div
+                                    class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-slate-300 peer-checked:border-tinko-blue peer-checked:bg-blue-50/50 peer-checked:ring-1 peer-checked:ring-tinko-blue transition h-full">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <i class="ph-fill ph-lightning text-amber-500 text-lg"></i>
+                                        <span class="font-bold text-sm text-slate-900">Tinko Witty</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 leading-relaxed">Smart, dry humor, and concise.
+                                        Best for modern SaaS & D2C brands.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Section: Test Email -->
+                    <div
+                        class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-5">
+                            <i class="ph-fill ph-paper-plane-tilt text-8xl"></i>
+                        </div>
+
+                        <h3 class="text-base font-bold text-slate-900 mb-6 flex items-center gap-2 relative z-10">
+                            <i class="ph-bold ph-envelope-simple text-tinko-blue"></i> Send Test Email
+                        </h3>
+
+                        <div class="space-y-6 relative z-10">
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-700">Recipient Email</label>
+                                <input id="testEmail" type="email"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-tinko-blue focus:ring-4 focus:ring-tinko-blue/10 outline-none transition"
+                                    placeholder="your@email.com">
+                                <p class="text-xs text-slate-400">We'll send a real recovery link to this address.</p>
+                            </div>
+
+                            <button onclick="sendTestLink()" id="submitBtn"
+                                class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold py-3 px-8 rounded-xl shadow-lg shadow-slate-900/20 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-paper-plane-tilt"></i>
+                                Send Test Link
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN: Preview (5 cols) -->
+                <div class="lg:col-span-5 lg:sticky lg:top-28">
+                    <div class="bg-slate-900 rounded-3xl p-1 shadow-2xl shadow-slate-900/20">
+                        <div class="bg-slate-50 rounded-[22px] overflow-hidden">
+
+                            <!-- Mock Browser Header -->
+                            <div class="bg-white border-b border-slate-200 px-4 py-3 flex items-center gap-3">
+                                <div class="flex gap-1.5">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-slate-200"></div>
+                                    <div class="w-2.5 h-2.5 rounded-full bg-slate-200"></div>
+                                    <div class="w-2.5 h-2.5 rounded-full bg-slate-200"></div>
+                                </div>
+                                <div class="flex-1 bg-slate-100 h-6 rounded-md flex items-center px-3">
+                                    <div class="w-3 h-3 rounded-full bg-slate-300 mr-2"></div>
+                                    <div class="h-1.5 w-24 bg-slate-200 rounded-full"></div>
+                                </div>
+                            </div>
+
+                            <!-- Email Content -->
+                            <div id="emailPreviewContainer" class="p-6 md:p-8 min-h-[400px] flex flex-col bg-white">
+                                <!-- Brand Header -->
+                                <div id="previewHeader"
+                                    class="bg-blue-600 -mx-6 -mt-6 md:-mx-8 md:-mt-8 p-6 text-center mb-8 transition-colors duration-300">
+                                    <h2 id="previewBrandName" class="text-white font-bold text-xl">Acme Corp</h2>
+                                </div>
+
+                                <div class="text-center space-y-6 flex-1">
+                                    <div>
+                                        <h3 id="previewSubject" class="text-lg font-bold text-slate-900 mb-2">Oops!
+                                            Payment Failed</h3>
+                                        <div id="previewBody" class="text-slate-600 text-sm leading-relaxed">
+                                            Hi there,<br>
+                                            We noticed your transaction for <strong id="previewProductName">Premium
+                                                Subscription</strong> failed.
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="bg-slate-50 p-4 rounded-xl inline-block text-left border border-slate-100">
+                                        <div class="flex items-center gap-4">
+                                            <div class="w-12 h-12 bg-slate-200 rounded-lg"></div>
+                                            <div>
+                                                <div id="previewProductNameSmall"
+                                                    class="font-bold text-sm text-slate-900">
+                                                    Premium Subscription</div>
+                                                <div id="previewPrice" class="text-blue-600 font-bold text-sm">₹100.00
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-4">
+                                        <button id="previewButton" disabled
+                                            class="px-8 py-3 bg-blue-600 text-white rounded-full text-sm font-bold shadow-lg shadow-blue-500/30 transition-colors duration-300">
+                                            Complete Payment &rarr;
+                                        </button>
+                                        <p class="text-[10px] text-center text-slate-400 mt-4">Link expires in 24 hours.
+                                            Secure payment powered by Tinko.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Helper Text -->
+                    <div class="mt-6 px-4">
+                        <div class="flex gap-3 text-slate-500">
+                            <i class="ph-fill ph-eye text-tinko-blue text-lg shrink-0"></i>
+                            <p class="text-xs leading-relaxed">This is exactly how your customers will see the recovery
+                                email.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="logout.js"></script>
+    <script>
+        const API_BASE = (() => {
+            const h = window.location.hostname;
+            if (!h || h === 'localhost' || h === '127.0.0.1') return "http://127.0.0.1:8000";
+            return 'https://tinko-clean-backend.onrender.com';
+        })();
+
+        function updatePreview() {
+            const brandName = document.getElementById('brandName').value || 'Acme Corp';
+            const productName = document.getElementById('productName').value || 'Premium Subscription';
+            const customerName = document.getElementById('customerName').value || 'Customer';
+            const amount = document.getElementById('amount').value || '100';
+            const brandColor = document.getElementById('brandColor').value;
+            const fontFamily = document.getElementById('fontFamily').value;
+            const voice = document.querySelector('input[name="voice_preference"]:checked').value;
+
+            // Update Preview Elements
+            document.getElementById('previewBrandName').innerText = brandName;
+            document.getElementById('previewProductName').innerText = productName;
+            document.getElementById('previewProductNameSmall').innerText = productName;
+            document.getElementById('previewPrice').innerText = '₹' + parseFloat(amount).toFixed(2);
+            document.getElementById('previewHeader').style.backgroundColor = brandColor;
+            document.getElementById('previewButton').style.backgroundColor = brandColor;
+            document.getElementById('previewButton').style.boxShadow = `0 10px 15px -3px ${brandColor}4D`; // 30% opacity
+
+            // Font Family
+            const container = document.getElementById('emailPreviewContainer');
+            if (fontFamily === 'serif') {
+                container.style.fontFamily = 'Merriweather, serif';
+            } else if (fontFamily === 'monospace') {
+                container.style.fontFamily = 'monospace';
+            } else {
+                container.style.fontFamily = 'Plus Jakarta Sans, sans-serif';
+            }
+
+            // AI Voice Content
+            const subjectEl = document.getElementById('previewSubject');
+            const bodyEl = document.getElementById('previewBody');
+
+            if (voice === 'WITTY') {
+                subjectEl.innerText = "Payment failed (awkward...)";
+                bodyEl.innerHTML = `Hey ${customerName},<br>Your bank said "no" to the <strong>${productName}</strong> transaction. Rude, right? Let's fix it.`;
+            } else {
+                subjectEl.innerText = "Action Required: Payment Failed";
+                bodyEl.innerHTML = `Hi ${customerName},<br>We noticed your transaction for <strong>${productName}</strong> was declined. Please update your payment method to continue.`;
+            }
+        }
+
+        async function sendTestLink() {
+            const email = document.getElementById('testEmail').value;
+            if (!email) {
+                alert("Please enter an email address.");
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Sending...';
+
+            const payload = {
+                email: email,
+                brand_name: document.getElementById('brandName').value,
+                product_name: document.getElementById('productName').value,
+                amount: parseFloat(document.getElementById('amount').value) || 100,
+                brand_color: document.getElementById('brandColor').value,
+                voice_tone: document.querySelector('input[name="voice_preference"]:checked').value
+            };
+
+            const token = localStorage.getItem("tinko_access_token");
+
+            try {
+                const res = await fetch(`${API_BASE}/v1/demo/send-test`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    alert(`Test link sent to ${email}! Check your inbox.`);
+                } else {
+                    const err = await res.json();
+                    alert("Failed to send: " + (err.detail || "Unknown error"));
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Network error. Please try again.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        // Init
+        document.addEventListener("DOMContentLoaded", updatePreview);
+    </script>
+</body>
+
+</html>

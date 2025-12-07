@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Payment — Tinko</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+
+    <div id="loading" class="text-center">
+        <div class="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
+        <p class="text-slate-500 font-medium">Loading payment details...</p>
+    </div>
+
+    <div id="error-card"
+        class="hidden max-w-md w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
+        <div
+            class="w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
+            !</div>
+        <h2 class="text-xl font-bold text-slate-900 mb-2">Link Expired or Invalid</h2>
+        <p class="text-slate-500 text-sm mb-6">This payment recovery link is no longer valid. Please contact support or
+            try checking out again.</p>
+    </div>
+
+    <div id="payment-card"
+        class="hidden max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+        <!-- Header -->
+        <div class="bg-slate-900 p-6 text-white text-center">
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Total Amount</p>
+            <h1 class="text-4xl font-bold flex items-center justify-center gap-1">
+                <span class="text-2xl font-medium">₹</span>
+                <span id="amount-display">0.00</span>
+            </h1>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6">
+            <div class="flex items-center gap-4 mb-6">
+                <div
+                    class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl font-bold">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                        viewBox="0 0 256 256">
+                        <path
+                            d="M216,48H40A16,16,0,0,0,24,64V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V64A16,16,0,0,0,216,48Zm0,144H40V64H216V192Zm-16-40a8,8,0,0,1-8,8H64a8,8,0,0,1,0-16H192A8,8,0,0,1,200,152Z">
+                        </path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900" id="merchant-name">Merchant Name</h3>
+                    <p class="text-sm text-slate-500" id="order-desc">Order Description</p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-500">Order ID</span>
+                    <span class="font-mono text-slate-700" id="order-ref">...</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-500">Customer</span>
+                    <span class="text-slate-700 font-medium" id="customer-email">...</span>
+                </div>
+            </div>
+
+            <hr class="my-6 border-slate-100">
+
+            <button id="pay-btn" onclick="startPayment()"
+                class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 transition transform active:scale-[0.98]">
+                Pay Now
+            </button>
+
+            <p class="mt-4 text-center text-xs text-slate-400 flex items-center justify-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor"
+                    viewBox="0 0 256 256">
+                    <path
+                        d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-80,84a12,12,0,1,1,12-12A12,12,0,0,1,128,164Zm40-84H88V56a40,40,0,0,1,80,0Z">
+                    </path>
+                </svg>
+                Secured by Razorpay & Tinko
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Determine API Base
+        const API_BASE = (() => {
+            const hostname = window.location.hostname;
+            if (!hostname || hostname === "localhost" || hostname === "127.0.0.1") {
+                return "http://127.0.0.1:8000";
+            }
+            return "https://tinko-2.onrender.com";
+        })();
+
+        let orderDetails = null;
+        let branding = {
+            name: null,
+            color: null,
+            font: null
+        };
+
+        async function init() {
+            // Get token and branding from URL
+            const params = new URLSearchParams(window.location.search);
+            let token = params.get("token");
+
+            // Parse branding params
+            branding.name = params.get("brand_name");
+            branding.color = params.get("brand_color");
+            branding.font = params.get("font_family");
+
+            // Apply branding immediately if present
+            applyBranding();
+
+            if (!token) {
+                // Try path parsing if using rewrite
+                const pathParts = window.location.pathname.split('/');
+                const lastPart = pathParts[pathParts.length - 1];
+                if (lastPart && lastPart !== "pay.html") {
+                    token = lastPart;
+                }
+            }
+
+            if (!token) {
+                showError("Missing token");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/v1/recoveries/verify/${token}`);
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.detail || "Invalid link");
+                }
+
+                orderDetails = data;
+                renderOrder(data);
+            } catch (err) {
+                console.error(err);
+                showError();
+            }
+        }
+
+        function applyBranding() {
+            if (branding.font) {
+                document.body.style.fontFamily = branding.font;
+            }
+
+            if (branding.color) {
+                const btn = document.getElementById("pay-btn");
+                if (btn) {
+                    btn.style.backgroundColor = branding.color;
+                    btn.style.boxShadow = `0 10px 15px -3px ${branding.color}40`; // Add colored shadow
+                }
+
+                // Update loading spinner color
+                const spinner = document.querySelector("#loading div");
+                if (spinner) {
+                    spinner.style.borderTopColor = branding.color;
+                    spinner.style.borderColor = `${branding.color}30`; // Light version for track
+                }
+            }
+
+            if (branding.name) {
+                document.title = `Payment to ${branding.name}`;
+            }
+        }
+
+        function renderOrder(data) {
+            document.getElementById("loading").classList.add("hidden");
+            document.getElementById("payment-card").classList.remove("hidden");
+
+            document.getElementById("amount-display").textContent = (data.amount / 100).toFixed(2);
+
+            // Prefer API merchant name, fallback to URL param
+            document.getElementById("merchant-name").textContent = data.merchant_name || branding.name || "Merchant";
+
+            document.getElementById("order-desc").textContent = data.description || "Payment Recovery";
+            document.getElementById("order-ref").textContent = data.order_id;
+            document.getElementById("customer-email").textContent = data.customer_email || "Guest";
+        }
+
+        function showError(msg) {
+            document.getElementById("loading").classList.add("hidden");
+            document.getElementById("error-card").classList.remove("hidden");
+        }
+
+        function startPayment() {
+            if (!orderDetails) return;
+
+            const options = {
+                "key": orderDetails.key_id,
+                "amount": orderDetails.amount,
+                "currency": orderDetails.currency,
+                "name": branding.name || orderDetails.merchant_name, // Use branded name if available
+                "description": orderDetails.description,
+                "order_id": orderDetails.order_id,
+                "handler": function (response) {
+                    alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
+                    // In real app: Redirect to success page or call backend to verify signature
+                    // window.location.href = "success.html";
+                },
+                "prefill": {
+                    "email": orderDetails.customer_email,
+                    "contact": orderDetails.customer_phone
+                },
+                "theme": {
+                    "color": branding.color || "#0044CC" // Use branded color
+                }
+            };
+
+            const rzp1 = new Razorpay(options);
+            rzp1.on('payment.failed', function (response) {
+                alert("Payment Failed: " + response.error.description);
+            });
+            rzp1.open();
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

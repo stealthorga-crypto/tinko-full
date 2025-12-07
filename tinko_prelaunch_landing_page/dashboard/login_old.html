@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login — Tinko</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="../assets/css/plus-jakarta-sans.css">
+    <link rel="stylesheet" href="../assets/vendor/phosphor/phosphor.css">
+    <link rel="stylesheet" href="../assets/css/tailwind.css">
+    <style>
+        body {
+            font-family: "Plus Jakarta Sans", sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+
+    <div
+        class="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 shadow-xl shadow-slate-200/50 relative">
+        <!-- Home Link -->
+        <div class="absolute top-6 left-6">
+            <a href="../index.html"
+                class="text-slate-400 hover:text-tinko-blue transition flex items-center gap-1 text-sm font-semibold">
+                <i class="ph-bold ph-arrow-left"></i> Home
+            </a>
+        </div>
+
+        <div class="text-center mb-8 mt-4">
+            <div
+                class="inline-flex items-center justify-center w-12 h-12 bg-tinko-blue rounded-xl text-white font-bold text-2xl mb-4 shadow-lg shadow-blue-500/20">
+                T
+            </div>
+            <h1 class="text-2xl font-bold text-slate-900">Welcome back</h1>
+            <p class="text-slate-500 text-sm mt-2">Enter your email to access your dashboard</p>
+        </div>
+
+        <div id="step-email">
+            <form id="loginForm" class="space-y-5" onsubmit="handleLogin(event)">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Email Address</label>
+                    <input type="email" id="email"
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-tinko-blue focus:ring-2 focus:ring-tinko-blue/10 transition"
+                        placeholder="name@company.com" required>
+                </div>
+                <button type="submit" id="sendBtn"
+                    class="w-full bg-tinko-blue hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2">
+                    Send OTP <i class="ph-bold ph-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+
+        <div id="step-otp" class="hidden">
+            <form id="otpForm" class="space-y-5" onsubmit="handleVerify(event)">
+                <div class="text-center mb-4">
+                    <p class="text-sm text-slate-500">We sent a code to <span id="displayEmail"
+                            class="font-bold text-slate-900"></span></p>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Enter OTP</label>
+                    <input type="text" id="otp"
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-2xl tracking-[0.5em] font-bold outline-none focus:border-tinko-blue focus:ring-2 focus:ring-tinko-blue/10 transition"
+                        placeholder="000000" maxlength="6" required>
+                </div>
+                <button type="submit" id="verifyBtn"
+                    class="w-full bg-tinko-blue hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2">
+                    Verify & Login <i class="ph-bold ph-check"></i>
+                </button>
+                <button type="button" onclick="resetForm()"
+                    class="w-full text-sm text-slate-400 hover:text-slate-600 mt-4 font-semibold transition">
+                    Use a different email
+                </button>
+            </form>
+        </div>
+
+        <div class="mt-8 text-center border-t border-slate-100 pt-6">
+            <p id="loginFooter" class="text-xs text-slate-500 font-medium">Don't have an account? <button
+                    onclick="toggleMode('signup')" class="text-tinko-blue hover:underline font-bold">Sign up</button>
+            </p>
+            <p id="signupFooter" class="text-xs text-slate-500 font-medium hidden">Already have an account? <button
+                    onclick="toggleMode('login')" class="text-tinko-blue hover:underline font-bold">Login</button></p>
+        </div>
+    </div>
+
+    <!-- Security Badges -->
+    <div class="fixed bottom-6 text-center w-full pointer-events-none">
+        <div
+            class="inline-flex items-center gap-6 opacity-60 grayscale hover:grayscale-0 transition-all duration-500 pointer-events-auto">
+            <div class="flex items-center gap-1.5 text-xs text-slate-400 font-semibold">
+                <i class="ph-fill ph-shield-check text-lg text-emerald-500"></i> SOC2 Compliant
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-slate-400 font-semibold">
+                <i class="ph-fill ph-lock-key text-lg text-tinko-blue"></i> 256-bit SSL
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-slate-400 font-semibold">
+                <i class="ph-fill ph-check-circle text-lg text-blue-500"></i> PCI-DSS Level 1
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = (() => {
+            const h = window.location.hostname;
+            if (!h || h === 'localhost' || h === '127.0.0.1') return "http://127.0.0.1:8000";
+            return 'https://tinko-clean-backend.onrender.com';
+        })();
+
+        let currentEmail = "";
+        let currentMode = "login"; // 'login' or 'signup'
+
+        function toggleMode(mode) {
+            currentMode = mode;
+            const title = document.querySelector("h1");
+            const subtitle = document.querySelector("p.text-slate-500");
+            const btn = document.getElementById("sendBtn");
+            const loginFooter = document.getElementById("loginFooter");
+            const signupFooter = document.getElementById("signupFooter");
+
+            if (mode === "signup") {
+                title.innerText = "Create your account";
+                subtitle.innerText = "Enter your email to get started";
+                btn.innerHTML = 'Create Account <i class="ph-bold ph-arrow-right"></i>';
+                loginFooter.classList.add("hidden");
+                signupFooter.classList.remove("hidden");
+            } else {
+                title.innerText = "Welcome back";
+                subtitle.innerText = "Enter your email to access your dashboard";
+                btn.innerHTML = 'Send OTP <i class="ph-bold ph-arrow-right"></i>';
+                loginFooter.classList.remove("hidden");
+                signupFooter.classList.add("hidden");
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById("email").value;
+            const btn = document.getElementById("sendBtn");
+            const originalText = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Sending...';
+
+            try {
+                let response = await fetch(`${API_BASE}/v1/auth/email/send-otp`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        email: email,
+                        intent: currentMode,
+                    }),
+                });
+
+                if (response.ok) {
+                    currentEmail = email;
+                    document.getElementById("displayEmail").innerText = email;
+                    document.getElementById("step-email").classList.add("hidden");
+                    document.getElementById("step-otp").classList.remove("hidden");
+                } else {
+                    const data = await response.json();
+                    alert(data.detail || "Failed to send OTP.");
+                }
+            } catch (err) {
+                console.error("Auth error:", err);
+                alert("Network error. Check your connection.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        async function handleVerify(e) {
+            e.preventDefault();
+            const otp = document.getElementById("otp").value;
+            const btn = document.getElementById("verifyBtn");
+            const originalText = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Verifying...';
+
+            try {
+                const response = await fetch(`${API_BASE}/v1/auth/email/verify-otp`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        email: currentEmail,
+                        otp: otp,
+                    }),
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem("tinko_access_token", data.access_token);
+                    window.location.href = data.new_user ? "onboarding-step1-business.html" : "dashboard-preview.html";
+                } else {
+                    const data = await response.json();
+                    alert(data.detail || "Invalid OTP.");
+                }
+            } catch (error) {
+                console.error("Verify error:", error);
+                alert("Network error.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        function resetForm() {
+            document.getElementById("step-otp").classList.add("hidden");
+            document.getElementById("step-email").classList.remove("hidden");
+            document.getElementById("otp").value = "";
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("intent") === "signup") toggleMode("signup");
+        });
+    </script>
+</body>
+
+</html>

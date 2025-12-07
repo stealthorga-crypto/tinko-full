@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Tinko</title>
+
+  <!-- Tinko Brand Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tinko: {
+              blue: '#0044CC',
+              dark: '#002a80',
+              light: '#E6F0FF',
+              text: '#0F172A',
+              orange: '#DE6B06'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Auth0 SPA SDK -->
+  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.5/auth0-spa-js.production.js"></script>
+</head>
+
+<body class="font-sans antialiased h-screen flex overflow-hidden">
+
+  <!-- Left Side: Marketing / Branding -->
+  <div class="hidden md:flex w-1/2 bg-slate-900 relative flex-col justify-between p-12 text-white overflow-hidden">
+    <!-- Background Effects -->
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
+      <div class="absolute top-[-10%] right-[-10%] w-96 h-96 bg-tinko-blue/30 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-[-10%] left-[-10%] w-96 h-96 bg-purple-600/20 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Logo -->
+    <div class="relative z-10 flex items-center gap-3">
+      <div
+        class="w-10 h-10 bg-tinko-blue rounded-xl flex items-center justify-center text-white font-bold text-2xl shadow-lg shadow-blue-500/30">
+        T</div>
+      <span class="font-bold text-3xl tracking-tight">Tinko.</span>
+    </div>
+
+    <!-- Hero Text -->
+    <div class="relative z-10 max-w-lg">
+      <h2 class="text-4xl font-bold mb-6 leading-tight">Recover lost revenue <span
+          class="text-blue-400">instantly.</span></h2>
+      <p class="text-slate-400 text-lg mb-8">Join thousands of businesses using Tinko to save failed payments and boost
+        customer retention automatically.</p>
+
+      <div class="flex gap-4">
+        <div class="flex -space-x-3">
+          <img class="w-10 h-10 rounded-full border-2 border-slate-900" src="https://i.pravatar.cc/100?img=1"
+            alt="User">
+          <img class="w-10 h-10 rounded-full border-2 border-slate-900" src="https://i.pravatar.cc/100?img=2"
+            alt="User">
+          <img class="w-10 h-10 rounded-full border-2 border-slate-900" src="https://i.pravatar.cc/100?img=3"
+            alt="User">
+          <div
+            class="w-10 h-10 rounded-full border-2 border-slate-900 bg-slate-800 flex items-center justify-center text-xs font-bold">
+            +2k</div>
+        </div>
+        <div class="flex flex-col justify-center">
+          <div class="flex text-yellow-400 text-xs">
+            <i class="ph-fill ph-star"></i>
+            <i class="ph-fill ph-star"></i>
+            <i class="ph-fill ph-star"></i>
+            <i class="ph-fill ph-star"></i>
+            <i class="ph-fill ph-star"></i>
+          </div>
+          <span class="text-xs text-slate-400 font-medium">Trusted by merchants</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="relative z-10 text-sm text-slate-500 flex justify-between items-center">
+      <p>&copy; 2024 Tinko Inc.</p>
+      <div class="flex gap-4">
+        <a href="#" class="hover:text-white transition">Privacy</a>
+        <a href="#" class="hover:text-white transition">Terms</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side: Login Form -->
+  <div class="w-full md:w-1/2 bg-white flex items-center justify-center p-8 relative">
+    <a href="index.html"
+      class="absolute top-8 right-8 text-slate-400 hover:text-tinko-blue transition flex items-center gap-2 font-medium text-sm">
+      Back to Home <i class="ph-bold ph-arrow-right"></i>
+    </a>
+
+    <div class="w-full max-w-md">
+      <div class="md:hidden mb-8 flex items-center gap-2 justify-center">
+        <div class="w-8 h-8 bg-tinko-blue rounded-lg flex items-center justify-center text-white font-bold text-xl">T
+        </div>
+        <span class="font-bold text-2xl tracking-tight text-tinko-blue">Tinko.</span>
+      </div>
+
+      <div class="text-center mb-10">
+        <h1 class="text-3xl font-bold text-slate-900 mb-2">Welcome back</h1>
+        <p class="text-slate-500">Log in to access your dashboard and analytics.</p>
+      </div>
+
+      <div class="space-y-4">
+        <button id="loginBtn"
+          class="w-full bg-tinko-blue hover:bg-tinko-dark text-white font-bold py-4 rounded-xl transition shadow-lg shadow-blue-500/20 flex items-center justify-center gap-3 text-lg group">
+          <span>Login with Tinko ID</span>
+          <i class="ph-bold ph-arrow-right group-hover:translate-x-1 transition"></i>
+        </button>
+
+        <p class="text-center text-xs text-slate-400 mt-6">
+          By continuing, you agree to our <a href="#" class="underline hover:text-tinko-blue">Terms of Service</a> and
+          <a href="#" class="underline hover:text-tinko-blue">Privacy Policy</a>.
+        </p>
+      </div>
+
+      <div id="errorBox"
+        class="mt-6 p-4 bg-red-50 border border-red-100 rounded-lg text-red-600 text-sm text-center hidden"></div>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+</body>
+
+</html>
