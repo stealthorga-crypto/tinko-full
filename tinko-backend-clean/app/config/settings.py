@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "STEALTH-TINKO"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
-    ENVIRONMENT: str = "production"
+    ENVIRONMENT: str = "development"
     
     # Database
     DATABASE_URL: str = os.getenv("DATABASE_URL", "postgresql://user:pass@localhost/tinko")
@@ -69,6 +69,10 @@ class Settings(BaseSettings):
     RAZORPAY_CLIENT_ID: Optional[str] = os.getenv("RAZORPAY_CLIENT_ID")
     RAZORPAY_CLIENT_SECRET: Optional[str] = os.getenv("RAZORPAY_CLIENT_SECRET")
     RAZORPAY_REDIRECT_URI: str = os.getenv("RAZORPAY_REDIRECT_URI", "http://localhost:8000/v1/razorpay/callback")
+    
+    # Razorpay API Keys (for direct integration)
+    RAZORPAY_KEY_ID: Optional[str] = os.getenv("RAZORPAY_KEY_ID")
+    RAZORPAY_KEY_SECRET: Optional[str] = os.getenv("RAZORPAY_KEY_SECRET")
 
     # Security
     BCRYPT_ROUNDS: int = 12

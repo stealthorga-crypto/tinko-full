@@ -110,14 +110,49 @@ def execute_retry_attempt_task(attempt_id: int, org_id: int = None):
         if "email" in channels and txn.customer_email:
             try:
                 link_email = f"{recovery_link}?channel=email"
+                
+                # Dynamic Content
+                product_desc = txn.description or "Your Order"
+                product_img = txn.product_image or "https://via.placeholder.com/150?text=Product"
+                failure_reason = "Bank network timeout" # Default
+                if attempt.transaction.failure_events:
+                    # Get the most recent failure reason
+                    failure_reason = attempt.transaction.failure_events[-1].reason
+
                 html_content = f"""
-                <div style="font-family: sans-serif; padding: 20px;">
-                    <h2>Payment Failed</h2>
-                    <p>Hi,</p>
-                    <p>Your payment of <strong>{amount_fmt}</strong> to <strong>{merchant_name}</strong> failed.</p>
-                    <p>You can retry the payment securely using the link below:</p>
-                    <a href="{link_email}" style="background: #DE6B06; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Retry Payment</a>
-                    <p style="margin-top: 20px; font-size: 12px; color: #666;">Link expires in 24 hours.</p>
+                <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 0; background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 8px;">
+                    <!-- Header -->
+                    <div style="padding: 20px; text-align: center; border-bottom: 1px solid #eee;">
+                        <h2 style="margin: 0; color: #333;">Payment Failed</h2>
+                    </div>
+
+                    <!-- Product Section -->
+                    <div style="padding: 30px 20px; text-align: center;">
+                        <img src="{product_img}" alt="Product" style="max-width: 150px; height: auto; border-radius: 8px; margin-bottom: 20px;">
+                        <h3 style="margin: 0 0 10px 0; color: #333;">{product_desc}</h3>
+                        <p style="margin: 0; color: #666; font-size: 16px;">{amount_fmt}</p>
+                    </div>
+
+                    <!-- Failure Reason -->
+                    <div style="background-color: #fff4f4; padding: 15px; margin: 0 20px; border-radius: 6px; border: 1px solid #ffebee;">
+                        <p style="margin: 0; color: #d32f2f; font-size: 14px; text-align: center;">
+                            <strong>Why it failed:</strong> {failure_reason}
+                        </p>
+                    </div>
+
+                    <!-- Action -->
+                    <div style="padding: 30px 20px; text-align: center;">
+                        <p style="margin-bottom: 25px; color: #555;">
+                            Don't worry! Your order is saved. You can complete the payment securely below.
+                        </p>
+                        <a href="{link_email}" style="background-color: #DE6B06; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; display: inline-block;">Retry Payment Now</a>
+                    </div>
+
+                    <!-- Footer -->
+                    <div style="padding: 20px; background-color: #f9f9f9; text-align: center; border-radius: 0 0 8px 8px; font-size: 12px; color: #888;">
+                        <p style="margin: 0;">Sent by <strong>{merchant_name}</strong> via Tinko</p>
+                        <p style="margin-top: 5px;">Link expires in 24 hours.</p>
+                    </div>
                 </div>
                 """
                 import asyncio
@@ -129,9 +164,11 @@ def execute_retry_attempt_task(attempt_id: int, org_id: int = None):
                 
                 loop.run_until_complete(send_email(
                     to_email=txn.customer_email,
-                    subject=f"Action Required: Payment to {merchant_name} Failed",
-                    text=f"Retry your payment here: {link_email}",
-                    html=html_content
+                    subject=f"Action Required: Complete your purchase at {merchant_name}",
+                    text=f"Your payment for {product_desc} failed. Retry here: {link_email}",
+                    html=html_content,
+                    background=False,
+                    from_name=merchant_name # Use Merchant Name as Sender
                 ))
                 results["email"] = "sent"
             except Exception as e:
@@ -141,25 +178,31 @@ def execute_retry_attempt_task(attempt_id: int, org_id: int = None):
         # 2. SMS
         if "sms" in channels and txn.customer_phone:
             try:
-                link_sms = f"{recovery_link}?channel=sms"
-                import asyncio
-                try:
-                    loop = asyncio.get_event_loop()
-                except RuntimeError:
-                    loop = asyncio.new_event_loop()
-                    asyncio.set_event_loop(loop)
-
-                res = loop.run_until_complete(send_recovery_sms(
-                    mobile_number=txn.customer_phone,
-                    recovery_link=link_sms,
-                    amount=amount_fmt,
-                    merchant=merchant_name,
-                    channel="sms"
-                ))
-                if res.get("success"):
-                    results["sms"] = "sent"
+                # Check if SMS is configured before attempting
+                from app.services.sms_service import is_sms_available
+                if not is_sms_available():
+                    logger.warning("SMS service not configured, skipping SMS notification.")
+                    results["sms"] = "skipped_no_config"
                 else:
-                    results["sms"] = f"failed: {res.get('error')}"
+                    link_sms = f"{recovery_link}?channel=sms"
+                    import asyncio
+                    try:
+                        loop = asyncio.get_event_loop()
+                    except RuntimeError:
+                        loop = asyncio.new_event_loop()
+                        asyncio.set_event_loop(loop)
+
+                    res = loop.run_until_complete(send_recovery_sms(
+                        mobile_number=txn.customer_phone,
+                        recovery_link=link_sms,
+                        amount=amount_fmt,
+                        merchant=merchant_name,
+                        channel="sms"
+                    ))
+                    if res.get("success"):
+                        results["sms"] = "sent"
+                    else:
+                        results["sms"] = f"failed: {res.get('error')}"
             except Exception as e:
                 logger.error(f"SMS send failed: {e}")
                 results["sms"] = f"failed: {e}"

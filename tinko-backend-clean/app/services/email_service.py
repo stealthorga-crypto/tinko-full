@@ -21,15 +21,18 @@ if not FROM_EMAIL:
 from app.services.task_queue import register_task, enqueue_job
 
 @register_task("send_email")
-def send_email_task(to_email: str, subject: str, text: str, html: str):
+def send_email_task(to_email: str, subject: str, text: str, html: str, from_name: str = None):
     """Core SendGrid wrapper (Synchronous Task)"""
     if not SENDGRID_API_KEY or not FROM_EMAIL:
         logger.error("Email service not configured")
         return False
 
     try:
+        # Use provided from_name or default
+        sender_name = from_name if from_name else FROM_NAME
+        
         message = Mail(
-            from_email=(FROM_EMAIL, FROM_NAME),
+            from_email=(FROM_EMAIL, sender_name),
             to_emails=to_email,
             subject=subject,
             plain_text_content=text,
@@ -48,20 +51,21 @@ def send_email_task(to_email: str, subject: str, text: str, html: str):
         raise e
 
 
-async def send_email(to_email: str, subject: str, text: str, html: str, background: bool = True):
+async def send_email(to_email: str, subject: str, text: str, html: str, background: bool = True, from_name: str = None):
     """
     Send email. 
     If background=True (default), enqueues job.
     If background=False, sends immediately (blocking).
     """
     if not background:
-        return send_email_task(to_email, subject, text, html)
+        return send_email_task(to_email, subject, text, html, from_name)
 
     job_id = enqueue_job("send_email", {
         "to_email": to_email,
         "subject": subject,
         "text": text,
-        "html": html
+        "html": html,
+        "from_name": from_name
     })
     logger.info(f"Email task enqueued: Job {job_id}")
     return True

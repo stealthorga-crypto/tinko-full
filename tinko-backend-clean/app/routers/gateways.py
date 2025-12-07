@@ -120,4 +120,29 @@ def verify_manual_gateway(config: ManualGatewayConfig, current_user: User = Depe
     org.gateway_credentials = creds
     db.commit()
 
+    # Sync to MerchantCredentials Table (for recovery flow)
+    from app.models import MerchantCredentials
+    
+    # Check if exists
+    mc = db.query(MerchantCredentials).filter(
+        MerchantCredentials.merchant_id == org.id,
+        MerchantCredentials.gateway == config.gateway.lower()
+    ).first()
+
+    if not mc:
+        mc = MerchantCredentials(
+            merchant_id=org.id,
+            gateway=config.gateway.lower(),
+            key_id=config.key_id,
+            key_secret=config.key_secret,
+            is_active=True
+        )
+        db.add(mc)
+    else:
+        mc.key_id = config.key_id
+        mc.key_secret = config.key_secret
+        mc.is_active = True
+    
+    db.commit()
+
     return {"status": "success", "message": f"Connected to {config.gateway} successfully!"}

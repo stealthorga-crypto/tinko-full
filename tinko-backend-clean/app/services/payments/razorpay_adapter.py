@@ -47,6 +47,12 @@ class RazorpayAdapter(PaymentAdapter):
         if not secret:
             raise ValueError("Webhook secret not configured")
         digest = hmac.new(secret.encode(), payload, hashlib.sha256).hexdigest()
+        
+        with open("debug_webhook.txt", "a") as f:
+            f.write(f"Signature Received: {signature}\n")
+            f.write(f"Signature Computed: {digest}\n")
+            f.write(f"Secret Used: {secret[:4]}***\n")
+            
         if not hmac.compare_digest(digest, signature):
             raise ValueError("Invalid signature")
         # The payload is JSON; parse and return

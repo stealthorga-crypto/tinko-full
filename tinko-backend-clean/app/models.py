@@ -38,37 +38,42 @@ class Organization(Base):
     is_active = Column(Boolean, default=True, nullable=False)
 
     # Extended Profile Fields
-    website = Column(String(255), nullable=True)
-    industry = Column(String(64), nullable=True)
-    gst_number = Column(String(32), nullable=True)
+    # website = Column(String(255), nullable=True)
+    # industry = Column(String(64), nullable=True)
+    # gst_number = Column(String(32), nullable=True)
     
     # Pricing / Fees
     service_fee_percent = Column(Float, nullable=False, default=2.0)   # 2.0%
     service_fee_fixed = Column(Integer, nullable=False, default=30)    # 30 paise
     
     payment_gateways = Column(JSON, nullable=True, default=list)  # ["stripe", "razorpay"]
-    monthly_volume = Column(String(32), nullable=True)            # "< 100", "100-1000"
+    # monthly_volume = Column(String(32), nullable=True)            # "< 100", "100-1000"
     recovery_channels = Column(JSON, nullable=True, default=list) # ["whatsapp", "email"]
 
     # Smart Onboarding - Phase 2 Fields
-    business_size = Column(String(32), nullable=True)             # "Solo", "2-10", "10-50", "50+"
-    monthly_gmv = Column(String(32), nullable=True)               # "< 1L", "1-10L"
+    # business_size = Column(String(32), nullable=True)             # "Solo", "2-10", "10-50", "50+"
+    # monthly_gmv = Column(String(32), nullable=True)               # "< 1L", "1-10L"
     
-    recovery_destination = Column(String(32), default="customer") # "customer", "internal", "both"
+    # recovery_destination = Column(String(32), default="customer") # "customer", "internal", "both"
     
     # Technical & Credentials (Encrypted/JSON)
-    # Structure: { "razorpay": { "auth_type": "oauth", "access_token": "...", "refresh_token": "...", "expires_at": ... }, "cashfree": { "auth_type": "manual", "app_id": "...", "secret_key": "..." } }
     gateway_credentials = Column(JSON, nullable=True, default=dict)
 
     # Branding & Notifications
     brand_name = Column(String(128), nullable=True)
-    support_email = Column(String(255), nullable=True)
-    reply_to_email = Column(String(255), nullable=True)
+    brand_color = Column(String(32), default="#0044CC", nullable=True)
+    font_family = Column(String(64), default="sans-serif", nullable=True)
+    # support_email = Column(String(255), nullable=True)
+    # reply_to_email = Column(String(255), nullable=True)
     logo_url = Column(String(512), nullable=True)
+
+    # AI Persona
+    product_description = Column(String(1024), nullable=True)
+    voice_preference = Column(String(32), default="FRIENDLY", nullable=True)
     
     # Contacts & Compliance
-    team_contacts = Column(JSON, nullable=True, default=dict)     # { "tech": "...", "finance": "..." }
-    billing_email = Column(String(255), nullable=True)
+    # team_contacts = Column(JSON, nullable=True, default=dict)     # { "tech": "...", "finance": "..." }
+    # billing_email = Column(String(255), nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(),
@@ -211,6 +216,10 @@ class Transaction(Base):
     # Razorpay
     razorpay_order_id = Column(String(128), index=True, nullable=True)
     razorpay_payment_id = Column(String(128), index=True, nullable=True)
+
+    # Product Details
+    description = Column(String(512), nullable=True)
+    product_image = Column(String(512), nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(),
@@ -563,3 +572,26 @@ class AuditLog(Base):
 
     def __repr__(self):
         return f"<AuditLog(action={self.action}, user={self.user_id})>"
+
+
+# =====================================================
+# MERCHANT CREDENTIALS MODEL (Razorpay Manual Connect)
+# =====================================================
+
+class MerchantCredentials(Base):
+    __tablename__ = "merchant_credentials"
+
+    id = Column(Integer, primary_key=True, index=True)
+    merchant_id = Column(Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    gateway = Column(String(32), default="razorpay", nullable=False)
+    
+    key_id = Column(String(128), nullable=False)
+    key_secret_encrypted = Column(String(512), nullable=False)
+    webhook_secret = Column(String(128), nullable=True)
+    
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    organization = relationship("Organization")
+
+    def __repr__(self):
+        return f"<MerchantCredentials(org={self.merchant_id}, gateway={self.gateway})>"

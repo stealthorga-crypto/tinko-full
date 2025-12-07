@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from app.deps import get_db, get_current_user
 from app.onboarding_models.onboarding import OnboardingStatus
 
-router = APIRouter(prefix="/v1/onboarding", tags=["Onboarding"])
+router = APIRouter(tags=["Onboarding"])
 
 class CredentialsRequest(BaseModel):
     api_key: str

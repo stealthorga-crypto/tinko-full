@@ -12,7 +12,8 @@ from app.api_auth import (
     get_current_api_key_info
 )
 
-from app.models import User, Transaction
+from app.models import User, Transaction, ApiKey
+from app.security import get_password_hash
 from pydantic import BaseModel
 
 router = APIRouter(tags=["Customer"])
@@ -29,6 +30,7 @@ class CustomerProfileResponse(BaseModel):
     mobile: Optional[str]
     org_id: Optional[int]
     onboarding_complete: bool
+    gateway_credentials: Optional[dict] = None
 
 
 class TransactionCreate(BaseModel):
@@ -62,14 +64,22 @@ class ApiKeyUsageResponse(BaseModel):
 
 class ProfileUpdateRequest(BaseModel):
     business_name: str
-    phone: str
-    payment_gateways: List[str]
+    phone: Optional[str] = None
+    payment_gateways: Optional[List[str]] = []
     website: Optional[str] = None
     monthly_volume: Optional[str] = None
     industry: Optional[str] = None
     gst_number: Optional[str] = None
     recovery_channels: Optional[List[str]] = None
     email: Optional[str] = None
+    
+    # AI Persona
+    product_description: Optional[str] = None
+    voice_preference: Optional[str] = None
+    
+    # Branding
+    brand_color: Optional[str] = "#0044CC"
+    font_family: Optional[str] = "sans-serif"
     
     # Phase 2 Fields
     business_size: Optional[str] = None
@@ -84,6 +94,19 @@ class ProfileUpdateRequest(BaseModel):
     billing_email: Optional[str] = None
 
 
+class ApiKeyResponse(BaseModel):
+    id: int
+    key_name: str
+    key_prefix: str
+    created_at: datetime
+    last_used_at: Optional[datetime]
+    usage_count: int
+    is_active: bool
+
+class ApiKeyCreateResponse(ApiKeyResponse):
+    plain_key: str
+
+
 @router.get("/profile", response_model=CustomerProfileResponse)
 def get_profile(
     db: Session = Depends(get_db),
@@ -95,13 +118,20 @@ def get_profile(
     if not current_user.org_id:
         raise HTTPException(status_code=404, detail="Profile not found (Onboarding incomplete)")
     
+    # Fetch organization to get gateway credentials
+    from app.models import Organization
+    org = db.query(Organization).filter(Organization.id == current_user.org_id).first()
+    
+    gateway_creds = org.gateway_credentials if org else {}
+
     return CustomerProfileResponse(
         email=current_user.email,
         full_name=current_user.full_name,
         business_name=current_user.full_name,
         mobile=current_user.mobile_number,
         org_id=current_user.org_id,
-        onboarding_complete=True
+        onboarding_complete=True,
+        gateway_credentials=gateway_creds
     )
 
 
@@ -169,8 +199,17 @@ def complete_onboarding(
             reply_to_email=profile_data.reply_to_email,
             logo_url=profile_data.logo_url,
             team_contacts=profile_data.team_contacts or {},
-            billing_email=profile_data.billing_email
+            billing_email=profile_data.billing_email,
+            
+            # AI Persona
+            product_description=profile_data.product_description,
+            voice_preference=profile_data.voice_preference,
+            
+            # Branding
+            brand_color=profile_data.brand_color,
+            font_family=profile_data.font_family
         )
+
         db.add(org)
         db.flush()  # Get the org.id without committing
         
@@ -212,6 +251,14 @@ def complete_onboarding(
             if profile_data.team_contacts: org.team_contacts = profile_data.team_contacts
             if profile_data.billing_email: org.billing_email = profile_data.billing_email
             
+            # AI Persona
+            if profile_data.product_description: org.product_description = profile_data.product_description
+            if profile_data.voice_preference: org.voice_preference = profile_data.voice_preference
+            
+            # Branding
+            if profile_data.brand_color: org.brand_color = profile_data.brand_color
+            if profile_data.font_family: org.font_family = profile_data.font_family
+            
             # Log Audit if changes detected
             if changes:
                 from app.services.audit_service import log_audit
@@ -227,7 +274,8 @@ def complete_onboarding(
     
     # Update user profile
     user.full_name = profile_data.business_name
-    user.mobile_number = profile_data.phone
+    if profile_data.phone:
+        user.mobile_number = profile_data.phone
     
     db.commit()
     db.refresh(user)
@@ -238,7 +286,8 @@ def complete_onboarding(
         business_name=user.full_name,
         mobile=user.mobile_number,
         org_id=user.org_id,
-        onboarding_complete=True
+        onboarding_complete=True,
+        gateway_credentials=org.gateway_credentials if org else {}
     )
 
 
@@ -372,3 +421,66 @@ def delete_account(
     db.commit()
     
     return {"message": "Account deleted successfully"}
+
+
+# ---------------------------------------------------------
+# 7️⃣ API KEY MANAGEMENT
+# ---------------------------------------------------------
+
+@router.get("/api-keys", response_model=List[ApiKeyResponse])
+def list_api_keys(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    keys = db.query(ApiKey).filter(ApiKey.user_id == current_user.id, ApiKey.is_active == True).all()
+    return keys
+
+@router.post("/api-keys", response_model=ApiKeyCreateResponse)
+def create_api_key(
+    key_name: str = "Default Key",
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    # Generate key
+    plain_key = ApiKey.generate_key()
+    key_hash = get_password_hash(plain_key)
+    # plain_key format is sk_... (35 chars approx)
+    # key_prefix should be sk_xxxx (first 7 chars)
+    key_prefix = plain_key[:7] 
+
+    new_key = ApiKey(
+        user_id=current_user.id,
+        key_name=key_name,
+        key_hash=key_hash,
+        key_prefix=key_prefix,
+        scopes=["read", "write"] # Default scopes
+    )
+    db.add(new_key)
+    db.commit()
+    db.refresh(new_key)
+
+    return ApiKeyCreateResponse(
+        id=new_key.id,
+        key_name=new_key.key_name,
+        key_prefix=new_key.key_prefix,
+        created_at=new_key.created_at,
+        last_used_at=new_key.last_used_at,
+        usage_count=new_key.usage_count,
+        is_active=new_key.is_active,
+        plain_key=plain_key
+    )
+
+@router.delete("/api-keys/{key_id}")
+def delete_api_key(
+    key_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    key = db.query(ApiKey).filter(ApiKey.id == key_id, ApiKey.user_id == current_user.id).first()
+    if not key:
+        raise HTTPException(404, "API Key not found")
+    
+    db.delete(key)
+    db.commit()
+    return {"message": "API Key deleted"}
+

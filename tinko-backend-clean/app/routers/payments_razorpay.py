@@ -87,18 +87,48 @@ async def create_order(body: CreateOrderIn, db: Session = Depends(get_db), curre
     # Policy gate: disable order creation unless explicitly enabled
     if not flag("FEATURE_RAZORPAY_ALLOW_ORDER_CREATION", "off"):
         raise HTTPException(status_code=403, detail="Order creation disabled by policy")
-    key_id = os.getenv("RAZORPAY_KEY_ID")
-    if not key_id or not os.getenv("RAZORPAY_KEY_SECRET"):
-        raise HTTPException(status_code=503, detail="Razorpay not configured")
+    
+    # 1. Get Organization Credentials
+    if not current_user.org_id:
+        raise HTTPException(status_code=400, detail="User not part of an organization")
+    
+    org = db.query(models.Organization).filter(models.Organization.id == current_user.org_id).first()
+    if not org:
+        raise HTTPException(status_code=404, detail="Organization not found")
+        
+    creds = org.gateway_credentials or {}
+    rzp_creds = creds.get("razorpay")
+    
+    key_id = None
+    key_secret = None
+    
+    if rzp_creds:
+        # Support both OAuth and Manual
+        if rzp_creds.get("auth_type") == "manual":
+            key_id = rzp_creds.get("key_id")
+            key_secret = rzp_creds.get("key_secret")
+        # Add OAuth support here if needed later (access_token)
+        
+    # Fallback to env vars if not in DB (for dev/testing)
+    if not key_id:
+        key_id = os.getenv("RAZORPAY_KEY_ID")
+        key_secret = os.getenv("RAZORPAY_KEY_SECRET")
+
+    if not key_id or not key_secret:
+        raise HTTPException(status_code=503, detail="Razorpay not configured for this organization")
+
     txn = _get_txn(db, body.ref)
     if not txn or not txn.amount or not txn.currency:
         raise HTTPException(status_code=404, detail="Transaction not found or incomplete")
+    
     # Idempotency: if order already exists for this txn, return it
     if txn.razorpay_order_id:
         return CreateOrderOut(order_id=txn.razorpay_order_id, key_id=key_id, amount=int(txn.amount), currency=txn.currency.upper())
+    
     # Create order via adapter
     try:
-        adapter = RazorpayAdapter()
+        # Pass credentials explicitly
+        adapter = RazorpayAdapter(key_id=key_id, key_secret=key_secret)
         res = adapter.create_order(amount=int(txn.amount), currency=txn.currency, receipt=txn.transaction_ref)
         order_id = res.get("order_id")
         if not order_id:
@@ -108,8 +138,9 @@ async def create_order(body: CreateOrderIn, db: Session = Depends(get_db), curre
         return CreateOrderOut(order_id=order_id, key_id=key_id, amount=int(txn.amount), currency=txn.currency.upper())
     except HTTPException:
         raise
-    except Exception:
+    except Exception as e:
         db.rollback()
+        print(f"Order creation failed: {e}")
         raise HTTPException(status_code=502, detail="Failed to create order")
 
 
@@ -196,7 +227,25 @@ async def razorpay_webhook(request: Request, db: Session = Depends(get_db)):
         txn = db.query(Transaction).filter(Transaction.razorpay_order_id == order_id).first()
         if not txn:
             # Fallback: find by receipt (transaction_ref) if present
-            receipt = payload_obj.get("order", {}).get("entity", {}).get("receipt") or payload_obj.get("payment", {}).get("entity", {}).get("notes", {}).get("receipt")
+            # Fallback: find by receipt (transaction_ref) if present
+            receipt = None
+            
+            # Safely extract from order
+            order_data = payload_obj.get("order", {})
+            if isinstance(order_data, dict):
+                order_entity = order_data.get("entity", {})
+                if isinstance(order_entity, dict):
+                    receipt = order_entity.get("receipt")
+
+            # Safely extract from payment notes if not found
+            if not receipt:
+                payment_data = payload_obj.get("payment", {})
+                if isinstance(payment_data, dict):
+                    payment_entity = payment_data.get("entity", {})
+                    if isinstance(payment_entity, dict):
+                        notes = payment_entity.get("notes", {})
+                        if isinstance(notes, dict):
+                            receipt = notes.get("receipt")
             if receipt:
                 txn = db.query(Transaction).filter(Transaction.transaction_ref == receipt).first()
         if txn:

@@ -106,3 +106,15 @@ def create_payment(
             status_code=400,
             detail="No supported payment gateway configured for this organization"
         )
+@router.post("/success-callback")
+def payment_success_callback(payload: dict, db: Session = Depends(get_db)):
+    # You already get official webhook from Razorpay
+    # This callback is optional but helps debugging
+
+    payment_id = payload.get("payment_id")
+    order_id = payload.get("order_id")
+    txn_id = payload.get("transaction_id")
+
+    print("Frontend success callback:", payload)
+
+    return {"status": "received", "payment_id": payment_id}

@@ -1,0 +1,349 @@
+
+--- Webhook Received ---
+Payload: {"event": "payment.failed", "payload": {"payment": {"entity": {"id": "pay_3166cc52", "amount": 499900, "currency": "INR", "status": "failed", "order_id": "order_dummy_123", "email": "test_verify@example.com", "contact": "+919876543210", "error_code": "BAD_REQUEST_ERROR", "error_description": "Payment failed due to timeout", "notes": {"receipt": "txn_verify_505e1caa"}}}}}
+
+--- Webhook Received ---
+Payload: {"event": "payment.failed", "payload": {"payment": {"entity": {"id": "pay_52d66b04", "amount": 499900, "currency": "INR", "status": "failed", "order_id": "order_dummy_123", "email": "test_verify@example.com", "contact": "+919876543210", "error_code": "BAD_REQUEST_ERROR", "error_description": "Payment failed due to timeout", "notes": {"receipt": "txn_verify_384628ce"}}}}}
+Signature Received: c3c88e90e69ead9a8947cd73f469035f85057634ed4a5faf6c4259000b01a524
+Signature Computed: c3c88e90e69ead9a8947cd73f469035f85057634ed4a5faf6c4259000b01a524
+Secret Used: webh***
+
+--- Webhook Received ---
+Payload: {"event": "payment.failed", "payload": {"payment": {"entity": {"id": "pay_f96d9b60", "amount": 499900, "currency": "INR", "status": "failed", "order_id": "order_dummy_123", "email": "test_verify@example.com", "contact": "+919876543210", "error_code": "BAD_REQUEST_ERROR", "error_description": "Payment failed due to timeout", "notes": {"receipt": "txn_verify_d418bde0"}}}}}
+Signature Received: 7272194120fb919d67d76f573f71c727342c55a7d2689097f9078df7c53dc40d
+Signature Computed: 7272194120fb919d67d76f573f71c727342c55a7d2689097f9078df7c53dc40d
+Secret Used: webh***
+Validation passed. Parsing payload...
+EXCEPTION: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (psycopg2.errors.UndefinedTable) relation "webhook_events" does not exist
+LINE 1: INSERT INTO webhook_events (provider, headers, payload, stat...
+                    ^
+
+[SQL: INSERT INTO webhook_events (provider, headers, payload, status, error, processed_at) VALUES (%(provider)s, %(headers)s, %(payload)s, %(status)s, %(error)s, %(processed_at)s) RETURNING webhook_events.id]
+[parameters: {'provider': 'razorpay', 'headers': '{"host": "127.0.0.1:8000", "user-agent": "python-requests/2.32.5", "accept-encoding": "gzip, deflate, zstd", "accept": "*/*", "connection": "keep-ali ... (8 characters truncated) ... ntent-type": "application/json", "x-razorpay-signature": "7272194120fb919d67d76f573f71c727342c55a7d2689097f9078df7c53dc40d", "content-length": "373"}', 'payload': '{"event": "payment.failed", "payload": {"payment": {"entity": {"id": "pay_f96d9b60", "amount": 499900, "currency": "INR", "status": "failed", "order_ ... (75 characters truncated) ... 9876543210", "error_code": "BAD_REQUEST_ERROR", "error_description": "Payment failed due to timeout", "notes": {"receipt": "txn_verify_d418bde0"}}}}}', 'status': 'received', 'error': None, 'processed_at': None}]
+(Background on this error at: https://sqlalche.me/e/14/f405) (Background on this error at: https://sqlalche.me/e/14/7s2a)
+Traceback (most recent call last):
+  File "C:\Users\sadis\OneDrive\Desktop\Tinko full\tinko-backend-clean\app\routers\razorpay_webhooks.py", line 80, in webhook_razorpay
+    existing = db.query(PspEvent).filter(PspEvent.psp_event_id == uid).first()
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\query.py", line 2824, in first
+    return self.limit(1)._iter().first()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\query.py", line 2916, in _iter
+    result = self.session.execute(
+        statement,
+        params,
+        execution_options={"_sa_orm_load_options": self.load_options},
+    )
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\session.py", line 1716, in execute
+    conn = self._connection_for_bind(bind)
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\session.py", line 1555, in _connection_for_bind
+    return self._transaction._connection_for_bind(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        engine, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\session.py", line 724, in _connection_for_bind
+    self._assert_active()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\session.py", line 604, in _assert_active
+    raise sa_exc.PendingRollbackError(
+    ...<7 lines>...
+    )
+sqlalchemy.exc.PendingRollbackError: This Session's transaction has been rolled back due to a previous exception during flush. To begin a new transaction with this Session, first issue Session.rollback(). Original exception was: (psycopg2.errors.UndefinedTable) relation "webhook_events" does not exist
+LINE 1: INSERT INTO webhook_events (provider, headers, payload, stat...
+                    ^
+
+[SQL: INSERT INTO webhook_events (provider, headers, payload, status, error, processed_at) VALUES (%(provider)s, %(headers)s, %(payload)s, %(status)s, %(error)s, %(processed_at)s) RETURNING webhook_events.id]
+[parameters: {'provider': 'razorpay', 'headers': '{"host": "127.0.0.1:8000", "user-agent": "python-requests/2.32.5", "accept-encoding": "gzip, deflate, zstd", "accept": "*/*", "connection": "keep-ali ... (8 characters truncated) ... ntent-type": "application/json", "x-razorpay-signature": "7272194120fb919d67d76f573f71c727342c55a7d2689097f9078df7c53dc40d", "content-length": "373"}', 'payload': '{"event": "payment.failed", "payload": {"payment": {"entity": {"id": "pay_f96d9b60", "amount": 499900, "currency": "INR", "status": "failed", "order_ ... (75 characters truncated) ... 9876543210", "error_code": "BAD_REQUEST_ERROR", "error_description": "Payment failed due to timeout", "notes": {"receipt": "txn_verify_d418bde0"}}}}}', 'status': 'received', 'error': None, 'processed_at': None}]
+(Background on this error at: https://sqlalche.me/e/14/f405) (Background on this error at: https://sqlalche.me/e/14/7s2a)
+
+--- Webhook Received ---
+Payload: {"event": "payment.failed", "payload": {"payment": {"entity": {"id": "pay_2d6b4776", "amount": 499900, "currency": "INR", "status": "failed", "order_id": "order_dummy_123", "email": "test_verify@example.com", "contact": "+919876543210", "error_code": "BAD_REQUEST_ERROR", "error_description": "Payment failed due to timeout", "notes": {"receipt": "txn_verify_e9b0d7f5"}}}}}
+Signature Received: 6e7ce4bd197345cb961abdd0849addb6825184d3704923a39d1f5bf3459bcd5d
+Signature Computed: 6e7ce4bd197345cb961abdd0849addb6825184d3704923a39d1f5bf3459bcd5d
+Secret Used: webh***
+Validation passed. Parsing payload...
+EXCEPTION: (psycopg2.errors.UndefinedColumn) column transactions.service_fee does not exist
+LINE 1: ..., transactions.currency AS transactions_currency, transactio...
+                                                             ^
+
+[SQL: SELECT transactions.id AS transactions_id, transactions.transaction_ref AS transactions_transaction_ref, transactions.amount AS transactions_amount, transactions.currency AS transactions_currency, transactions.service_fee AS transactions_service_fee, transactions.net_amount AS transactions_net_amount, transactions.org_id AS transactions_org_id, transactions.stripe_payment_intent_id AS transactions_stripe_payment_intent_id, transactions.stripe_checkout_session_id AS transactions_stripe_checkout_session_id, transactions.stripe_customer_id AS transactions_stripe_customer_id, transactions.payment_link_url AS transactions_payment_link_url, transactions.customer_email AS transactions_customer_email, transactions.customer_phone AS transactions_customer_phone, transactions.razorpay_order_id AS transactions_razorpay_order_id, transactions.razorpay_payment_id AS transactions_razorpay_payment_id, transactions.created_at AS transactions_created_at, transactions.updated_at AS transactions_updated_at 
+FROM transactions 
+WHERE transactions.razorpay_order_id = %(razorpay_order_id_1)s 
+ LIMIT %(param_1)s]
+[parameters: {'razorpay_order_id_1': 'order_dummy_123', 'param_1': 1}]
+(Background on this error at: https://sqlalche.me/e/14/f405)
+Traceback (most recent call last):
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\base.py", line 1910, in _execute_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, statement, parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\default.py", line 736, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.errors.UndefinedColumn: column transactions.service_fee does not exist
+LINE 1: ..., transactions.currency AS transactions_currency, transactio...
+                                                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\sadis\OneDrive\Desktop\Tinko full\tinko-backend-clean\app\routers\razorpay_webhooks.py", line 92, in webhook_razorpay
+    txn = db.query(Transaction).filter(Transaction.razorpay_order_id == order_id).first()
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\query.py", line 2824, in first
+    return self.limit(1)._iter().first()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\query.py", line 2916, in _iter
+    result = self.session.execute(
+        statement,
+        params,
+        execution_options={"_sa_orm_load_options": self.load_options},
+    )
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\session.py", line 1717, in execute
+    result = conn._execute_20(statement, params or {}, execution_options)
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\base.py", line 1710, in _execute_20
+    return meth(self, args_10style, kwargs_10style, execution_options)
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\sql\elements.py", line 334, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, multiparams, params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\base.py", line 1577, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<8 lines>...
+        cache_hit=cache_hit,
+    )
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\base.py", line 1953, in _execute_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, statement, parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\base.py", line 2134, in _handle_dbapi_exception
+    util.raise_(
+    ~~~~~~~~~~~^
+        sqlalchemy_exception, with_traceback=exc_info[2], from_=e
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\util\compat.py", line 211, in raise_
+    raise exception
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\base.py", line 1910, in _execute_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, statement, parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\default.py", line 736, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedColumn) column transactions.service_fee does not exist
+LINE 1: ..., transactions.currency AS transactions_currency, transactio...
+                                                             ^
+
+[SQL: SELECT transactions.id AS transactions_id, transactions.transaction_ref AS transactions_transaction_ref, transactions.amount AS transactions_amount, transactions.currency AS transactions_currency, transactions.service_fee AS transactions_service_fee, transactions.net_amount AS transactions_net_amount, transactions.org_id AS transactions_org_id, transactions.stripe_payment_intent_id AS transactions_stripe_payment_intent_id, transactions.stripe_checkout_session_id AS transactions_stripe_checkout_session_id, transactions.stripe_customer_id AS transactions_stripe_customer_id, transactions.payment_link_url AS transactions_payment_link_url, transactions.customer_email AS transactions_customer_email, transactions.customer_phone AS transactions_customer_phone, transactions.razorpay_order_id AS transactions_razorpay_order_id, transactions.razorpay_payment_id AS transactions_razorpay_payment_id, transactions.created_at AS transactions_created_at, transactions.updated_at AS transactions_updated_at 
+FROM transactions 
+WHERE transactions.razorpay_order_id = %(razorpay_order_id_1)s 
+ LIMIT %(param_1)s]
+[parameters: {'razorpay_order_id_1': 'order_dummy_123', 'param_1': 1}]
+(Background on this error at: https://sqlalche.me/e/14/f405)
+
+--- Webhook Received ---
+Payload: {"event": "payment.failed", "payload": {"payment": {"entity": {"id": "pay_11b20d43", "amount": 499900, "currency": "INR", "status": "failed", "order_id": "order_dummy_123", "email": "test_verify@example.com", "contact": "+919876543210", "error_code": "BAD_REQUEST_ERROR", "error_description": "Payment failed due to timeout", "notes": {"receipt": "txn_verify_e130552f"}}}}}
+Signature Received: 67c51757f1ec502a2dabad4b4af198a7225fb15689ab806de4a8c826d6942cb1
+Signature Computed: 67c51757f1ec502a2dabad4b4af198a7225fb15689ab806de4a8c826d6942cb1
+Secret Used: webh***
+Validation passed. Parsing payload...
+Order ID: order_dummy_123
+Receipt: txn_verify_e130552f
+Txn Found: 18
+EXCEPTION: (psycopg2.errors.UndefinedColumn) column organizations.service_fee_percent does not exist
+LINE 1: ...nizations.gst_number AS organizations_gst_number, organizati...
+                                                             ^
+
+[SQL: SELECT organizations.id AS organizations_id, organizations.name AS organizations_name, organizations.slug AS organizations_slug, organizations.is_active AS organizations_is_active, organizations.website AS organizations_website, organizations.industry AS organizations_industry, organizations.gst_number AS organizations_gst_number, organizations.service_fee_percent AS organizations_service_fee_percent, organizations.service_fee_fixed AS organizations_service_fee_fixed, organizations.payment_gateways AS organizations_payment_gateways, organizations.monthly_volume AS organizations_monthly_volume, organizations.recovery_channels AS organizations_recovery_channels, organizations.business_size AS organizations_business_size, organizations.monthly_gmv AS organizations_monthly_gmv, organizations.recovery_destination AS organizations_recovery_destination, organizations.gateway_credentials AS organizations_gateway_credentials, organizations.brand_name AS organizations_brand_name, organizations.support_email AS organizations_support_email, organizations.reply_to_email AS organizations_reply_to_email, organizations.logo_url AS organizations_logo_url, organizations.team_contacts AS organizations_team_contacts, organizations.billing_email AS organizations_billing_email, organizations.created_at AS organizations_created_at, organizations.updated_at AS organizations_updated_at 
+FROM organizations 
+WHERE organizations.id = %(pk_1)s]
+[parameters: {'pk_1': 3}]
+(Background on this error at: https://sqlalche.me/e/14/f405)
+Traceback (most recent call last):
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\base.py", line 1910, in _execute_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, statement, parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\default.py", line 736, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.errors.UndefinedColumn: column organizations.service_fee_percent does not exist
+LINE 1: ...nizations.gst_number AS organizations_gst_number, organizati...
+                                                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\sadis\OneDrive\Desktop\Tinko full\tinko-backend-clean\app\routers\razorpay_webhooks.py", line 197, in webhook_razorpay
+    if txn.organization and txn.organization.recovery_channels:
+       ^^^^^^^^^^^^^^^^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\attributes.py", line 487, in __get__
+    return self.impl.get(state, dict_)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\attributes.py", line 959, in get
+    value = self._fire_loader_callables(state, key, passive)
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\attributes.py", line 995, in _fire_loader_callables
+    return self.callable_(state, passive)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\strategies.py", line 912, in _load_for_state
+    return self._emit_lazyload(
+           ~~~~~~~~~~~~~~~~~~~^
+        session,
+        ^^^^^^^^
+    ...<4 lines>...
+        extra_criteria,
+        ^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\strategies.py", line 996, in _emit_lazyload
+    return loading.load_on_pk_identity(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        session, stmt, primary_key_identity, load_options=load_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\loading.py", line 530, in load_on_pk_identity
+    session.execute(
+    ~~~~~~~~~~~~~~~^
+        q,
+        ^^
+    ...<2 lines>...
+        bind_arguments=bind_arguments,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\orm\session.py", line 1717, in execute
+    result = conn._execute_20(statement, params or {}, execution_options)
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\base.py", line 1710, in _execute_20
+    return meth(self, args_10style, kwargs_10style, execution_options)
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\sql\elements.py", line 334, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, multiparams, params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\base.py", line 1577, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<8 lines>...
+        cache_hit=cache_hit,
+    )
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\base.py", line 1953, in _execute_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, statement, parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\base.py", line 2134, in _handle_dbapi_exception
+    util.raise_(
+    ~~~~~~~~~~~^
+        sqlalchemy_exception, with_traceback=exc_info[2], from_=e
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\util\compat.py", line 211, in raise_
+    raise exception
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\base.py", line 1910, in _execute_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, statement, parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\sadis\AppData\Local\Programs\Python\Python313\Lib\site-packages\sqlalchemy\engine\default.py", line 736, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedColumn) column organizations.service_fee_percent does not exist
+LINE 1: ...nizations.gst_number AS organizations_gst_number, organizati...
+                                                             ^
+
+[SQL: SELECT organizations.id AS organizations_id, organizations.name AS organizations_name, organizations.slug AS organizations_slug, organizations.is_active AS organizations_is_active, organizations.website AS organizations_website, organizations.industry AS organizations_industry, organizations.gst_number AS organizations_gst_number, organizations.service_fee_percent AS organizations_service_fee_percent, organizations.service_fee_fixed AS organizations_service_fee_fixed, organizations.payment_gateways AS organizations_payment_gateways, organizations.monthly_volume AS organizations_monthly_volume, organizations.recovery_channels AS organizations_recovery_channels, organizations.business_size AS organizations_business_size, organizations.monthly_gmv AS organizations_monthly_gmv, organizations.recovery_destination AS organizations_recovery_destination, organizations.gateway_credentials AS organizations_gateway_credentials, organizations.brand_name AS organizations_brand_name, organizations.support_email AS organizations_support_email, organizations.reply_to_email AS organizations_reply_to_email, organizations.logo_url AS organizations_logo_url, organizations.team_contacts AS organizations_team_contacts, organizations.billing_email AS organizations_billing_email, organizations.created_at AS organizations_created_at, organizations.updated_at AS organizations_updated_at 
+FROM organizations 
+WHERE organizations.id = %(pk_1)s]
+[parameters: {'pk_1': 3}]
+(Background on this error at: https://sqlalche.me/e/14/f405)
+
+--- Webhook Received ---
+Payload: {"event": "payment.failed", "payload": {"payment": {"entity": {"id": "pay_6f5f5f98", "amount": 499900, "currency": "INR", "status": "failed", "order_id": "order_dummy_123", "email": "test_verify@example.com", "contact": "+919876543210", "error_code": "BAD_REQUEST_ERROR", "error_description": "Payment failed due to timeout", "notes": {"receipt": "txn_verify_05cbe775"}}}}}
+Signature Received: 6bde97b864bf7ebdf7601ea53bda621e816bb992947b3abf4e1353d9ff7fc690
+Signature Computed: 6bde97b864bf7ebdf7601ea53bda621e816bb992947b3abf4e1353d9ff7fc690
+Secret Used: webh***
+Validation passed. Parsing payload...
+Order ID: order_dummy_123
+Receipt: txn_verify_05cbe775
+Txn Found: 19
+EXCEPTION: 'Organization' object has no attribute 'recovery_channels'
+Traceback (most recent call last):
+  File "C:\Users\sadis\OneDrive\Desktop\Tinko full\tinko-backend-clean\app\routers\razorpay_webhooks.py", line 197, in webhook_razorpay
+    if txn.organization and txn.organization.recovery_channels:
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Organization' object has no attribute 'recovery_channels'
+
+--- Webhook Received ---
+Payload: {"event": "payment.failed", "payload": {"payment": {"entity": {"id": "pay_3967435d", "amount": 499900, "currency": "INR", "status": "failed", "order_id": "order_dummy_123", "email": "test_verify@example.com", "contact": "+919876543210", "error_code": "BAD_REQUEST_ERROR", "error_description": "Payment failed due to timeout", "notes": {"receipt": "txn_verify_d4d5cd0b"}}}}}
+Signature Received: 5302ea2f38f6fbc0bb6bb8f2c9eb5b1848fad39618ebe08464259914e7ffa679
+Signature Computed: 5302ea2f38f6fbc0bb6bb8f2c9eb5b1848fad39618ebe08464259914e7ffa679
+Secret Used: webh***
+Validation passed. Parsing payload...
+Order ID: order_dummy_123
+Receipt: txn_verify_d4d5cd0b
+Txn Found: 20
+
+--- Webhook Received ---
+Payload: {"event": "payment.failed", "payload": {"payment": {"entity": {"id": "pay_eb9b5abb", "amount": 499900, "currency": "INR", "status": "failed", "order_id": "order_dummy_123", "email": "test_verify@example.com", "contact": "+919876543210", "error_code": "BAD_REQUEST_ERROR", "error_description": "Payment failed due to timeout", "notes": {"receipt": "txn_verify_30d8340b"}}}}}
+Signature Received: 46037b861bd18eff90b2e3a1a7b413d71d0f13f92ea3b163354a81602a6aecfe
+Signature Computed: 46037b861bd18eff90b2e3a1a7b413d71d0f13f92ea3b163354a81602a6aecfe
+Secret Used: webh***
+Validation passed. Parsing payload...
+Order ID: order_dummy_123
+Receipt: txn_verify_30d8340b
+Txn Found: 21
+Signature Received: 392b166161ccad387dece4e04879a64595faf89a26c1637fafa9710472b2a0c2
+Signature Computed: 392b166161ccad387dece4e04879a64595faf89a26c1637fafa9710472b2a0c2
+Secret Used: test***
+Signature Received: c7d4646bcb5f7e5988acce73ee089206ad3bc1da4f57e9de186ebeaa71e85f57
+Signature Computed: c7d4646bcb5f7e5988acce73ee089206ad3bc1da4f57e9de186ebeaa71e85f57
+Secret Used: test***
+Signature Received: 7ef81efe2fee03b0f7f26af7bd15ec99d97031d1747fb8273cf8f6990af88a6a
+Signature Computed: 7ef81efe2fee03b0f7f26af7bd15ec99d97031d1747fb8273cf8f6990af88a6a
+Secret Used: test***
+Signature Received: cc7d968cadb8c8770cd9a8fa25dcfdbc043b743b4c0dc666b8f326574ba0ebcf
+Signature Computed: cc7d968cadb8c8770cd9a8fa25dcfdbc043b743b4c0dc666b8f326574ba0ebcf
+Secret Used: test***
+Signature Received: d1651d0f0450f333ee52d59a2a94a579f7bd0aab5828ad1522c5842dd0a61cd5
+Signature Computed: d1651d0f0450f333ee52d59a2a94a579f7bd0aab5828ad1522c5842dd0a61cd5
+Secret Used: test***
+Signature Received: cdf2a3a5fe92b9b5a7c120ca3571adf5f293ce1b240d56001816674231d07f0e
+Signature Computed: cdf2a3a5fe92b9b5a7c120ca3571adf5f293ce1b240d56001816674231d07f0e
+Secret Used: test***
+Signature Received: 0287404d89595132b386f058d722ec247a7d1cb5791d15c3958b8b0bf91e81c0
+Signature Computed: 0287404d89595132b386f058d722ec247a7d1cb5791d15c3958b8b0bf91e81c0
+Secret Used: test***
+Signature Received: 7d04d4968ba8b44ead79a355d1ef285a33928acc68a820cf7ab58a5c7f51992d
+Signature Computed: 7d04d4968ba8b44ead79a355d1ef285a33928acc68a820cf7ab58a5c7f51992d
+Secret Used: test***
+Signature Received: ee7496d2010c499112ed8736a68746de3339e03a861ba63a1f0a88f79403e794
+Signature Computed: ee7496d2010c499112ed8736a68746de3339e03a861ba63a1f0a88f79403e794
+Secret Used: test***

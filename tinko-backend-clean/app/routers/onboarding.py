@@ -6,6 +6,8 @@ from pydantic import BaseModel
 
 from app.deps import get_db, get_current_user
 from app.onboarding_models.onboarding import OnboardingStatus
+from app.schemas_pkg.merchant import EmailPreviewRequest, EmailPreviewResponse
+from app.services.recovery_generator import generate_recovery_email
 
 router = APIRouter()   # ❗ NO prefix here – prefix is added in main.py
 
@@ -105,3 +107,26 @@ def select_gateway(
         message="Gateway saved successfully",
         next="/onboarding/credentials",
     )
+
+
+@router.post("/preview", response_model=EmailPreviewResponse)
+async def preview_recovery_email(
+    payload: EmailPreviewRequest,
+    # user=Depends(get_current_user), # 🔓 Made public for landing page demo
+):
+    """
+    Generates a real-time preview of the recovery email based on user input.
+    """
+    result = await generate_recovery_email(
+        business_name=payload.business_name,
+        business_type=payload.business_type,
+        product_description=payload.product_description,
+        voice_preference=payload.voice_preference,
+        customer_name=payload.customer_name
+    )
+    
+    return EmailPreviewResponse(
+        subject=result.get("subject", ""),
+        body=result.get("body", "")
+    )
+

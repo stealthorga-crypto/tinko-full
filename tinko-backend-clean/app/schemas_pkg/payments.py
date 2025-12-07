@@ -6,6 +6,9 @@ class PaymentCreateRequest(BaseModel):
     amount: int               # in paise / cents
     currency: str = "INR"
     description: Optional[str] = None
+    customer_email: Optional[str] = None
+    product_image: Optional[str] = None
+    merchant_name: Optional[str] = None
 
 class PaymentCreateResponse(BaseModel):
     transaction_id: int
