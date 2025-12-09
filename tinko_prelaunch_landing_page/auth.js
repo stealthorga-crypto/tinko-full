@@ -92,6 +92,22 @@ async function processLogin() {
 }
 
 // -----------------------------------
+// Logic: Custom Intent (Signup vs Login)
+// -----------------------------------
+const urlParams = new URLSearchParams(window.location.search);
+const intent = urlParams.get('intent');
+
+if (intent === 'signup') {
+  const title = document.getElementById('pageTitle');
+  const sub = document.getElementById('pageSubtitle');
+  const btn = document.getElementById('loginBtnText');
+
+  if (title) title.innerText = "Create your account";
+  if (sub) sub.innerText = "Start recovering lost revenue in minutes.";
+  if (btn) btn.innerText = "Sign up with Tinko ID";
+}
+
+// -----------------------------------
 // Login Button Handler
 // -----------------------------------
 async function startLogin() {
@@ -100,7 +116,13 @@ async function startLogin() {
       alert("Auth0 Config Error: Client not initialized yet. Please reload.");
       return;
     }
-    await auth0Client.loginWithPopup();
+
+    const options = {};
+    if (intent === 'signup') {
+      options.screen_hint = 'signup';
+    }
+
+    await auth0Client.loginWithPopup(options);
     const isLoggedIn = await auth0Client.isAuthenticated();
     if (isLoggedIn) {
       await processLogin();

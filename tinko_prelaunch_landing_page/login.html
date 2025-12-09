@@ -5,12 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — Tinko</title>
-    <meta name="description" content="Recover failed payments automatically. Enterprise-grade security. Multiple payment gateway support.">
-    
+    <meta name="description"
+        content="Recover failed payments automatically. Enterprise-grade security. Multiple payment gateway support.">
+
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <script>
@@ -59,6 +62,7 @@
             border: 1px solid #E2E8F0;
             transition: all 0.3s ease;
         }
+
         .bento-card:hover {
             transform: translateY(-4px);
             box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
@@ -70,68 +74,79 @@
     <script src="https://cdn.auth0.com/js/auth0-spa-js/2.5/auth0-spa-js.production.js"></script>
 </head>
 
-<body class="bg-gray-50 text-slate-900 font-sans antialiased relative selection:bg-brand-500 selection:text-white h-screen flex overflow-hidden">
+<body
+    class="bg-gray-50 text-slate-900 font-sans antialiased relative selection:bg-brand-500 selection:text-white h-screen flex overflow-hidden">
 
     <!-- Left Side: Marketing / Branding -->
     <div class="hidden md:flex w-1/2 bg-brand-dark relative flex-col justify-between p-12 text-white overflow-hidden">
         <!-- Background Effects -->
         <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-            <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] bg-brand-100 rounded-full blur-[120px] opacity-20"></div>
-            <div class="absolute top-[40%] -right-[10%] w-[40%] h-[40%] bg-indigo-200 rounded-full blur-[120px] opacity-20"></div>
+            <div
+                class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] bg-brand-100 rounded-full blur-[120px] opacity-20">
+            </div>
+            <div
+                class="absolute top-[40%] -right-[10%] w-[40%] h-[40%] bg-indigo-200 rounded-full blur-[120px] opacity-20">
+            </div>
         </div>
 
         <!-- Logo -->
         <div class="relative z-10 flex items-center gap-2">
-            <div class="w-10 h-10 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-2xl shadow-lg shadow-brand-500/30">T</div>
+            <div
+                class="w-10 h-10 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-2xl shadow-lg shadow-brand-500/30">
+                T</div>
             <span class="font-bold text-3xl tracking-tight">Tinko.</span>
         </div>
 
         <!-- Hero Text -->
         <div class="relative z-10 max-w-lg">
             <h2 class="text-4xl font-bold mb-6 leading-tight">
-  Recover lost revenue 
-  <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-500">
-    instantly.
-  </span>
-</h2>
+                Recover lost revenue
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-500">
+                    instantly.
+                </span>
+            </h2>
             <p class="text-slate-300 text-lg mb-8 leading-relaxed">
-        Join the forward-thinking merchants using Tinko to save failed payments and boost customer retention automatically.
-    </p>
+                Join the forward-thinking merchants using Tinko to save failed payments and boost customer retention
+                automatically.
+            </p>
 
-    <div class="flex flex-wrap gap-3 animate-fade-in-up">
+            <div class="flex flex-wrap gap-3 animate-fade-in-up">
 
-        <div class="flex items-center gap-3 px-4 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors duration-300 backdrop-blur-sm">
-            <div class="p-1.5 bg-green-500/20 rounded-lg">
-                <i class="ph-fill ph-lightning text-green-400 text-lg"></i>
-            </div>
-            <div>
-                <p class="text-sm font-bold text-white">5-Min Setup</p>
-                <p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">No Code</p>
+                <div
+                    class="flex items-center gap-3 px-4 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors duration-300 backdrop-blur-sm">
+                    <div class="p-1.5 bg-green-500/20 rounded-lg">
+                        <i class="ph-fill ph-lightning text-green-400 text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-white">5-Min Setup</p>
+                        <p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">No Code</p>
+                    </div>
+                </div>
+
+                <div
+                    class="flex items-center gap-3 px-4 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors duration-300 backdrop-blur-sm">
+                    <div class="p-1.5 bg-blue-500/20 rounded-lg">
+                        <i class="ph-fill ph-arrows-clockwise text-blue-400 text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-white">Automated</p>
+                        <p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">24/7 Recovery</p>
+                    </div>
+                </div>
+
+                <div
+                    class="flex items-center gap-3 px-4 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors duration-300 backdrop-blur-sm">
+                    <div class="p-1.5 bg-purple-500/20 rounded-lg">
+                        <i class="ph-fill ph-shield-check text-purple-400 text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-white">Secure</p>
+                        <p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Encrypted</p>
+                    </div>
+                </div>
+
             </div>
         </div>
-
-        <div class="flex items-center gap-3 px-4 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors duration-300 backdrop-blur-sm">
-            <div class="p-1.5 bg-blue-500/20 rounded-lg">
-                <i class="ph-fill ph-arrows-clockwise text-blue-400 text-lg"></i>
-            </div>
-            <div>
-                <p class="text-sm font-bold text-white">Automated</p>
-                <p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">24/7 Recovery</p>
-            </div>
-        </div>
-
-        <div class="flex items-center gap-3 px-4 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors duration-300 backdrop-blur-sm">
-            <div class="p-1.5 bg-purple-500/20 rounded-lg">
-                <i class="ph-fill ph-shield-check text-purple-400 text-lg"></i>
-            </div>
-            <div>
-                <p class="text-sm font-bold text-white">Secure</p>
-                <p class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Encrypted</p>
-            </div>
-        </div>
-
-    </div>
-</div>
 
         <!-- Footer -->
         <div class="relative z-10 text-sm text-slate-400 flex justify-between items-center">
@@ -145,36 +160,45 @@
 
     <!-- Right Side: Login Form -->
     <div class="w-full md:w-1/2 bg-white flex items-center justify-center p-8 relative">
-        <a href="index.html" class="absolute top-8 right-8 text-slate-500 hover:text-brand-600 transition-all duration-200 flex items-center gap-2 font-medium text-sm border border-slate-200 px-3 py-1.5 rounded-lg hover:border-brand-200 hover:shadow-glow">
+        <a href="index.html"
+            class="absolute top-8 right-8 text-slate-500 hover:text-brand-600 transition-all duration-200 flex items-center gap-2 font-medium text-sm border border-slate-200 px-3 py-1.5 rounded-lg hover:border-brand-200 hover:shadow-glow">
             Back to Home <i class="ph-bold ph-arrow-right"></i>
         </a>
 
         <div class="w-full max-w-md">
             <div class="md:hidden mb-8 flex items-center gap-2 justify-center">
-                <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">T</div>
+                <div
+                    class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">
+                    T</div>
                 <span class="font-bold text-2xl tracking-tight text-slate-900">Tinko.</span>
             </div>
 
             <div class="text-center mb-10">
-                <h1 class="text-3xl lg:text-4xl font-bold text-slate-900 mb-2">Welcome back</h1>
-                <p class="text-slate-500 text-lg leading-relaxed">Log in to access your dashboard and analytics.</p>
+                <h1 id="pageTitle" class="text-3xl lg:text-4xl font-bold text-slate-900 mb-2">Welcome back</h1>
+                <p id="pageSubtitle" class="text-slate-500 text-lg leading-relaxed">Log in to access your dashboard and
+                    analytics.</p>
             </div>
 
             <div class="space-y-6">
-                <button id="loginBtn" class="w-full bento-card bg-brand-600 hover:bg-brand-500 text-white font-semibold py-6 rounded-2xl transition-all duration-300 shadow-glow flex items-center justify-center gap-3 text-lg group border-0">
-                    <span>Login with Tinko ID</span>
+                <button id="loginBtn"
+                    class="w-full bento-card bg-brand-600 hover:bg-brand-500 text-white font-semibold py-6 rounded-2xl transition-all duration-300 shadow-glow flex items-center justify-center gap-3 text-lg group border-0">
+                    <span id="loginBtnText">Login with Tinko ID</span>
                     <i class="ph-bold ph-arrow-right group-hover:translate-x-1 transition-transform duration-200"></i>
                 </button>
             </div>
 
             <div class="border-t border-slate-200 pt-8">
                 <p class="text-center text-xs text-slate-400">
-                    By continuing, you agree to our <a href="#" class="underline hover:text-brand-600 font-medium">Terms of Service</a> and <a href="#" class="underline hover:text-brand-600 font-medium">Privacy Policy</a>.
+                    By continuing, you agree to our <a href="#" class="underline hover:text-brand-600 font-medium">Terms
+                        of Service</a> and <a href="#" class="underline hover:text-brand-600 font-medium">Privacy
+                        Policy</a>.
                 </p>
             </div>
         </div>
 
-        <div id="errorBox" class="mt-6 p-4 bg-red-50 border border-red-100 rounded-xl text-red-600 text-sm text-center hidden bento-card"></div>
+        <div id="errorBox"
+            class="mt-6 p-4 bg-red-50 border border-red-100 rounded-xl text-red-600 text-sm text-center hidden bento-card">
+        </div>
     </div>
 
     <script src="auth.js"></script>
