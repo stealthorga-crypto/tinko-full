@@ -7,9 +7,9 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 class SupportTicket(BaseModel):
-    first_name: str
-    last_name: str
+    name: str
     email: EmailStr
+    subject: str = "Support Request"
     message: str
 
 @router.post("/ticket")
@@ -20,12 +20,13 @@ async def create_support_ticket(ticket: SupportTicket, background_tasks: Backgro
     """
     try:
         # 1. Email to Support Team (contact@tinko.in)
-        support_subject = f"New Support Ticket from {ticket.first_name} {ticket.last_name}"
+        support_subject = f"Support: {ticket.subject} from {ticket.name}"
         support_text = f"""
         New support request:
         
-        Name: {ticket.first_name} {ticket.last_name}
+        Name: {ticket.name}
         Email: {ticket.email}
+        Subject: {ticket.subject}
         
         Message:
         {ticket.message}
@@ -33,8 +34,9 @@ async def create_support_ticket(ticket: SupportTicket, background_tasks: Backgro
         support_html = f"""
         <div style="font-family: sans-serif; padding: 20px;">
             <h2>New Support Request</h2>
-            <p><strong>Name:</strong> {ticket.first_name} {ticket.last_name}</p>
+            <p><strong>Name:</strong> {ticket.name}</p>
             <p><strong>Email:</strong> {ticket.email}</p>
+            <p><strong>Subject:</strong> {ticket.subject}</p>
             <hr>
             <h3>Message:</h3>
             <p style="white-space: pre-wrap;">{ticket.message}</p>
@@ -53,7 +55,7 @@ async def create_support_ticket(ticket: SupportTicket, background_tasks: Backgro
         # 2. Confirmation Email to User
         user_subject = "We received your support request - Tinko"
         user_text = f"""
-        Hi {ticket.first_name},
+        Hi {ticket.name.split(' ')[0]},
         
         Thanks for reaching out! We've received your message and our team will get back to you shortly.
         
@@ -66,7 +68,7 @@ async def create_support_ticket(ticket: SupportTicket, background_tasks: Backgro
         user_html = f"""
         <div style="font-family: sans-serif; padding: 20px;">
             <h2 style="color: #DE6B06;">Thanks for reaching out!</h2>
-            <p>Hi {ticket.first_name},</p>
+            <p>Hi {ticket.name.split(' ')[0]},</p>
             <p>We've received your message and our team will get back to you shortly.</p>
             <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
             <p style="color: #666; font-size: 14px;"><strong>Your message:</strong></p>

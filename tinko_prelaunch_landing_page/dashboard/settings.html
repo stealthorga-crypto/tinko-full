@@ -77,17 +77,53 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-4">
-                    <button onclick="logout()"
-                        class="text-sm font-medium text-slate-500 hover:text-red-600 transition">Sign Out</button>
+                    <div class="relative group">
+                        <button class="flex items-center gap-2 focus:outline-none">
+                            <div class="w-8 h-8 bg-tinko-blue/10 rounded-full flex items-center justify-center text-tinko-blue font-bold text-xs border border-tinko-blue/20"
+                                id="navProfileInitials">
+                                U
+                            </div>
+                            <div class="hidden md:block text-left">
+                                <p class="text-sm font-semibold text-slate-700 max-w-[100px] truncate"
+                                    id="navProfileName">Loading...</p>
+                            </div>
+                            <i class="ph-bold ph-caret-down text-slate-400"></i>
+                        </button>
+
+                        <!-- Dropdown Menu -->
+                        <div
+                            class="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 transform origin-top-right">
+                            <div class="p-4 border-b border-slate-100 bg-slate-50/50 rounded-t-xl">
+                                <p class="text-sm font-bold text-slate-900 truncate" id="dropdownName">User Name</p>
+                                <p class="text-xs text-slate-500 truncate" id="dropdownEmail">email@example.com</p>
+                                <p class="text-xs text-slate-500 truncate" id="dropdownPhone">+91 ...</p>
+                            </div>
+                            <div class="p-2">
+                                <a href="settings.html"
+                                    class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-tinko-blue rounded-lg transition flex items-center gap-2">
+                                    <i class="ph-bold ph-gear"></i> Settings
+                                </a>
+                                <button onclick="logout()"
+                                    class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition flex items-center gap-2">
+                                    <i class="ph-bold ph-sign-out"></i> Sign Out
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </nav>
 
     <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="mb-12">
-            <h1 class="text-3xl font-bold text-slate-900 mb-2">Settings</h1>
-            <p class="text-slate-500">Manage your payment gateways and account preferences.</p>
+        <div class="mb-12 flex items-center gap-4">
+            <button onclick="window.history.back()" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500 transition">
+                <i class="ph-bold ph-arrow-left text-xl"></i>
+            </button>
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900 mb-2">Settings</h1>
+                <p class="text-slate-500">Manage your payment gateways and account preferences.</p>
+            </div>
         </div>
 
         <!-- Gateway Configuration -->
@@ -150,24 +186,87 @@
         </div>
 
         <!-- Danger Zone -->
-        <section class="border border-red-200 bg-red-50 rounded-xl p-6 md:p-8">
-            <h2 class="text-xl font-bold text-red-700 mb-2">Danger Zone</h2>
-            <p class="text-sm text-red-600 mb-6">Irreversible actions for your account.</p>
-
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="font-semibold text-red-900">Delete Account</p>
-                    <p class="text-xs text-red-500">Permanently remove your data and access.</p>
+        <section class="border border-red-200 bg-red-50/50 rounded-xl p-6 md:p-8 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-1 h-full bg-red-500"></div>
+            <div class="flex items-start gap-4">
+                <div class="p-3 bg-red-100 text-red-600 rounded-lg">
+                    <i class="ph-bold ph-warning text-xl"></i>
                 </div>
-                <button onclick="confirmDelete()"
-                    class="px-4 py-2 bg-white border border-red-200 text-red-600 font-semibold rounded-lg hover:bg-red-100 transition">
-                    Delete Account
-                </button>
+                <div class="flex-1">
+                    <h2 class="text-xl font-bold text-red-900 mb-2">Danger Zone</h2>
+                    <p class="text-sm text-red-700 mb-6 max-w-2xl">
+                        These actions are permanent and cannot be undone. Please be certain before proceeding.
+                    </p>
+
+                    <div
+                        class="flex items-center justify-between bg-white border border-red-100 rounded-xl p-4 shadow-sm">
+                        <div>
+                            <p class="font-bold text-slate-900">Delete Account</p>
+                            <p class="text-xs text-slate-500 mt-1">
+                                Permanently remove your data, access, and all associated recovery history.
+                                <br>
+                                <span class="text-red-600 font-medium">Note: Invoices may be retained for
+                                    compliance.</span>
+                            </p>
+                        </div>
+                        <button onclick="openDeleteModal()"
+                            class="px-4 py-2 bg-red-50 border border-red-200 text-red-700 font-bold text-sm rounded-lg hover:bg-red-600 hover:text-white hover:border-red-600 transition">
+                            Delete Account
+                        </button>
+                    </div>
+                </div>
             </div>
         </section>
+
+        <!-- Delete Confirmation Modal -->
+        <div id="deleteModal" class="fixed inset-0 z-[60] hidden">
+            <!-- Backdrop -->
+            <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
+                onclick="closeDeleteModal()"></div>
+
+            <!-- Modal -->
+            <div
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 md:p-8 transform transition-all scale-100">
+                <div class="text-center mb-6">
+                    <div
+                        class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="ph-bold ph-warning-circle text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Delete your account?</h3>
+                    <p class="text-sm text-slate-500 leading-relaxed">
+                        This action is <span class="font-bold text-red-600">permanent</span> and cannot be undone.
+                        All your data, including transaction history and gateway configurations, will be wiped
+                        immediately.
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">
+                            Type <span class="text-red-600">DELETE</span> to confirm
+                        </label>
+                        <input type="text" id="deleteConfirmationInput"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:border-red-500 focus:ring-4 focus:ring-red-500/10 outline-none transition font-mono placeholder:text-slate-300"
+                            placeholder="DELETE" oninput="checkDeleteInput()">
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button onclick="closeDeleteModal()"
+                            class="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
+                            Cancel
+                        </button>
+                        <button id="confirmDeleteBtn" onclick="confirmDelete()" disabled
+                            class="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-lg shadow-red-600/20 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                            Delete Account
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </main>
 
     <script src="logout.js"></script>
+    <script src="profile-data.js"></script>
     <script>
         const API_BASE = (() => {
             const h = window.location.hostname;
@@ -386,8 +485,32 @@
             btn.disabled = false;
         }
 
+        function openDeleteModal() {
+            const modal = document.getElementById("deleteModal");
+            modal.classList.remove("hidden");
+            document.getElementById("deleteConfirmationInput").value = "";
+            checkDeleteInput();
+        }
+
+        function closeDeleteModal() {
+            document.getElementById("deleteModal").classList.add("hidden");
+        }
+
+        function checkDeleteInput() {
+            const val = document.getElementById("deleteConfirmationInput").value;
+            const btn = document.getElementById("confirmDeleteBtn");
+            if (val === "DELETE") {
+                btn.disabled = false;
+            } else {
+                btn.disabled = true;
+            }
+        }
+
         async function confirmDelete() {
-            if (!confirm("Are you sure you want to delete your account? This action cannot be undone.")) return;
+            // No confirm() needed here as modal handles it
+            const btn = document.getElementById("confirmDeleteBtn");
+            btn.textContent = "Deleting...";
+            btn.disabled = true;
 
             const token = localStorage.getItem("tinko_access_token");
 
@@ -403,10 +526,14 @@
                     window.location.href = "../index.html";
                 } else {
                     alert("Failed to delete account.");
+                    btn.textContent = "Delete Account";
+                    btn.disabled = false;
                 }
             } catch (e) {
                 console.error(e);
                 alert("Network error.");
+                btn.textContent = "Delete Account";
+                btn.disabled = false;
             }
         }
 

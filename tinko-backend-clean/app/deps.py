@@ -9,6 +9,8 @@ from app.utils.auth0_verify import VerifyToken
 
 oauth2_scheme = HTTPBearer(auto_error=True)
 
+from jose import jwt
+
 def get_current_user(
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db)
@@ -27,10 +29,14 @@ def get_current_user(
         # return a dummy user to unblock development.
         from app.config.settings import settings
         if settings.DEBUG:
-            print(f"⚠️ AUTH BYPASS: Ignoring token error: {e}")
-            email = "dev@tinko.in"
-            # Proceed to find/create user with this email
-            payload = {"email": email}
+            print(f"⚠️ AUTH BYPASS: Verification failed ({e}). Decoding unverified token for Dev.")
+            try:
+                # Try to decode without verification to get real user data
+                payload = jwt.get_unverified_claims(token.credentials)
+                print(f"✅ Unverified extraction success: {payload.get('email')}")
+            except Exception as decode_err:
+                print(f"⚠️ Failed to decode token unverified: {decode_err}. Using fallback.")
+                payload = {"email": "dev@tinko.in"}
         else:
             raise HTTPException(status_code=401, detail=str(e))
 
@@ -70,7 +76,9 @@ def get_current_user(
         
         return user
     except Exception as e:
-        print(f"❌ Error in get_current_user: {e}")
         import traceback
+        with open("debug_deps.log", "a", encoding="utf-8") as f:
+             f.write(f"DEPS ERROR: {str(e)}\n{traceback.format_exc()}\n")
+        print(f"❌ Error in get_current_user: {e}")
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Auth Dependency Error: {str(e)}")

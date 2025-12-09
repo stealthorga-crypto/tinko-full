@@ -40,6 +40,7 @@ from app.routers import (
     razorpay_oauth,
     recoveries_test,
     branding,
+    demo,
 )
 
 from fastapi.staticfiles import StaticFiles
@@ -58,7 +59,7 @@ app = FastAPI(
 # ---------------------------------------------------------
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # tighten later
+    allow_origins=["*", "null"],  # Allow "null" for file:// local development
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -165,6 +166,9 @@ app.include_router(branding.router, prefix="/v1/organization/branding", tags=["B
 # Support
 from app.routers import support
 app.include_router(support.router, prefix="/v1/support", tags=["Support"])
+
+# Demo
+app.include_router(demo.router, prefix="/v1/demo", tags=["Demo"])
 
 
 # ---------------------------------------------------------

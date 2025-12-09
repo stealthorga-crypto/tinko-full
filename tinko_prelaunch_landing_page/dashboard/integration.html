@@ -24,6 +24,7 @@
       /* @apply w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold; */
     }
   </style>
+  <script src="auth-guard.js"></script>
 </head>
 
 <body class="min-h-screen p-4 md:p-8">
@@ -37,14 +38,43 @@
         <span class="font-extrabold tracking-tight text-tinko-blue text-xl">Tinko.</span>
       </div>
       <div class="flex items-center gap-4">
-        <a href="dashboard-preview.html"
+        <a href="index.html"
           class="text-slate-500 hover:text-tinko-blue text-sm font-medium flex items-center gap-2 transition">
           <i class="ph-bold ph-squares-four"></i> Dashboard
         </a>
-        <button onclick="logout()"
-          class="px-5 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-semibold text-slate-700 transition">
-          Logout
-        </button>
+        <div class="relative group">
+          <button class="flex items-center gap-2 focus:outline-none">
+            <div
+              class="w-8 h-8 bg-tinko-blue/10 rounded-full flex items-center justify-center text-tinko-blue font-bold text-xs border border-tinko-blue/20"
+              id="navProfileInitials">
+              U
+            </div>
+            <div class="hidden md:block text-left">
+              <p class="text-sm font-semibold text-slate-700 max-w-[100px] truncate" id="navProfileName">Loading...</p>
+            </div>
+            <i class="ph-bold ph-caret-down text-slate-400"></i>
+          </button>
+
+          <!-- Dropdown Menu -->
+          <div
+            class="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 transform origin-top-right">
+            <div class="p-4 border-b border-slate-100 bg-slate-50/50 rounded-t-xl">
+              <p class="text-sm font-bold text-slate-900 truncate" id="dropdownName">User Name</p>
+              <p class="text-xs text-slate-500 truncate" id="dropdownEmail">email@example.com</p>
+              <p class="text-xs text-slate-500 truncate" id="dropdownPhone">+91 ...</p>
+            </div>
+            <div class="p-2">
+              <a href="settings.html"
+                class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-tinko-blue rounded-lg transition flex items-center gap-2">
+                <i class="ph-bold ph-gear"></i> Settings
+              </a>
+              <button onclick="logout()"
+                class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition flex items-center gap-2">
+                <i class="ph-bold ph-sign-out"></i> Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -331,12 +361,9 @@
   </main>
 
   <script src="auth-guard.js"></script>
+  <script src="logout.js"></script>
+  <script src="profile-data.js"></script>
   <script>
-    function logout() {
-      localStorage.removeItem('tinko_access_token');
-      window.location.href = '../login.html';
-    }
-
     function toggleSecretVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
       if (!input) return;

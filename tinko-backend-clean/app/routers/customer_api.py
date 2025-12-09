@@ -64,6 +64,7 @@ class ApiKeyUsageResponse(BaseModel):
 
 class ProfileUpdateRequest(BaseModel):
     business_name: str
+    full_name: Optional[str] = None  # Added: Allow updating full name separately
     phone: Optional[str] = None
     payment_gateways: Optional[List[str]] = []
     website: Optional[str] = None
@@ -115,22 +116,25 @@ def get_profile(
     """
     Get the current user's profile and organization status.
     """
-    if not current_user.org_id:
-        raise HTTPException(status_code=404, detail="Profile not found (Onboarding incomplete)")
-    
-    # Fetch organization to get gateway credentials
-    from app.models import Organization
-    org = db.query(Organization).filter(Organization.id == current_user.org_id).first()
-    
-    gateway_creds = org.gateway_credentials if org else {}
+    # Initialize defaults
+    gateway_creds = {}
+    onboarding_complete = False
 
+    if current_user.org_id:
+        # Fetch organization to get gateway credentials
+        from app.models import Organization
+        org = db.query(Organization).filter(Organization.id == current_user.org_id).first()
+        if org:
+            gateway_creds = org.gateway_credentials or {}
+            onboarding_complete = True
+    
     return CustomerProfileResponse(
         email=current_user.email,
         full_name=current_user.full_name,
-        business_name=current_user.full_name,
+        business_name=current_user.full_name if not current_user.org_id else (org.name if org else current_user.full_name),
         mobile=current_user.mobile_number,
         org_id=current_user.org_id,
-        onboarding_complete=True,
+        onboarding_complete=onboarding_complete,
         gateway_credentials=gateway_creds
     )
 
@@ -141,7 +145,16 @@ def create_or_update_profile(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    return complete_onboarding(profile_data, db, current_user)
+    try:
+        with open("debug_trace.log", "a", encoding="utf-8") as f:
+             f.write(f"TRACE: Enter create_or_update_profile. User: {current_user.email}\n")
+             f.write(f"DATA: {profile_data.model_dump_json()}\n")
+        return complete_onboarding(profile_data, db, current_user)
+    except Exception as e:
+        import traceback
+        with open("debug_error.log", "a", encoding="utf-8") as f:
+             f.write(f"ROUTER ERROR: {str(e)}\n{traceback.format_exc()}\n")
+        raise e
 
 
 @router.post("/onboarding", response_model=CustomerProfileResponse)
@@ -154,141 +167,152 @@ def complete_onboarding(
     Complete user onboarding by creating/updating organization and profile.
     Alternative endpoint to POST /profile with unique path.
     """
-    from app.models import Organization
-    import re
-    
-    # Find the user
-    user = db.query(User).filter(User.email == current_user.email).first()
-    
-    if not user:
-        raise HTTPException(404, "User not found")
-    
-    # Create or find organization
-    if not user.org_id:
-        # Generate a slug from business name
-        slug_base = re.sub(r'[^a-z0-9]+', '-', profile_data.business_name.lower()).strip('-')
-        slug = slug_base
-        counter = 1
+    import traceback
+    try:
+        from app.models import Organization
+        import re
         
-        # Ensure slug is unique
-        while db.query(Organization).filter(Organization.slug == slug).first():
-            slug = f"{slug_base}-{counter}"
-            counter += 1
+        # Find the user
+        user = db.query(User).filter(User.email == current_user.email).first()
         
-        # Create new organization
-        org = Organization(
-            name=profile_data.business_name,
-            slug=slug,
-            is_active=True,
-            
-            # Basic Fields
-            website=profile_data.website,
-            industry=profile_data.industry,
-            gst_number=profile_data.gst_number,
-            payment_gateways=profile_data.payment_gateways,
-            monthly_volume=profile_data.monthly_volume,
-            recovery_channels=profile_data.recovery_channels or [],
-            
-            # Phase 2 Fields
-            business_size=profile_data.business_size,
-            monthly_gmv=profile_data.monthly_gmv,
-            recovery_destination=profile_data.recovery_destination,
-            gateway_credentials=profile_data.gateway_credentials or {},
-            brand_name=profile_data.brand_name,
-            support_email=profile_data.support_email,
-            reply_to_email=profile_data.reply_to_email,
-            logo_url=profile_data.logo_url,
-            team_contacts=profile_data.team_contacts or {},
-            billing_email=profile_data.billing_email,
-            
-            # AI Persona
-            product_description=profile_data.product_description,
-            voice_preference=profile_data.voice_preference,
-            
-            # Branding
-            brand_color=profile_data.brand_color,
-            font_family=profile_data.font_family
-        )
-
-        db.add(org)
-        db.flush()  # Get the org.id without committing
+        if not user:
+            raise HTTPException(404, "User not found")
         
-        user.org_id = org.id
-    else:
-        # Update existing organization
-        org = db.query(Organization).filter(Organization.id == user.org_id).first()
-        if org:
-            # Track changes for audit log
-            changes = {}
+        # Create or find organization
+        if not user.org_id:
+            # Generate a slug from business name
+            slug_base = re.sub(r'[^a-z0-9]+', '-', profile_data.business_name.lower()).strip('-')
+            slug = slug_base
+            counter = 1
             
-            # Update fields if provided (partial update logic)
-            if profile_data.business_name and org.name != profile_data.business_name:
-                changes["name"] = {"old": org.name, "new": profile_data.business_name}
-                org.name = profile_data.business_name
+            # Ensure slug is unique
+            while db.query(Organization).filter(Organization.slug == slug).first():
+                slug = f"{slug_base}-{counter}"
+                counter += 1
+            
+            # Create new organization
+            org = Organization(
+                name=profile_data.business_name,
+                slug=slug,
+                is_active=True,
                 
-            if profile_data.recovery_channels is not None and org.recovery_channels != profile_data.recovery_channels:
-                changes["recovery_channels"] = {"old": org.recovery_channels, "new": profile_data.recovery_channels}
-                org.recovery_channels = profile_data.recovery_channels
+                # Basic Fields
+                website=profile_data.website,
+                industry=profile_data.industry,
+                gst_number=profile_data.gst_number,
+                payment_gateways=profile_data.payment_gateways,
+                monthly_volume=profile_data.monthly_volume,
+                recovery_channels=profile_data.recovery_channels or [],
+                
+                # Phase 2 Fields
+                business_size=profile_data.business_size,
+                monthly_gmv=profile_data.monthly_gmv,
+                recovery_destination=profile_data.recovery_destination,
+                gateway_credentials=profile_data.gateway_credentials or {},
+                brand_name=profile_data.brand_name,
+                support_email=profile_data.support_email,
+                reply_to_email=profile_data.reply_to_email,
+                logo_url=profile_data.logo_url,
+                team_contacts=profile_data.team_contacts or {},
+                billing_email=profile_data.billing_email,
+                
+                # AI Persona
+                product_description=profile_data.product_description,
+                voice_preference=profile_data.voice_preference,
+                
+                # Branding
+                brand_color=profile_data.brand_color,
+                font_family=profile_data.font_family
+            )
+
+            db.add(org)
+            db.flush()  # Get the org.id without committing
             
-            # ... (other fields can be added similarly, keeping it simple for now)
-            
-            if profile_data.website: org.website = profile_data.website
-            if profile_data.industry: org.industry = profile_data.industry
-            if profile_data.gst_number: org.gst_number = profile_data.gst_number
-            if profile_data.payment_gateways: org.payment_gateways = profile_data.payment_gateways
-            if profile_data.monthly_volume: org.monthly_volume = profile_data.monthly_volume
-            
-            # Phase 2 Fields
-            if profile_data.business_size: org.business_size = profile_data.business_size
-            if profile_data.monthly_gmv: org.monthly_gmv = profile_data.monthly_gmv
-            if profile_data.recovery_destination: org.recovery_destination = profile_data.recovery_destination
-            if profile_data.gateway_credentials: 
-                org.gateway_credentials = profile_data.gateway_credentials
-            if profile_data.brand_name: org.brand_name = profile_data.brand_name
-            if profile_data.support_email: org.support_email = profile_data.support_email
-            if profile_data.reply_to_email: org.reply_to_email = profile_data.reply_to_email
-            if profile_data.logo_url: org.logo_url = profile_data.logo_url
-            if profile_data.team_contacts: org.team_contacts = profile_data.team_contacts
-            if profile_data.billing_email: org.billing_email = profile_data.billing_email
-            
-            # AI Persona
-            if profile_data.product_description: org.product_description = profile_data.product_description
-            if profile_data.voice_preference: org.voice_preference = profile_data.voice_preference
-            
-            # Branding
-            if profile_data.brand_color: org.brand_color = profile_data.brand_color
-            if profile_data.font_family: org.font_family = profile_data.font_family
-            
-            # Log Audit if changes detected
-            if changes:
-                from app.services.audit_service import log_audit
-                log_audit(
-                    db,
-                    org_id=org.id,
-                    user_id=user.id,
-                    action="update_organization",
-                    resource_type="organization",
-                    resource_id=str(org.id),
-                    changes=changes
-                )
-    
-    # Update user profile
-    user.full_name = profile_data.business_name
-    if profile_data.phone:
-        user.mobile_number = profile_data.phone
-    
-    db.commit()
-    db.refresh(user)
-    
-    return CustomerProfileResponse(
-        email=user.email,
-        full_name=user.full_name,
-        business_name=user.full_name,
-        mobile=user.mobile_number,
-        org_id=user.org_id,
-        onboarding_complete=True,
-        gateway_credentials=org.gateway_credentials if org else {}
-    )
+            user.org_id = org.id
+        else:
+            # Update existing organization
+            org = db.query(Organization).filter(Organization.id == user.org_id).first()
+            if org:
+                # Track changes for audit log
+                changes = {}
+                
+                # Update fields if provided (partial update logic)
+                if profile_data.business_name and org.name != profile_data.business_name:
+                    changes["name"] = {"old": org.name, "new": profile_data.business_name}
+                    org.name = profile_data.business_name
+                    
+                if profile_data.recovery_channels is not None and org.recovery_channels != profile_data.recovery_channels:
+                    changes["recovery_channels"] = {"old": org.recovery_channels, "new": profile_data.recovery_channels}
+                    org.recovery_channels = profile_data.recovery_channels
+                
+                # ... (other fields can be added similarly, keeping it simple for now)
+                
+                if profile_data.website: org.website = profile_data.website
+                if profile_data.industry: org.industry = profile_data.industry
+                if profile_data.gst_number: org.gst_number = profile_data.gst_number
+                if profile_data.payment_gateways: org.payment_gateways = profile_data.payment_gateways
+                if profile_data.monthly_volume: org.monthly_volume = profile_data.monthly_volume
+                
+                # Phase 2 Fields
+                if profile_data.business_size: org.business_size = profile_data.business_size
+                if profile_data.monthly_gmv: org.monthly_gmv = profile_data.monthly_gmv
+                if profile_data.recovery_destination: org.recovery_destination = profile_data.recovery_destination
+                if profile_data.gateway_credentials: 
+                    org.gateway_credentials = profile_data.gateway_credentials
+                if profile_data.brand_name: org.brand_name = profile_data.brand_name
+                if profile_data.support_email: org.support_email = profile_data.support_email
+                if profile_data.reply_to_email: org.reply_to_email = profile_data.reply_to_email
+                if profile_data.logo_url: org.logo_url = profile_data.logo_url
+                if profile_data.team_contacts: org.team_contacts = profile_data.team_contacts
+                if profile_data.billing_email: org.billing_email = profile_data.billing_email
+                
+                # AI Persona
+                if profile_data.product_description: org.product_description = profile_data.product_description
+                if profile_data.voice_preference: org.voice_preference = profile_data.voice_preference
+                
+                # Branding
+                if profile_data.brand_color: org.brand_color = profile_data.brand_color
+                if profile_data.font_family: org.font_family = profile_data.font_family
+                
+                # Log Audit if changes detected
+                if changes:
+                    from app.services.audit_service import log_audit
+                    log_audit(
+                        db,
+                        org_id=org.id,
+                        user_id=user.id,
+                        action="update_organization",
+                        resource_type="organization",
+                        resource_id=str(org.id),
+                        changes=changes
+                    )
+        
+        # Update user profile
+        if profile_data.full_name:
+            user.full_name = profile_data.full_name
+        elif not user.full_name:
+             # Fallback for first time if full_name is empty
+             user.full_name = profile_data.business_name
+             
+        if profile_data.phone:
+            user.mobile_number = profile_data.phone
+        
+        db.commit()
+        db.refresh(user)
+        
+        return CustomerProfileResponse(
+            email=user.email,
+            full_name=user.full_name,
+            business_name=user.full_name if not user.org_id else (org.name if org else user.full_name),
+            mobile=user.mobile_number,
+            org_id=user.org_id,
+            onboarding_complete=True,
+            gateway_credentials=org.gateway_credentials if org else {}
+        )
+    except Exception as e:
+        with open("debug_error.log", "a", encoding="utf-8") as f:
+             f.write(f"ERROR: {str(e)}\n{traceback.format_exc()}\n")
+        raise e
 
 
 # ---------------------------------------------------------

@@ -80,3 +80,14 @@ def seed_recovery_link(ref: str = "ref_demo_1", ttl_hours: float = 24.0):
         return {"ok": True, "attempt_id": attempt.id, "token": token, "url": url, "expires_at": expires_at.isoformat(), "transaction_ref": txn.transaction_ref}
     finally:
         db.close()
+
+@router.post("/process-jobs")
+def trigger_job_processing(limit: int = 10):
+    """
+    Manually trigger the background job worker.
+    Useful for testing retries without a running worker process.
+    """
+    from app.services.task_queue import run_pending_jobs
+    processed = run_pending_jobs(limit=limit)
+    return {"ok": True, "processed_count": processed, "message": f"Processed {processed} pending jobs."}
+
