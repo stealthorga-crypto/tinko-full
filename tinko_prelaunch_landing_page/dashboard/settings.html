@@ -1,544 +1,343 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 
 <head>
-    <meta charset="UTF-8">
-    <title>Settings — Tinko</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <title>Settings — Tinko</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Manage your Tinko account, billing and integrations.">
 
-    <link rel="stylesheet" href="../assets/css/plus-jakarta-sans.css">
-    <link rel="stylesheet" href="../assets/vendor/phosphor/phosphor.css">
-    <link rel="stylesheet" href="../assets/css/tailwind.css">
-    <style>
-        body {
-            font-family: "Plus Jakarta Sans", sans-serif;
-            background: #f8fafc;
-            color: #0f172a;
-        }
+  <!-- Match index.html setup -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-        .pill-btn {
-            padding: 0.5rem 1rem;
-            border-radius: 9999px;
-            border: 1px solid #e2e8f0;
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: #475569;
-            background-color: white;
-            transition: all 0.2s;
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              900: '#0c4a6e',
+              dark: '#0B1120'
+            }
+          },
+          boxShadow: {
+            'glow': '0 0 40px -10px rgba(14, 165, 233, 0.3)',
+          },
+          animation: {
+            'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+          },
+          keyframes: {
+            fadeInUp: {
+              '0%': { opacity: '0', transform: 'translateY(20px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
         }
+      }
+    }
+  </script>
 
-        .pill-btn:hover {
-            border-color: #2563eb;
-            color: #2563eb;
-        }
+  <style>
+    .bento-card {
+      background: white;
+      border: 1px solid #E2E8F0;
+      transition: all 0.3s ease;
+    }
 
-        .pill-btn.active {
-            background-color: #2563eb;
-            color: white;
-            border-color: #2563eb;
-        }
+    .bento-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
+      border-color: #0ea5e9;
+    }
+  </style>
 
-        .input-field {
-            width: 100%;
-            padding: 0.5rem 1rem;
-            border-radius: 0.5rem;
-            border: 1px solid #cbd5e1;
-            outline: none;
-            transition: all 0.2s;
-        }
-
-        .input-field:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
-        }
-    </style>
-    <script src="auth-guard.js"></script>
+  <script src="auth-guard.js"></script>
 </head>
 
-<body class="bg-slate-50">
-
-    <!-- Navbar -->
-    <nav class="bg-white/90 border border-slate-200 sticky top-4 z-50 backdrop-blur mx-4 rounded-2xl shadow-sm mt-4">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center gap-8">
-                    <a href="index.html" class="flex items-center gap-2">
-                        <div
-                            class="w-8 h-8 bg-tinko-blue rounded-lg flex items-center justify-center text-white font-bold text-lg">
-                            T</div>
-                        <span class="font-bold text-xl text-slate-900">Tinko</span>
-                    </a>
-                    <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-500">
-                        <a href="index.html" class="hover:text-slate-900 transition">Dashboard</a>
-                        <a href="transactions.html" class="hover:text-slate-900 transition">Transactions</a>
-                        <a href="demo.html" class="hover:text-slate-900 transition">Demo</a>
-                        <a href="settings.html" class="text-tinko-blue font-bold">Settings</a>
-                        <a href="support.html" class="hover:text-slate-900 transition">Get Support</a>
-                    </div>
-                </div>
-                <div class="flex items-center gap-4">
-                    <div class="relative group">
-                        <button class="flex items-center gap-2 focus:outline-none">
-                            <div class="w-8 h-8 bg-tinko-blue/10 rounded-full flex items-center justify-center text-tinko-blue font-bold text-xs border border-tinko-blue/20"
-                                id="navProfileInitials">
-                                U
-                            </div>
-                            <div class="hidden md:block text-left">
-                                <p class="text-sm font-semibold text-slate-700 max-w-[100px] truncate"
-                                    id="navProfileName">Loading...</p>
-                            </div>
-                            <i class="ph-bold ph-caret-down text-slate-400"></i>
-                        </button>
-
-                        <!-- Dropdown Menu -->
-                        <div
-                            class="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 transform origin-top-right">
-                            <div class="p-4 border-b border-slate-100 bg-slate-50/50 rounded-t-xl">
-                                <p class="text-sm font-bold text-slate-900 truncate" id="dropdownName">User Name</p>
-                                <p class="text-xs text-slate-500 truncate" id="dropdownEmail">email@example.com</p>
-                                <p class="text-xs text-slate-500 truncate" id="dropdownPhone">+91 ...</p>
-                            </div>
-                            <div class="p-2">
-                                <a href="settings.html"
-                                    class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-tinko-blue rounded-lg transition flex items-center gap-2">
-                                    <i class="ph-bold ph-gear"></i> Settings
-                                </a>
-                                <button onclick="logout()"
-                                    class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition flex items-center gap-2">
-                                    <i class="ph-bold ph-sign-out"></i> Sign Out
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<body class="bg-gray-50 text-slate-900 font-sans antialiased relative selection:bg-brand-500 selection:text-white">
+  <!-- Navbar -->
+  <nav
+    class="bg-white/90 backdrop-blur-md border border-slate-200 sticky top-4 z-50 mx-6 rounded-3xl shadow-sm mt-6 bento-card">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-8">
+        <a href="index.html" class="flex items-center gap-2 group">
+          <div
+            class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg group-hover:scale-105 transition-transform">
+            T</div>
+          <span class="font-bold text-xl tracking-tight text-slate-900">Tinko.</span>
+        </a>
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-500">
+          <a href="index.html" class="hover:text-brand-600 transition">Dashboard</a>
+          <a href="transactions.html" class="hover:text-brand-600 transition">Transactions</a>
+          <a href="integration.html" class="hover:text-brand-600 transition">Integrations</a>
+          <a href="demo.html" class="hover:text-brand-600 transition">Demo</a>
+          <a href="settings.html" class="text-brand-600 font-semibold border-b-2 border-brand-600 pb-1">Settings</a>
+          <a href="support.html" class="hover:text-brand-600 transition">Get Support</a>
         </div>
-    </nav>
+      </div>
 
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="mb-12 flex items-center gap-4">
-            <button onclick="window.history.back()" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500 transition">
-                <i class="ph-bold ph-arrow-left text-xl"></i>
-            </button>
-            <div>
-                <h1 class="text-3xl font-bold text-slate-900 mb-2">Settings</h1>
-                <p class="text-slate-500">Manage your payment gateways and account preferences.</p>
-            </div>
+      <div class="flex items-center gap-4">
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileMenu(event)" id="mobileMenuBtn"
+          class="md:hidden flex items-center justify-center p-2 rounded-xl text-slate-500 hover:bg-slate-50 hover:text-brand-600 transition-all">
+          <i class="ph-bold ph-list text-2xl"></i>
+        </button>
+
+        <!-- Mobile Menu Container -->
+        <div id="mobileMenu"
+          class="hidden absolute top-24 left-0 right-0 mx-6 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 p-2 md:hidden bento-card origin-top animate-fade-in-up">
+          <div class="flex flex-col">
+            <a href="index.html"
+              class="px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl transition-colors">Dashboard</a>
+            <a href="transactions.html"
+              class="px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl transition-colors">Transactions</a>
+            <a href="integration.html"
+              class="px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl transition-colors">Integrations</a>
+            <a href="demo.html"
+              class="px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl transition-colors">Demo</a>
+            <a href="settings.html"
+              class="px-4 py-3 text-sm font-semibold text-brand-600 bg-brand-50 rounded-xl">Settings</a>
+            <a href="support.html"
+              class="px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl transition-colors">Get
+              Support</a>
+          </div>
         </div>
 
-        <!-- Gateway Configuration -->
-        <section class="bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm mb-12">
-            <h2 class="text-xl font-bold text-slate-900 mb-4">Payment Gateways</h2>
-            <p class="text-sm text-slate-500 mb-6">Select the gateways you want to use for recovery.</p>
-
-            <div class="flex flex-wrap gap-3 mb-6" id="gatewayContainer">
-                <!-- Populated by JS -->
-            </div>
-
-            <div id="gatewayConfigContainer" class="space-y-4">
-                <!-- Config forms injected here -->
-            </div>
-        </section>
-
-        <!-- Recovery Channels -->
-        <section class="bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm mb-12">
-            <h2 class="text-xl font-bold text-slate-900 mb-4">Recovery Channels</h2>
-            <p class="text-sm text-slate-500 mb-6">Choose how Tinko should contact your customers.</p>
-
-            <div class="space-y-3">
-                <label
-                    class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
-                    <input type="checkbox" id="channelEmail"
-                        class="w-5 h-5 text-tinko-blue rounded focus:ring-tinko-blue">
-                    <div>
-                        <span class="block font-semibold text-slate-900">Email</span>
-                        <span class="text-xs text-slate-500">Send recovery links via email</span>
-                    </div>
-                </label>
-                <label
-                    class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
-                    <input type="checkbox" id="channelSMS"
-                        class="w-5 h-5 text-tinko-blue rounded focus:ring-tinko-blue">
-                    <div>
-                        <span class="block font-semibold text-slate-900">SMS</span>
-                        <span class="text-xs text-slate-500">Send recovery links via SMS (Coming Soon)</span>
-                    </div>
-                </label>
-                <label
-                    class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
-                    <input type="checkbox" id="channelWhatsApp"
-                        class="w-5 h-5 text-tinko-blue rounded focus:ring-tinko-blue">
-                    <div>
-                        <span class="block font-semibold text-slate-900">WhatsApp</span>
-                        <span class="text-xs text-slate-500">Send recovery links via WhatsApp (Coming
-                            Soon)</span>
-                    </div>
-                </label>
-            </div>
-        </section>
-
-        <!-- Save Button -->
-        <div class="flex justify-end mb-12">
-            <button id="saveBtn" onclick="saveSettings()"
-                class="bg-tinko-blue hover:bg-tinko-dark text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-blue-200 transition transform active:scale-[0.98]">
-                Save Changes
-            </button>
-        </div>
-
-        <!-- Danger Zone -->
-        <section class="border border-red-200 bg-red-50/50 rounded-xl p-6 md:p-8 relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-1 h-full bg-red-500"></div>
-            <div class="flex items-start gap-4">
-                <div class="p-3 bg-red-100 text-red-600 rounded-lg">
-                    <i class="ph-bold ph-warning text-xl"></i>
-                </div>
-                <div class="flex-1">
-                    <h2 class="text-xl font-bold text-red-900 mb-2">Danger Zone</h2>
-                    <p class="text-sm text-red-700 mb-6 max-w-2xl">
-                        These actions are permanent and cannot be undone. Please be certain before proceeding.
-                    </p>
-
-                    <div
-                        class="flex items-center justify-between bg-white border border-red-100 rounded-xl p-4 shadow-sm">
-                        <div>
-                            <p class="font-bold text-slate-900">Delete Account</p>
-                            <p class="text-xs text-slate-500 mt-1">
-                                Permanently remove your data, access, and all associated recovery history.
-                                <br>
-                                <span class="text-red-600 font-medium">Note: Invoices may be retained for
-                                    compliance.</span>
-                            </p>
-                        </div>
-                        <button onclick="openDeleteModal()"
-                            class="px-4 py-2 bg-red-50 border border-red-200 text-red-700 font-bold text-sm rounded-lg hover:bg-red-600 hover:text-white hover:border-red-600 transition">
-                            Delete Account
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Delete Confirmation Modal -->
-        <div id="deleteModal" class="fixed inset-0 z-[60] hidden">
-            <!-- Backdrop -->
-            <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
-                onclick="closeDeleteModal()"></div>
-
-            <!-- Modal -->
+        <div class="relative">
+          <button onclick="toggleProfileMenu(event)" id="profileMenuBtn"
+            class="flex items-center gap-2 focus:outline-none hover:bg-slate-50 p-2 rounded-xl transition-all duration-200 shadow-sm hover:shadow-glow">
             <div
-                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 md:p-8 transform transition-all scale-100">
-                <div class="text-center mb-6">
-                    <div
-                        class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="ph-bold ph-warning-circle text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-slate-900 mb-2">Delete your account?</h3>
-                    <p class="text-sm text-slate-500 leading-relaxed">
-                        This action is <span class="font-bold text-red-600">permanent</span> and cannot be undone.
-                        All your data, including transaction history and gateway configurations, will be wiped
-                        immediately.
-                    </p>
-                </div>
-
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">
-                            Type <span class="text-red-600">DELETE</span> to confirm
-                        </label>
-                        <input type="text" id="deleteConfirmationInput"
-                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:border-red-500 focus:ring-4 focus:ring-red-500/10 outline-none transition font-mono placeholder:text-slate-300"
-                            placeholder="DELETE" oninput="checkDeleteInput()">
-                    </div>
-
-                    <div class="flex gap-3">
-                        <button onclick="closeDeleteModal()"
-                            class="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
-                            Cancel
-                        </button>
-                        <button id="confirmDeleteBtn" onclick="confirmDelete()" disabled
-                            class="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-lg shadow-red-600/20 disabled:opacity-50 disabled:cursor-not-allowed transition">
-                            Delete Account
-                        </button>
-                    </div>
-                </div>
+              class="w-9 h-9 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 font-bold text-sm border border-brand-200 shadow-sm"
+              id="navProfileInitials">
+              U
             </div>
+            <div class="hidden md:block text-left">
+              <p class="text-sm font-semibold text-slate-900 max-w-[120px] truncate" id="navProfileName">
+                Loading...
+              </p>
+            </div>
+            <i class="ph-bold ph-caret-down text-slate-400"></i>
+          </button>
+
+          <!-- Dropdown Menu -->
+          <div id="profileDropdown"
+            class="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-2xl invisible opacity-0 scale-95 transition-all duration-200 z-50 origin-top-right bento-card">
+            <!-- HEADER -->
+            <div class="p-6 border-b border-slate-100 bg-slate-50/50 rounded-t-2xl">
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-14 h-14 bg-white rounded-full flex items-center justify-center text-brand-600 font-bold text-lg border border-slate-100 shadow-sm bento-card"
+                  id="dropdownAvatar">
+                  <span id="dropdownInitials">U</span>
+                </div>
+                <div class="overflow-hidden">
+                  <p class="text-sm font-bold text-slate-900 truncate" id="dropdownName">
+                    User Name
+                  </p>
+                  <p class="text-xs text-slate-500 truncate" id="dropdownEmail">
+                    email@example.com
+                  </p>
+                  <span
+                    class="inline-flex items-center gap-1 mt-2 px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-bold uppercase tracking-wide border border-brand-100">
+                    Pro Member
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ACCOUNT MANAGEMENT -->
+            <div class="p-2 border-b border-slate-100">
+              <a href="profile.html"
+                class="group flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all duration-200">
+                <i class="ph-bold ph-user text-slate-400 group-hover:text-brand-600 transition-colors w-5 h-5"></i>
+                My Profile
+              </a>
+              <a href="settings.html"
+                class="group flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all duration-200">
+                <i class="ph-bold ph-gear text-slate-400 group-hover:text-brand-600 transition-colors w-5 h-5"></i>
+                Account Settings
+              </a>
+              <a href="settings.html#billing"
+                class="group flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all duration-200">
+                <i class="ph-bold ph-receipt text-slate-400 group-hover:text-brand-600 transition-colors w-5 h-5"></i>
+                Billing & Subscription
+              </a>
+            </div>
+
+            <!-- SUPPORT -->
+            <div class="p-2 border-b border-slate-100">
+              <a href="support.html"
+                class="group flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all duration-200">
+                <i class="ph-bold ph-life-buoy text-slate-400 group-hover:text-brand-600 transition-colors w-5 h-5"></i>
+                Help Center
+              </a>
+              <a href="#"
+                class="group flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all duration-200">
+                <i class="ph-bold ph-sparkle text-slate-400 group-hover:text-brand-600 transition-colors w-5 h-5"></i>
+                Product Updates
+              </a>
+              <a href="support.html#feedback"
+                class="group flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all duration-200">
+                <i
+                  class="ph-bold ph-paper-plane-right text-slate-400 group-hover:text-brand-600 transition-colors w-5 h-5"></i>
+                Send Feedback
+              </a>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="p-2">
+              <button onclick="logout()"
+                class="w-full group flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-600 hover:bg-red-50 rounded-xl transition-all duration-200 text-left bento-card">
+                <i class="ph-bold ph-sign-out group-hover:scale-110 transition-transform w-5 h-5"></i>
+                Sign Out
+              </button>
+            </div>
+          </div>
         </div>
-    </main>
+      </div>
 
-    <script src="logout.js"></script>
-    <script src="profile-data.js"></script>
-    <script>
-        const API_BASE = (() => {
-            const h = window.location.hostname;
-            if (!h || h === 'localhost' || h === '127.0.0.1') return "http://127.0.0.1:8000";
-            return 'https://tinko-clean-backend.onrender.com';
-        })();
+    </div>
+  </nav>
 
-        const GATEWAYS = ["Razorpay", "Stripe", "Cashfree", "Custom Gateway (Not listed here?)"];
-        const selectedGateways = new Set();
-        let gatewayCredentials = {};
+  <main class="max-w-7xl mx-auto px-6 py-12">
+    <section class="animate-fade-in-up mb-12">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4 text-slate-900">Settings</h1>
+      <p class="text-xl text-slate-500">
+        Manage your Tinko account, billing and integrations.
+      </p>
+    </section>
 
-        async function loadSettings() {
-            const token = localStorage.getItem("tinko_access_token");
-            if (!token) return;
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Left nav -->
+      <aside class="bento-card rounded-3xl p-6">
+        <nav class="space-y-1 text-sm font-medium text-slate-600">
+          <a href="#profile" class="block px-3 py-2 rounded-xl bg-slate-50 text-slate-900">
+            Profile
+          </a>
+          <a href="#security" class="block px-3 py-2 rounded-xl hover:bg-slate-50">
+            Security
+          </a>
+          <a href="#billing" class="block px-3 py-2 rounded-xl hover:bg-slate-50">
+            Billing & Subscription
+          </a>
+          <a href="integration.html" class="block px-3 py-2 rounded-xl hover:bg-slate-50">
+            Integrations
+            <i class="ph-bold ph-arrow-up-right text-xs ml-1 align-text-top"></i>
+          </a>
+        </nav>
+      </aside>
 
-            try {
-                const res = await fetch(`${API_BASE}/v1/customer/profile`, {
-                    headers: { "Authorization": "Bearer " + token }
-                });
-                if (res.ok) {
-                    const profile = await res.json();
+      <!-- Right content -->
+      <div class="md:col-span-2 space-y-8">
+        <section id="profile" class="bento-card rounded-3xl p-8">
+          <h2 class="text-lg font-semibold text-slate-900 mb-3">Profile</h2>
+          <p class="text-sm text-slate-500 mb-4">
+            Basic details from your Tinko account.
+          </p>
+          <div class="grid gap-4 md:grid-cols-2 text-sm">
+            <div>
+              <p class="text-slate-500">Name</p>
+              <p id="profileName" class="font-semibold text-slate-900">Loading...</p>
+            </div>
+            <div>
+              <p class="text-slate-500">Email</p>
+              <p id="profileEmail" class="font-semibold text-slate-900">Loading...</p>
+            </div>
+          </div>
+        </section>
 
-                    // Store credentials
-                    gatewayCredentials = profile.gateway_credentials || {};
+        <section id="security" class="bento-card rounded-3xl p-8">
+          <h2 class="text-lg font-semibold text-slate-900 mb-3">Security</h2>
+          <p class="text-sm text-slate-500 mb-4">
+            Your account is secured via Tinko ID. To change your password, please log out and use the "Forgot Password"
+            link on the login page.
+          </p>
+          <button onclick="logout()"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+            <i class="ph-bold ph-sign-out"></i>
+            Log out to reset password
+          </button>
+        </section>
 
-                    // Pre-select gateways based on saved credentials
-                    if (gatewayCredentials.razorpay) selectedGateways.add("Razorpay");
-                    if (gatewayCredentials.stripe) selectedGateways.add("Stripe");
-                    // Add others as we implement them
+        <section id="billing" class="bento-card rounded-3xl p-8">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900">Billing & Subscription</h2>
+              <p class="text-sm text-slate-500">Manage your plan and payment methods.</p>
+            </div>
+            <span
+              class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-50 text-green-700 text-xs font-bold uppercase tracking-wide border border-green-200">
+              Active
+            </span>
+          </div>
 
-                    // Pre-fill channels
-                    if (profile.recovery_channels) {
-                        const emailEl = document.getElementById("channelEmail");
-                        const smsEl = document.getElementById("channelSMS");
-                        const waEl = document.getElementById("channelWhatsApp");
+          <div
+            class="bg-slate-50 rounded-2xl p-6 border border-slate-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Current Plan</p>
+              <div class="flex items-center gap-2">
+                <p class="text-xl font-bold text-slate-900">Free Tier</p>
+                <i class="ph-fill ph-check-circle text-brand-500"></i>
+              </div>
+              <p class="text-sm text-slate-500 mt-1">0% Recovery Fee • No monthly charge</p>
+            </div>
+            <button
+              class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 shadow-sm hover:border-brand-300 hover:text-brand-600 transition-all">
+              Upgrade Plan
+            </button>
+          </div>
+        </section>
 
-                        if (emailEl) emailEl.checked = profile.recovery_channels.includes("email");
-                        if (smsEl) smsEl.checked = profile.recovery_channels.includes("sms");
-                        if (waEl) waEl.checked = profile.recovery_channels.includes("whatsapp");
-                    }
 
-                    renderGateways();
-                } else {
-                    console.error("Failed to load profile:", res.status);
-                    renderGateways();
-                }
-            } catch (e) {
-                console.error("Error loading settings:", e);
-                renderGateways();
-            }
+      </div>
+    </section>
+  </main>
+
+  <script src="logout.js"></script>
+  <script src="profile-data.js"></script>
+  <script src="dropdown.js"></script>
+  <script>
+    const API_BASE = (() => {
+      const h = window.location.hostname;
+      if (!h || h === 'localhost' || h === '127.0.0.1') return "http://127.0.0.1:8000";
+      return 'https://tinko-clean-backend.onrender.com';
+    })();
+
+    // Example: load profile into settings
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('tinko_access_token');
+      if (!token) return;
+      try {
+        const res = await fetch(`${API_BASE}/v1/customer/profile`, {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (res.ok) {
+          const profile = await res.json();
+          if (profile.name) document.getElementById('profileName').textContent = profile.name;
+          if (profile.email) document.getElementById('profileEmail').textContent = profile.email;
         }
+      } catch (e) {
+        console.error('Failed to load profile', e);
+      }
+    });
 
-        function renderGateways() {
-            const container = document.getElementById("gatewayContainer");
-            if (!container) return;
-            container.innerHTML = "";
-            GATEWAYS.forEach(gw => {
-                const btn = document.createElement("button");
-                btn.className = "pill-btn " + (selectedGateways.has(gw) ? "active" : "");
-                btn.textContent = gw;
-                btn.onclick = () => {
-                    if (selectedGateways.has(gw)) {
-                        selectedGateways.delete(gw);
-                        btn.classList.remove("active");
-                    } else {
-                        selectedGateways.add(gw);
-                        btn.classList.add("active");
-                    }
-                    renderGatewayConfig();
-                };
-                container.appendChild(btn);
-            });
-            renderGatewayConfig();
-        }
 
-        function renderGatewayConfig() {
-            const container = document.getElementById("gatewayConfigContainer");
-            if (!container) return;
-            container.innerHTML = "";
 
-            if (selectedGateways.size === 0) {
-                container.innerHTML = '<p class="text-sm text-slate-500 italic">Select gateways above to configure.</p>';
-                return;
-            }
 
-            selectedGateways.forEach(gw => {
-                const div = document.createElement("div");
-                div.className = "bg-slate-800/50 p-4 rounded-lg border border-slate-700";
 
-                // Get saved values
-                const saved = gatewayCredentials[gw.toLowerCase()] || {};
-                const savedKeyId = saved.key_id || "";
-                const savedKeySecret = saved.key_secret || "";
-
-                if (gw === "Razorpay") {
-                    div.innerHTML = `
-                        <h3 class="font-bold text-white mb-3 flex items-center gap-2">
-                            <div class="w-2 h-2 rounded-full bg-blue-500"></div> Razorpay Configuration
-                        </h3>
-                        <div class="space-y-4">
-                            <div class="bg-blue-900/20 border border-blue-900/50 p-4 rounded-lg">
-                                <p class="text-xs text-blue-200 flex items-center gap-2">
-                                    <i class="ph-fill ph-info"></i>
-                                    Enter your <strong>Live</strong> or <strong>Test</strong> keys from the Razorpay Dashboard.
-                                </p>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs text-slate-400 mb-1">Key ID</label>
-                                    <input type="text" id="rzp_key_id" class="input-field text-sm" placeholder="rzp_live_..." value="${savedKeyId}">
-                                </div>
-                                <div>
-                                    <label class="block text-xs text-slate-400 mb-1">Key Secret</label>
-                                    <input type="password" id="rzp_key_secret" class="input-field text-sm" placeholder="Your secret key" value="${savedKeySecret}">
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                } else if (gw === "Custom Gateway (Not listed here?)") {
-                    div.innerHTML = `
-                        <h3 class="font-bold text-white mb-3 flex items-center gap-2">
-                            <div class="w-2 h-2 rounded-full bg-gray-500"></div> Custom Gateway
-                        </h3>
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Gateway Name & Details</label>
-                            <textarea class="input-field text-sm" rows="3" placeholder="e.g. Worldline."></textarea>
-                        </div>
-                    `;
-                } else {
-                    div.innerHTML = `
-                        <h3 class="font-bold text-white mb-3 flex items-center gap-2">
-                            <div class="w-2 h-2 rounded-full bg-green-500"></div> ${gw} Configuration
-                        </h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs text-slate-400 mb-1">Key ID / API Key</label>
-                                <input type="password" class="input-field text-sm" placeholder="${gw} Key ID">
-                            </div>
-                            <div>
-                                <label class="block text-xs text-slate-400 mb-1">Key Secret</label>
-                                <input type="password" class="input-field text-sm" placeholder="${gw} Secret">
-                            </div>
-                        </div>
-                    `;
-                }
-                container.appendChild(div);
-            });
-        }
-
-        async function saveSettings() {
-            const btn = document.getElementById("saveBtn");
-            btn.textContent = "Saving...";
-            btn.disabled = true;
-
-            const token = localStorage.getItem("tinko_access_token");
-
-            // 1. Save Razorpay Keys if entered
-            const rzpKeyId = document.getElementById("rzp_key_id")?.value;
-            const rzpKeySecret = document.getElementById("rzp_key_secret")?.value;
-
-            if (rzpKeyId && rzpKeySecret) {
-                try {
-                    const res = await fetch(`${API_BASE}/v1/gateways/verify`, {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "Authorization": "Bearer " + token
-                        },
-                        body: JSON.stringify({
-                            gateway: "razorpay",
-                            key_id: rzpKeyId,
-                            key_secret: rzpKeySecret
-                        })
-                    });
-
-                    if (!res.ok) {
-                        const err = await res.json();
-                        alert("Failed to save Razorpay keys: " + err.detail);
-                        btn.textContent = "Save Changes";
-                        btn.disabled = false;
-                        return; // Stop if keys fail
-                    }
-                } catch (e) {
-                    console.error("Error saving keys:", e);
-                    alert("Network error saving keys.");
-                }
-            }
-
-            // 2. Save Recovery Channels
-            const channels = [];
-            if (document.getElementById("channelEmail").checked) channels.push("email");
-            if (document.getElementById("channelSMS").checked) channels.push("sms");
-            if (document.getElementById("channelWhatsApp").checked) channels.push("whatsapp");
-
-            try {
-                const res = await fetch(`${API_BASE}/v1/customer/onboarding`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": "Bearer " + token
-                    },
-                    body: JSON.stringify({ recovery_channels: channels })
-                });
-
-                if (res.ok) {
-                    alert("Settings saved successfully!");
-                } else {
-                    alert("Failed to save settings.");
-                }
-            } catch (e) {
-                console.error(e);
-                alert("Network error saving settings.");
-            }
-
-            btn.textContent = "Save Changes";
-            btn.disabled = false;
-        }
-
-        function openDeleteModal() {
-            const modal = document.getElementById("deleteModal");
-            modal.classList.remove("hidden");
-            document.getElementById("deleteConfirmationInput").value = "";
-            checkDeleteInput();
-        }
-
-        function closeDeleteModal() {
-            document.getElementById("deleteModal").classList.add("hidden");
-        }
-
-        function checkDeleteInput() {
-            const val = document.getElementById("deleteConfirmationInput").value;
-            const btn = document.getElementById("confirmDeleteBtn");
-            if (val === "DELETE") {
-                btn.disabled = false;
-            } else {
-                btn.disabled = true;
-            }
-        }
-
-        async function confirmDelete() {
-            // No confirm() needed here as modal handles it
-            const btn = document.getElementById("confirmDeleteBtn");
-            btn.textContent = "Deleting...";
-            btn.disabled = true;
-
-            const token = localStorage.getItem("tinko_access_token");
-
-            try {
-                const res = await fetch(`${API_BASE}/v1/customer/profile`, {
-                    method: "DELETE",
-                    headers: { "Authorization": "Bearer " + token }
-                });
-
-                if (res.ok) {
-                    alert("Account deleted.");
-                    localStorage.removeItem("tinko_access_token");
-                    window.location.href = "../index.html";
-                } else {
-                    alert("Failed to delete account.");
-                    btn.textContent = "Delete Account";
-                    btn.disabled = false;
-                }
-            } catch (e) {
-                console.error(e);
-                alert("Network error.");
-                btn.textContent = "Delete Account";
-                btn.disabled = false;
-            }
-        }
-
-        document.addEventListener("DOMContentLoaded", loadSettings);
-    </script>
+  </script>
 </body>
 
 </html>

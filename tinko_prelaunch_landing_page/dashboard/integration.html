@@ -4,80 +4,188 @@
 <head>
   <meta charset="UTF-8">
   <title>Integration — Tinko</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-  <!-- Fonts & Icons -->
-  <link rel="stylesheet" href="../assets/css/plus-jakarta-sans.css">
-  <link rel="stylesheet" href="../assets/vendor/phosphor/phosphor.css">
-  <link rel="stylesheet" href="../assets/css/tailwind.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              900: '#0c4a6e',
+              dark: '#0B1120'
+            },
+            tinko: {
+              blue: '#0ea5e9' // Alias for backward compatibility if needed
+            }
+          },
+          boxShadow: {
+            'glow': '0 0 40px -10px rgba(14, 165, 233, 0.3)',
+          },
+          animation: {
+            'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+          },
+        }
+      }
+    }
+  </script>
 
   <style>
-    body {
-      font-family: "Plus Jakarta Sans", sans-serif;
-      background: #f8fafc;
-      color: #0f172a;
+    .bento-card {
+      background: white;
+      border: 1px solid #E2E8F0;
+      transition: all 0.3s ease;
     }
 
-    /* step-badge left here in case you reuse it elsewhere */
-    .step-badge {
-      /* This @apply only works if Tailwind is compiled in your build step */
-      /* @apply w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold; */
+    .bento-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
+      border-color: #0ea5e9;
     }
   </style>
   <script src="auth-guard.js"></script>
 </head>
 
-<body class="min-h-screen p-4 md:p-8">
-  <!-- Header -->
-  <header class="max-w-7xl mx-auto mb-8">
-    <div class="bg-white border border-slate-200 rounded-xl px-6 py-4 flex items-center justify-between shadow-sm">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 bg-tinko-blue rounded-lg flex items-center justify-center text-white font-bold text-xl">
-          T
+<body class="bg-gray-50 text-slate-900 font-sans antialiased relative selection:bg-brand-500 selection:text-white">
+  <!-- Navbar -->
+  <nav
+    class="bg-white/90 backdrop-blur-md border border-slate-200 sticky top-4 z-50 mx-6 rounded-3xl shadow-sm mt-6 bento-card">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-8">
+        <a href="index.html" class="flex items-center gap-2 group">
+          <div
+            class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg group-hover:scale-105 transition-transform">
+            T</div>
+          <span class="font-bold text-xl tracking-tight text-slate-900">Tinko.</span>
+        </a>
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-500">
+          <a href="index.html" class="hover:text-brand-600 transition">Dashboard</a>
+          <a href="transactions.html" class="hover:text-brand-600 transition">Transactions</a>
+          <a href="integration.html"
+            class="text-brand-600 font-semibold border-b-2 border-brand-600 pb-1">Integrations</a>
+          <a href="demo.html" class="hover:text-brand-600 transition">Demo</a>
+          <a href="settings.html" class="hover:text-brand-600 transition">Settings</a>
+          <a href="support.html" class="hover:text-brand-600 transition">Get Support</a>
         </div>
-        <span class="font-extrabold tracking-tight text-tinko-blue text-xl">Tinko.</span>
       </div>
       <div class="flex items-center gap-4">
-        <a href="index.html"
-          class="text-slate-500 hover:text-tinko-blue text-sm font-medium flex items-center gap-2 transition">
-          <i class="ph-bold ph-squares-four"></i> Dashboard
-        </a>
-        <div class="relative group">
-          <button class="flex items-center gap-2 focus:outline-none">
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileMenu(event)" id="mobileMenuBtn"
+          class="md:hidden flex items-center justify-center p-2 rounded-xl text-slate-500 hover:bg-slate-50 hover:text-brand-600 transition-all">
+          <i class="ph-bold ph-list text-2xl"></i>
+        </button>
+
+        <!-- Mobile Menu Container -->
+        <div id="mobileMenu"
+          class="hidden absolute top-24 left-0 right-0 mx-6 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 p-2 md:hidden bento-card origin-top animate-fade-in-up">
+          <div class="flex flex-col">
+            <a href="index.html"
+              class="px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl transition-colors">Dashboard</a>
+            <a href="transactions.html"
+              class="px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl transition-colors">Transactions</a>
+            <a href="integration.html"
+              class="px-4 py-3 text-sm font-semibold text-brand-600 bg-brand-50 rounded-xl">Integrations</a>
+            <a href="demo.html"
+              class="px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl transition-colors">Demo</a>
+            <a href="settings.html"
+              class="px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl transition-colors">Settings</a>
+            <a href="support.html"
+              class="px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl transition-colors">Get
+              Support</a>
+          </div>
+        </div>
+
+        <div class="relative">
+          <button onclick="toggleProfileMenu(event)" id="profileMenuBtn"
+            class="flex items-center gap-2 focus:outline-none hover:bg-slate-50 p-2 rounded-xl transition-all duration-200 shadow-sm hover:shadow-glow">
             <div
-              class="w-8 h-8 bg-tinko-blue/10 rounded-full flex items-center justify-center text-tinko-blue font-bold text-xs border border-tinko-blue/20"
+              class="w-9 h-9 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 font-bold text-sm border border-brand-200 shadow-sm"
               id="navProfileInitials">
               U
             </div>
             <div class="hidden md:block text-left">
-              <p class="text-sm font-semibold text-slate-700 max-w-[100px] truncate" id="navProfileName">Loading...</p>
+              <p class="text-sm font-semibold text-slate-900 max-w-[120px] truncate" id="navProfileName">Loading...</p>
             </div>
             <i class="ph-bold ph-caret-down text-slate-400"></i>
           </button>
 
           <!-- Dropdown Menu -->
-          <div
-            class="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 transform origin-top-right">
-            <div class="p-4 border-b border-slate-100 bg-slate-50/50 rounded-t-xl">
-              <p class="text-sm font-bold text-slate-900 truncate" id="dropdownName">User Name</p>
-              <p class="text-xs text-slate-500 truncate" id="dropdownEmail">email@example.com</p>
-              <p class="text-xs text-slate-500 truncate" id="dropdownPhone">+91 ...</p>
+          <div id="profileDropdown"
+            class="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-2xl invisible opacity-0 scale-95 transition-all duration-200 z-50 origin-top-right bento-card">
+
+            <!-- HEADER -->
+            <div class="p-6 border-b border-slate-100 bg-slate-50/50 rounded-t-2xl">
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-14 h-14 bg-white rounded-full flex items-center justify-center text-brand-600 font-bold text-lg border border-slate-100 shadow-sm bento-card"
+                  id="dropdownAvatar">
+                  <span id="dropdownInitials">U</span>
+                </div>
+                <div class="overflow-hidden">
+                  <p class="text-sm font-bold text-slate-900 truncate" id="dropdownName">User Name</p>
+                  <p class="text-xs text-slate-500 truncate" id="dropdownEmail">email@example.com</p>
+                  <span
+                    class="inline-flex items-center gap-1 mt-2 px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-bold uppercase tracking-wide border border-brand-100">
+                    Pro Member
+                  </span>
+                </div>
+              </div>
             </div>
-            <div class="p-2">
-              <a href="settings.html"
-                class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-tinko-blue rounded-lg transition flex items-center gap-2">
-                <i class="ph-bold ph-gear"></i> Settings
+
+            <!-- ACCOUNT MANAGEMENT -->
+            <div class="p-2 border-b border-slate-100">
+              <a href="profile.html"
+                class="group flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all duration-200">
+                <i class="ph-bold ph-user text-slate-400 group-hover:text-brand-600 transition-colors w-5 h-5"></i>
+                My Profile
               </a>
+              <a href="settings.html"
+                class="group flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all duration-200">
+                <i class="ph-bold ph-gear text-slate-400 group-hover:text-brand-600 transition-colors w-5 h-5"></i>
+                Account Settings
+              </a>
+              <a href="settings.html#billing"
+                class="group flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all duration-200">
+                <i class="ph-bold ph-receipt text-slate-400 group-hover:text-brand-600 transition-colors w-5 h-5"></i>
+                Billing & Subscription
+              </a>
+            </div>
+
+            <!-- SUPPORT -->
+            <div class="p-2 border-b border-slate-100">
+              <a href="support.html"
+                class="group flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:text-brand-600 hover:bg-brand-50 rounded-xl transition-all duration-200">
+                <i class="ph-bold ph-life-buoy text-slate-400 group-hover:text-brand-600 transition-colors w-5 h-5"></i>
+                Help Center
+              </a>
+            </div>
+
+            <!-- LOGOUT -->
+            <div class="p-2">
               <button onclick="logout()"
-                class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition flex items-center gap-2">
-                <i class="ph-bold ph-sign-out"></i> Sign Out
+                class="w-full text-left group flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50 rounded-xl transition-all duration-200">
+                <i class="ph-bold ph-sign-out text-red-500 w-5 h-5"></i>
+                Sign Out
               </button>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </header>
+  </nav>
 
   <main class="max-w-5xl mx-auto space-y-8">
 
@@ -363,6 +471,7 @@
   <script src="auth-guard.js"></script>
   <script src="logout.js"></script>
   <script src="profile-data.js"></script>
+  <script src="dropdown.js"></script>
   <script>
     function toggleSecretVisibility(inputId, btn) {
       const input = document.getElementById(inputId);

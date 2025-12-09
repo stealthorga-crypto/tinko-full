@@ -52,29 +52,41 @@
         <section class="bg-slate-800/50 border border-slate-700 rounded-xl p-6 md:p-8">
             <h2 class="text-xl font-bold mb-6">Personal Information</h2>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Full Name</label>
-                    <input type="text" id="fullName" class="input-field" placeholder="John Doe" disabled>
+            <form id="profileForm" onsubmit="event.preventDefault(); saveProfile();">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Full Name</label>
+                        <input type="text" id="fullName"
+                            class="input-field border-slate-600 focus:border-brand-500 transition-colors"
+                            placeholder="Preferred Name">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Email Address</label>
+                        <input type="email" id="email" class="input-field opacity-60 cursor-not-allowed"
+                            placeholder="john@example.com" disabled>
+                        <p class="text-[10px] text-slate-500 mt-1">Email cannot be changed.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Mobile Number</label>
+                        <input type="tel" id="mobile"
+                            class="input-field border-slate-600 focus:border-brand-500 transition-colors"
+                            placeholder="+91 98765 43210">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Business Name</label>
+                        <input type="text" id="businessName"
+                            class="input-field border-slate-600 focus:border-brand-500 transition-colors"
+                            placeholder="Acme Inc.">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Email Address</label>
-                    <input type="email" id="email" class="input-field" placeholder="john@example.com" disabled>
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Mobile Number</label>
-                    <input type="tel" id="mobile" class="input-field" placeholder="+91 98765 43210" disabled>
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Business Name</label>
-                    <input type="text" id="businessName" class="input-field" placeholder="Acme Inc." disabled>
-                </div>
-            </div>
 
-            <div class="mt-6 p-4 bg-blue-900/20 border border-blue-900/50 rounded-lg flex items-start gap-3">
-                <i class="ph-fill ph-info text-blue-400 mt-1"></i>
-                <p class="text-sm text-blue-200">To update your personal details, please contact support.</p>
-            </div>
+                <div class="flex justify-end">
+                    <button type="submit" id="saveBtn"
+                        class="bg-brand-600 hover:bg-brand-500 text-white font-semibold py-2 px-6 rounded-lg transition shadow-lg shadow-brand-500/20 flex items-center gap-2">
+                        <i class="ph-bold ph-floppy-disk"></i> Save Changes
+                    </button>
+                </div>
+            </form>
         </section>
 
         <!-- DANGER ZONE -->
@@ -113,11 +125,56 @@
                     document.getElementById("fullName").value = profile.full_name || "";
                     document.getElementById("email").value = profile.email || "";
                     document.getElementById("mobile").value = profile.mobile || "";
-                    // Assuming business name might be in profile or we use full name as fallback
-                    document.getElementById("businessName").value = profile.full_name ? profile.full_name + "'s Business" : "";
+                    // Use actual business_name from backend
+                    document.getElementById("businessName").value = profile.business_name || "";
                 }
             } catch (e) {
                 console.error(e);
+            }
+        }
+
+        async function saveProfile() {
+            const token = localStorage.getItem("tinko_access_token");
+            const btn = document.getElementById("saveBtn");
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Saving...';
+            btn.disabled = true;
+
+            const payload = {
+                full_name: document.getElementById("fullName").value,
+                business_name: document.getElementById("businessName").value,
+                phone: document.getElementById("mobile").value
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/v1/customer/profile`, {
+                    method: "POST",
+                    headers: {
+                        "Authorization": "Bearer " + token,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    btn.innerHTML = '<i class="ph-bold ph-check"></i> Saved!';
+                    btn.classList.add("bg-green-600", "hover:bg-green-600");
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                        btn.classList.remove("bg-green-600", "hover:bg-green-600");
+                    }, 2000);
+                } else {
+                    const errText = await res.text();
+                    alert(`Failed to save changes (Status: ${res.status}): ${errText}`);
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Network Info: " + e.message + "\nCheck console for details.");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
             }
         }
 

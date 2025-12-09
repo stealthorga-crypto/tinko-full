@@ -46,7 +46,9 @@ async function initAuth() {
     }
   } catch (err) {
     console.error("Auth0 Init Error:", err);
-    showError("Authentication Initialization Failed");
+    // Explicitly alert the user if init fails, so we know why it's not working
+    alert("Auth0 Initialization Failed: " + (err.message || err));
+    showError("Authentication Initialization Failed: " + err.message);
   }
 }
 
@@ -55,7 +57,13 @@ async function initAuth() {
 // -----------------------------------
 async function processLogin() {
   try {
-    const token = await auth0Client.getTokenSilently();
+    // USE ID TOKEN INSTEAD OF ACCESS TOKEN (Because custom Audience is not configured in Auth0)
+    const claims = await auth0Client.getIdTokenClaims();
+    const token = claims.__raw; // The actual JWT string
+
+    // Fallback to access token if ID token is missing (rare)
+    // const token = await auth0Client.getTokenSilently(); 
+
     localStorage.setItem("tinko_access_token", token);
 
     const res = await fetch(PROFILE_URL, {
@@ -78,6 +86,7 @@ async function processLogin() {
     }
   } catch (err) {
     console.error("LOGIN FLOW ERROR:", err);
+    alert("Login Flow Error: " + err.message);
     showError("Could not complete login.");
   }
 }
@@ -87,6 +96,10 @@ async function processLogin() {
 // -----------------------------------
 async function startLogin() {
   try {
+    if (!auth0Client) {
+      alert("Auth0 Config Error: Client not initialized yet. Please reload.");
+      return;
+    }
     await auth0Client.loginWithPopup();
     const isLoggedIn = await auth0Client.isAuthenticated();
     if (isLoggedIn) {
@@ -94,6 +107,7 @@ async function startLogin() {
     }
   } catch (err) {
     console.error("Login Error:", err);
+    alert("Login Failed: " + (err.message || err.error_description || JSON.stringify(err)));
     showError("Login failed.");
   }
 }

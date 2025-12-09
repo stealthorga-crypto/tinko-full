@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="../assets/css/plus-jakarta-sans.css">
   <link rel="stylesheet" href="../assets/vendor/phosphor/phosphor.css">
   <link rel="stylesheet" href="../assets/css/tailwind.css">
-<style>
+  <style>
     body {
       font-family: "Plus Jakarta Sans", sans-serif;
       background: #f8fafc;
@@ -26,10 +26,90 @@
         class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-tinko-blue transition">
         <i class="ph-bold ph-arrow-left"></i> Back to transactions
       </a>
-      <button onclick="logout()"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:border-slate-300 text-sm font-semibold">
-        <i class="ph-bold ph-sign-out"></i> Logout
+      <button onclick="toggleProfileMenu(event)" id="profileMenuBtn"
+        class="flex items-center gap-2 focus:outline-none hover:bg-slate-50 p-1.5 rounded-lg transition-colors">
+        <div
+          class="w-8 h-8 bg-tinko-blue/10 rounded-full flex items-center justify-center text-tinko-blue font-bold text-xs border border-tinko-blue/20"
+          id="navProfileInitials">
+          U
+        </div>
+        <div class="hidden md:block text-left">
+          <p class="text-sm font-semibold text-slate-700 max-w-[100px] truncate" id="navProfileName">Loading...</p>
+        </div>
+        <i class="ph-bold ph-caret-down text-slate-400"></i>
       </button>
+
+      <!-- Dropdown Menu -->
+      <div id="profileDropdown"
+        class="absolute right-0 mt-3 w-72 bg-white border border-slate-200 rounded-xl shadow-xl invisible opacity-0 scale-95 transition-all duration-200 z-50 transform origin-top-right ring-1 ring-black/5"
+        style="top: 3.5rem; right: 2rem;">
+
+        <!-- 1. HEADER (Identity) -->
+        <div class="p-5 border-b border-slate-100 bg-slate-50/50 rounded-t-xl">
+          <div class="flex items-center gap-4">
+            <div
+              class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-tinko-blue font-bold text-base border border-slate-200 shadow-sm"
+              id="dropdownAvatar">
+              <span id="dropdownInitials">U</span>
+            </div>
+            <div class="overflow-hidden">
+              <p class="text-sm font-bold text-slate-900 truncate" id="dropdownName">User Name</p>
+              <p class="text-xs text-slate-500 truncate" id="dropdownEmail">email@example.com</p>
+              <span
+                class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-bold uppercase tracking-wide border border-blue-100">
+                Pro Member
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. ACCOUNT MANAGEMENT -->
+        <div class="p-2 border-b border-slate-100">
+          <a href="profile.html"
+            class="group flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-all">
+            <i class="ph-bold ph-user text-slate-400 group-hover:text-tinko-blue transition-colors"></i>
+            My Profile
+          </a>
+          <a href="settings.html"
+            class="group flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-all">
+            <i class="ph-bold ph-gear text-slate-400 group-hover:text-tinko-blue transition-colors"></i>
+            Account Settings
+          </a>
+          <a href="settings.html#billing"
+            class="group flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-all">
+            <i class="ph-bold ph-receipt text-slate-400 group-hover:text-tinko-blue transition-colors"></i>
+            Billing & Subscription
+          </a>
+        </div>
+
+        <!-- 3. SUPPORT & RESOURCES -->
+        <div class="p-2 border-b border-slate-100">
+          <a href="support.html"
+            class="group flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-all">
+            <i class="ph-bold ph-life-buoy text-slate-400 group-hover:text-tinko-blue transition-colors"></i>
+            Help Center
+          </a>
+          <a href="#"
+            class="group flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-all">
+            <i class="ph-bold ph-sparkle text-slate-400 group-hover:text-tinko-blue transition-colors"></i>
+            Product Updates
+          </a>
+          <a href="support.html#feedback"
+            class="group flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-all">
+            <i class="ph-bold ph-paper-plane-right text-slate-400 group-hover:text-tinko-blue transition-colors"></i>
+            Send Feedback
+          </a>
+        </div>
+
+        <!-- 4. FOOTER -->
+        <div class="p-2">
+          <button onclick="logout()"
+            class="w-full group flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 rounded-lg transition-all text-left">
+            <i class="ph-bold ph-sign-out group-hover:scale-110 transition-transform"></i>
+            Sign Out
+          </button>
+        </div>
+      </div>
     </div>
 
     <section class="bg-white border border-slate-200 rounded-2xl shadow-sm mt-6 p-6 md:p-8">
@@ -86,6 +166,49 @@
 
   <script src="auth-guard.js"></script>
   <script src="logout.js"></script>
+  <script src="profile-data.js"></script>
+  <script>
+    // Dropdown Toggle Logic
+    function toggleProfileMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('profileDropdown');
+      const btn = document.getElementById('profileMenuBtn');
+      const isHidden = menu.classList.contains('invisible');
+
+      if (isHidden) {
+        // Open
+        menu.classList.remove('invisible', 'opacity-0', 'scale-95');
+        menu.classList.add('visible', 'opacity-100', 'scale-100');
+        btn.classList.add('bg-slate-50');
+
+        // Sync Initials
+        const navInitials = document.getElementById('navProfileInitials');
+        const dropInitials = document.getElementById('dropdownInitials');
+        if (navInitials && dropInitials) {
+          dropInitials.textContent = navInitials.textContent;
+        }
+      } else {
+        // Close
+        menu.classList.add('invisible', 'opacity-0', 'scale-95');
+        menu.classList.remove('visible', 'opacity-100', 'scale-100');
+        btn.classList.remove('bg-slate-50');
+      }
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('profileDropdown');
+      const btn = document.getElementById('profileMenuBtn');
+
+      if (menu && !menu.classList.contains('invisible')) {
+        if (!menu.contains(e.target) && !btn.contains(e.target)) {
+          menu.classList.add('invisible', 'opacity-0', 'scale-95');
+          menu.classList.remove('visible', 'opacity-100', 'scale-100');
+          if (btn) btn.classList.remove('bg-slate-50');
+        }
+      }
+    });
+  </script>
   <script>
     const API_BASE = (() => {
       const host = window.location.hostname;

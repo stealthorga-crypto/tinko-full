@@ -17,6 +17,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (res.ok) {
             const profile = await res.json();
             updateProfileUI(profile);
+
+            // ALSO populate the gateway settings if we are on settings page
+            if (window.location.pathname.includes('settings.html') && typeof populateGatewaySettings === 'function') {
+                populateGatewaySettings(profile);
+            }
         }
     } catch (e) {
         console.error("Failed to load profile for navbar:", e);
@@ -24,18 +29,38 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 function updateProfileUI(profile) {
-    const name = profile.business_name || profile.full_name || "User";
+    // Logic: Prefer full_name, fall back to business_name, then email user part, then "User"
+    let displayName = profile.full_name;
+
+    if (!displayName && profile.email) {
+        // Try to derive name from email if full_name is missing
+        const parts = profile.email.split("@")[0].split(".");
+        // Capitalize first letter
+        displayName = parts.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(" ");
+    }
+
+    if (!displayName) {
+        displayName = profile.business_name || "User";
+    }
+
     const email = profile.email || "";
     const phone = profile.mobile || "";
 
-    // Initials
-    const initials = name.split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase();
+    // Initials (First letter of first and last name)
+    const nameParts = displayName.trim().split(" ");
+    let initials = nameParts[0][0].toUpperCase();
+    if (nameParts.length > 1) {
+        initials += nameParts[nameParts.length - 1][0].toUpperCase();
+    }
+
+    // First Name for Navbar
+    const firstName = nameParts[0];
 
     // Update Navbar Elements if they exist
     const navName = document.getElementById("navProfileName");
     const navInitials = document.getElementById("navProfileInitials");
 
-    if (navName) navName.textContent = name;
+    if (navName) navName.textContent = firstName; // Show First Name in Navbar
     if (navInitials) navInitials.textContent = initials;
 
     // Update Dropdown Elements if they exist
@@ -43,7 +68,14 @@ function updateProfileUI(profile) {
     const ddEmail = document.getElementById("dropdownEmail");
     const ddPhone = document.getElementById("dropdownPhone");
 
-    if (ddName) ddName.textContent = name;
+    if (ddName) ddName.textContent = displayName; // Show Full Name in Dropdown
     if (ddEmail) ddEmail.textContent = email;
     if (ddPhone) ddPhone.textContent = phone;
+
+    // Update Settings Page Profile Section
+    const pName = document.getElementById("profileName");
+    const pEmail = document.getElementById("profileEmail");
+
+    if (pName) pName.textContent = displayName;
+    if (pEmail) pEmail.textContent = email;
 }
