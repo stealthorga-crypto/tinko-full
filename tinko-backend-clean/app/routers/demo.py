@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from app.services.email_service import send_email
-from app.routers.auth import get_current_active_user
+from app.deps import get_current_user
 from app.services.recovery_generator import generate_recovery_email
 from app.schemas_pkg.merchant import BusinessType, VoicePreference
 
@@ -16,7 +16,7 @@ class DemoTestRequest(BaseModel):
     voice_tone: str
 
 @router.post("/send-test")
-async def send_demo_test_email(payload: DemoTestRequest, current_user = Depends(get_current_active_user)):
+async def send_demo_test_email(payload: DemoTestRequest, current_user = Depends(get_current_user)):
     """
     Sends a simulated recovery email to the user for the interactive demo.
     """
