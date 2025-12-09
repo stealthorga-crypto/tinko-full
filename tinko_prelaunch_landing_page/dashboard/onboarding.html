@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onboarding — Tinko</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            500: '#3b82f6',
+                            600: '#2563eb', // Tinko Blue as requested
+                            700: '#1d4ed8',
+                        }
+                    },
+                    animation: {
+                        'fade-up': 'fadeUp 0.5s ease-out forwards',
+                        'pop': 'pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                    },
+                    keyframes: {
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0)' },
+                            '80%': { transform: 'scale(1.1)' },
+                            '100%': { transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .step-circle {
+            transition: all 0.3s ease;
+        }
+
+        .step-line {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4 font-sans text-slate-900">
+
+    <!-- Central Card -->
+    <div class="bg-white rounded-3xl shadow-xl w-full max-w-xl overflow-hidden relative min-h-[500px] flex flex-col">
+
+        <!-- Progress Header -->
+        <div class="px-8 pt-8 pb-4">
+            <div class="flex justify-between items-center relative">
+                <!-- Background Line -->
+                <div class="absolute top-1/2 left-0 w-full h-0.5 bg-slate-200 -z-0"></div>
+                <!-- Active Line -->
+                <div id="progressLine"
+                    class="absolute top-1/2 left-0 h-0.5 bg-brand-600 -z-0 transition-all duration-500"
+                    style="width: 0%"></div>
+
+                <!-- Steps -->
+                <div class="step-circle relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-500"
+                    data-step="1">1</div>
+                <div class="step-circle relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-500"
+                    data-step="2">2</div>
+                <div class="step-circle relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-500"
+                    data-step="3">3</div>
+                <div class="step-circle relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-500"
+                    data-step="4">4</div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="flex-1 relative px-8 py-4">
+
+            <!-- STEP 1: Business Profile -->
+            <div id="step1"
+                class="absolute inset-0 px-8 py-4 transition-all duration-500 opacity-0 translate-y-4 pointer-events-none">
+                <div class="space-y-6">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-slate-900">Tell us about your business</h2>
+                        <p class="text-slate-500 text-sm">We need a few details to set up your organization.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Store Name</label>
+                            <input type="text" id="storeName" placeholder="e.g. Acme Clothing"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Business
+                                Type</label>
+                            <select id="businessType"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition text-sm bg-white">
+                                <option value="individual">Individual / Freelancer</option>
+                                <option value="proprietor">Sole Proprietorship</option>
+                                <option value="pvt_ltd" selected>Private Limited</option>
+                                <option value="llp">LLP</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Support
+                                    Email</label>
+                                <input type="email" id="supportEmail" placeholder="help@acme.com"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Support
+                                    Phone</label>
+                                <input type="tel" id="supportPhone" placeholder="+91 98765 43210"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <button onclick="completionStep1()" id="btnStep1"
+                            class="w-full bg-brand-600 text-white font-semibold py-3.5 rounded-xl hover:bg-brand-700 transition flex items-center justify-center gap-2 shadow-lg shadow-brand-600/20">
+                            <span>Continue</span>
+                            <i class="ph-bold ph-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: Branding -->
+            <div id="step2"
+                class="absolute inset-0 px-8 py-4 transition-all duration-500 opacity-0 translate-y-4 pointer-events-none">
+                <div class="space-y-6">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-slate-900">Customize your Look</h2>
+                        <p class="text-slate-500 text-sm">Make the recovery emails feel like your brand.</p>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div class="flex items-center gap-4">
+                            <div class="flex-1">
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Brand
+                                    Color</label>
+                                <div class="flex items-center gap-3">
+                                    <input type="color" id="brandColor" value="#2563eb"
+                                        class="h-12 w-12 p-1 rounded-lg border border-slate-200 cursor-pointer">
+                                    <input type="text" id="brandColorText" value="#2563eb"
+                                        class="flex-1 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-mono text-sm uppercase"
+                                        readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Font Family</label>
+                            <select id="fontFamily"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition text-sm bg-white">
+                                <option value="Inter">Inter (Clean)</option>
+                                <option value="Plus Jakarta Sans">Plus Jakarta Sans (Modern)</option>
+                                <option value="Poppins">Poppins (Friendly)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-2">Voice
+                                Preference</label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="voice" value="FRIENDLY" class="peer sr-only">
+                                    <div
+                                        class="p-3 rounded-xl border border-slate-200 text-center peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-600 transition hover:bg-slate-50">
+                                        <div class="text-2xl mb-1">😊</div>
+                                        <div class="text-xs font-bold">Friendly</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="voice" value="PROFESSIONAL" class="peer sr-only" checked>
+                                    <div
+                                        class="p-3 rounded-xl border border-slate-200 text-center peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-600 transition hover:bg-slate-50">
+                                        <div class="text-2xl mb-1">💼</div>
+                                        <div class="text-xs font-bold">Pro</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="voice" value="WITTY" class="peer sr-only">
+                                    <div
+                                        class="p-3 rounded-xl border border-slate-200 text-center peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-600 transition hover:bg-slate-50">
+                                        <div class="text-2xl mb-1">⚡</div>
+                                        <div class="text-xs font-bold">Witty</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 flex gap-3">
+                        <button onclick="prevStep()"
+                            class="px-6 py-3.5 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition">
+                            Back
+                        </button>
+                        <button onclick="completionStep2()" id="btnStep2"
+                            class="flex-1 bg-brand-600 text-white font-semibold py-3.5 rounded-xl hover:bg-brand-700 transition shadow-lg shadow-brand-600/20">
+                            Continue
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: Gateway (Placeholder) -->
+            <div id="step3"
+                class="absolute inset-0 px-8 py-4 transition-all duration-500 opacity-0 translate-y-4 pointer-events-none">
+                <div class="space-y-6 h-full flex flex-col justify-center text-center">
+                    <div
+                        class="w-20 h-20 bg-blue-50 text-brand-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="ph-duotone ph-plugs-connected text-4xl"></i>
+                    </div>
+
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 mb-2">Connect Payment Gateway</h2>
+                        <p class="text-slate-500">We’ll connect your gateway in the next screen.</p>
+                    </div>
+
+                    <div class="pt-8 flex gap-3 w-full">
+                        <button onclick="prevStep()"
+                            class="px-6 py-3.5 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition">
+                            Back
+                        </button>
+                        <button onclick="nextStep()"
+                            class="flex-1 bg-brand-600 text-white font-semibold py-3.5 rounded-xl hover:bg-brand-700 transition shadow-lg shadow-brand-600/20">
+                            Continue
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 4: Complete -->
+            <div id="step4"
+                class="absolute inset-0 px-8 py-4 transition-all duration-500 opacity-0 translate-y-4 pointer-events-none">
+                <div class="space-y-6 h-full flex flex-col justify-center text-center">
+
+                    <div class="relative w-24 h-24 mx-auto mb-6 flex items-center justify-center">
+                        <div class="absolute inset-0 bg-green-100 rounded-full animate-ping opacity-75"></div>
+                        <div class="relative w-24 h-24 bg-green-500 rounded-full flex items-center justify-center text-white scale-0"
+                            id="successIcon">
+                            <i class="ph-bold ph-check text-5xl"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 class="text-3xl font-bold text-slate-900 mb-2">Setup Complete!</h2>
+                        <p class="text-slate-500">Your organization is ready to recover revenue.</p>
+                    </div>
+
+                    <div class="pt-8">
+                        <a href="index.html"
+                            class="block w-full bg-brand-600 text-white font-semibold py-4 rounded-xl hover:bg-brand-700 transition shadow-lg shadow-brand-600/20">
+                            Go to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // -----------------------
+        // STATE & CONFIG
+        // -----------------------
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        const API_BASE = (() => {
+            const h = window.location.hostname;
+            if (!h || h === 'localhost' || h === '127.0.0.1') return "http://127.0.0.1:8000";
+            return 'https://tinko-clean-backend.onrender.com';
+        })();
+
+        // -----------------------
+        // INITIALIZATION
+        // -----------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            // Listeners
+            document.getElementById('brandColor').addEventListener('input', (e) => {
+                document.getElementById('brandColorText').value = e.target.value;
+            });
+
+            // Check auth
+            const token = localStorage.getItem('tinko_access_token');
+            if (!token) {
+                // Redirect to login if needed, or just let them stay if it's strictly decoupled
+                // For safety:
+                console.warn("No token found. API calls will fail.");
+            }
+
+            // Initial Render
+            renderStep();
+        });
+
+        // -----------------------
+        // NAVIGATION LOGIC
+        // -----------------------
+        function renderStep() {
+            // 1. Progress Bar & Circles
+            const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('progressLine').style.width = `${progress}%`;
+
+            for (let i = 1; i <= totalSteps; i++) {
+                const circle = document.querySelector(`.step-circle[data-step="${i}"]`);
+                if (i <= currentStep) {
+                    circle.classList.remove('bg-slate-200', 'text-slate-500');
+                    circle.classList.add('bg-brand-600', 'text-white');
+                } else {
+                    circle.classList.remove('bg-brand-600', 'text-white');
+                    circle.classList.add('bg-slate-200', 'text-slate-500');
+                }
+            }
+
+            // 2. Show/Hide Slides
+            for (let i = 1; i <= totalSteps; i++) {
+                const slide = document.getElementById(`step${i}`);
+                if (i === currentStep) {
+                    slide.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                    slide.classList.add('animate-fade-up');
+                } else {
+                    slide.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                    slide.classList.remove('animate-fade-up');
+                }
+            }
+
+            // 3. Special Animation for Success Step
+            if (currentStep === 4) {
+                const icon = document.getElementById('successIcon');
+                // Reset animation
+                icon.classList.remove('animate-pop');
+                void icon.offsetWidth; // trigger reflow
+                icon.classList.add('animate-pop');
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                renderStep();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                renderStep();
+            }
+        }
+
+        // -----------------------
+        // API HANDLERS
+        // -----------------------
+        async function completionStep1() {
+            // Validate Step 1
+            const storeName = document.getElementById('storeName').value;
+            const businessType = document.getElementById('businessType').value;
+            const email = document.getElementById('supportEmail').value;
+            const phone = document.getElementById('supportPhone').value;
+
+            if (!storeName) return alert("Please enter Store Name.");
+            if (!email) return alert("Please enter Support Email.");
+
+            // API Call Details
+            const btn = document.getElementById('btnStep1');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Saving...';
+            btn.disabled = true;
+
+            const token = localStorage.getItem('tinko_access_token');
+
+            // Gather defaults from Step 2 to satisfy payload requirements
+            const brandColor = document.getElementById('brandColor').value;
+            const contextFont = document.getElementById('fontFamily').value;
+            const voice = document.querySelector('input[name="voice"]:checked').value;
+
+            const payload = {
+                business_name: storeName, // mapped from shop_name
+                business_type: "SAAS",    // Enum mapping or just string
+                support_email: email,
+                email: email,             // Send as both to be safe depending on schema
+                phone: phone,
+
+                // Branding Defaults
+                brand_color: brandColor,
+                font_family: contextFont,
+                voice_preference: voice,
+
+                // Required Schema Fields
+                product_description: "Store Setup",
+            };
+
+            // Map Business Type to Enum if needed, here keeping simple
+            if (businessType) payload.business_type = businessType.toUpperCase() === 'PVT_LTD' ? 'SAAS' : 'ECOMMERCE'; // Simple mapping fallback
+
+            try {
+                const res = await fetch(`${API_BASE}/v1/customer/onboarding`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    alert(data.detail || "Failed to create organization.");
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    return;
+                }
+
+                // Success
+                nextStep();
+
+            } catch (e) {
+                console.error(e);
+                alert("Network error occurred.");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function completionStep2() {
+            // Validate Step 2
+            // Since API call was Step 1, we should update the branding now 
+            // to ensure meaningful user changes are saved.
+
+            const btn = document.getElementById('btnStep2');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Updating...';
+            btn.disabled = true;
+
+            const storeName = document.getElementById('storeName').value;
+            const brandColor = document.getElementById('brandColor').value;
+            const fontFamily = document.getElementById('fontFamily').value;
+            const voice = document.querySelector('input[name="voice"]:checked').value;
+
+            const payload = {
+                business_name: storeName,
+                brand_color: brandColor,
+                font_family: fontFamily,
+                voice_preference: voice
+            };
+
+            const token = localStorage.getItem('tinko_access_token');
+
+            try {
+                // Using POST /onboarding again or /profile to update
+                // Since onboarding is "Complete Onboarding", hitting it again updates existing org
+                const res = await fetch(`${API_BASE}/v1/customer/onboarding`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) {
+                    // Fail silently or warn? Warn for now.
+                    console.warn("Failed to update branding in backend.");
+                }
+
+                nextStep(); // Proceed regardless
+
+            } catch (e) {
+                console.error(e);
+                nextStep(); // Proceed on error to not block user
+            }
+        }
+
+    </script>
+</body>
+
+</html>
