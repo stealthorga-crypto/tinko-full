@@ -309,11 +309,6 @@ class SMSService:
         mobile_number: str, 
         recovery_link: str, 
         amount: str, 
-    async def send_recovery_notification(
-        self, 
-        mobile_number: str, 
-        recovery_link: str, 
-        amount: str, 
         merchant: str,
         channel: str = "sms",
         content_sid: str = None, 
