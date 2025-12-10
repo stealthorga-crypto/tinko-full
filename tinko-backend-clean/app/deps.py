@@ -54,10 +54,35 @@ def get_current_user(
     try:
         user = db.query(User).filter(User.email == email).first()
 
+        # Extract extra fields from Auth0 payload
+        # Common Auth0 standard claims for name/picture
+        full_name = payload.get("name") or payload.get("nickname")
+        picture = payload.get("picture") or payload.get("avatar_url")
+        
+        # Social login ID (sub) -> usually "google-oauth2|..."
+        sub = payload.get("sub")
+        
+        # Determine Auth Provider
+        current_provider = "email"
+        if sub and "google" in sub:
+            current_provider = "google"
+        elif sub and "sms" in sub:
+            current_provider = "mobile_otp"
+
         if not user:
             # FIRST LOGIN SCENARIO
             # Create user row immediately so they have an ID
-            user = User(email=email)
+            user = User(
+                email=email,
+                full_name=full_name,
+                avatar_url=picture,
+                auth_provider=current_provider
+            )
+            
+            if sub and current_provider == "google":
+                user.google_id = sub
+                user.google_email = email
+
             # Assign a dummy org for dev user if needed
             if email == "dev@tinko.in":
                 from app.models import Organization
@@ -73,6 +98,27 @@ def get_current_user(
             db.commit()
             db.refresh(user)
             # Note: Onboarding status will be empty/null, so /onboarding/status will return "not_started"
+        
+        else:
+            # UPDATE EXISTING USER (if fields missing or newer info)
+            is_modified = False
+            
+            if not user.full_name and full_name:
+                user.full_name = full_name
+                is_modified = True
+            
+            if not user.avatar_url and picture:
+                user.avatar_url = picture
+                is_modified = True
+                
+            if sub and current_provider == "google" and not user.google_id:
+                user.google_id = sub
+                user.auth_provider = "google" 
+                is_modified = True
+            
+            if is_modified:
+                db.commit()
+                db.refresh(user)
         
         return user
     except Exception as e:
