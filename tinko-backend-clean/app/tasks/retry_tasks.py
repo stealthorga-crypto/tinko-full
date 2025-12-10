@@ -219,12 +219,28 @@ def execute_retry_attempt_task(attempt_id: int, org_id: int = None):
                     asyncio.set_event_loop(loop)
 
                 # Assuming send_recovery_sms handles 'whatsapp' channel arg correctly
+                voice_pref = txn.organization.voice_preference if txn.organization else "PROFESSIONAL"
+                
+                # Try to get customer name from somewhere?
+                # Currently txn has no name column. Use 'Customer' or maybe email user prefix
+                customer_name = "Customer" 
+                if txn.customer_email:
+                    customer_name = txn.customer_email.split("@")[0]
+                
+                # Polish Order Ref for User (e.g. "shopify-1022" -> "#1022")
+                raw_ref = txn.transaction_ref or "Order"
+                friendly_ref = raw_ref.replace("shopify-", "#").replace("woo-", "#")
+                
                 res = loop.run_until_complete(send_recovery_sms(
                     mobile_number=txn.customer_phone,
                     recovery_link=link_wa,
                     amount=amount_fmt,
                     merchant=merchant_name,
-                    channel="whatsapp"
+                    channel="whatsapp",
+                    voice_preference=voice_pref,
+                    customer_name=customer_name,
+                    order_ref=friendly_ref,
+                    product_image=txn.product_image
                 ))
                 if res.get("success"):
                     results["whatsapp"] = "sent"

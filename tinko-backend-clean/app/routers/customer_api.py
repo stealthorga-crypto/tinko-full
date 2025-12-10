@@ -29,6 +29,7 @@ class CustomerProfileResponse(BaseModel):
     business_name: Optional[str]
     mobile: Optional[str]
     org_id: Optional[int]
+    slug: Optional[str] = None # Added for Webhook URL generation
     onboarding_complete: bool
     gateway_credentials: Optional[dict] = None
 
@@ -119,6 +120,7 @@ def get_profile(
     # Initialize defaults
     gateway_creds = {}
     onboarding_complete = False
+    org_slug = None
 
     if current_user.org_id:
         # Fetch organization to get gateway credentials
@@ -127,6 +129,7 @@ def get_profile(
         if org:
             gateway_creds = org.gateway_credentials or {}
             onboarding_complete = True
+            org_slug = org.slug
     
     return CustomerProfileResponse(
         email=current_user.email,
@@ -134,6 +137,7 @@ def get_profile(
         business_name=current_user.full_name if not current_user.org_id else (org.name if org else current_user.full_name),
         mobile=current_user.mobile_number,
         org_id=current_user.org_id,
+        slug=org_slug,
         onboarding_complete=onboarding_complete,
         gateway_credentials=gateway_creds
     )
@@ -306,6 +310,7 @@ def complete_onboarding(
             business_name=user.full_name if not user.org_id else (org.name if org else user.full_name),
             mobile=user.mobile_number,
             org_id=user.org_id,
+            slug=org.slug if org else None,
             onboarding_complete=True,
             gateway_credentials=org.gateway_credentials if org else {}
         )

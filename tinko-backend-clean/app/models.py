@@ -221,7 +221,7 @@ class Transaction(Base):
     description = Column(String(512), nullable=True)
     product_image = Column(String(512), nullable=True)
 
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(),
                         onupdate=func.now(), nullable=False)
 
@@ -268,12 +268,12 @@ class RecoveryAttempt(Base):
     channel = Column(String(16), nullable=True)  # email/sms/link/whatsapp
     token = Column(String(64), unique=True, nullable=False, index=True)
 
-    status = Column(String(24), nullable=False, default="created")
+    status = Column(String(24), nullable=False, default="created", index=True)
     expires_at = Column(DateTime(timezone=True), nullable=False)
 
     opened_at = Column(DateTime(timezone=True), nullable=True)
     used_at = Column(DateTime(timezone=True), nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
 
     retry_count = Column(Integer, default=0, nullable=False)
     last_retry_at = Column(DateTime(timezone=True), nullable=True)

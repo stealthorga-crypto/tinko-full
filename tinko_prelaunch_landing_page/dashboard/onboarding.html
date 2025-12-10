@@ -228,8 +228,27 @@
                     </div>
 
                     <div>
-                        <h2 class="text-2xl font-bold text-slate-900 mb-2">Connect Payment Gateway</h2>
-                        <p class="text-slate-500">We’ll connect your gateway in the next screen.</p>
+                        <h2 class="text-2xl font-bold text-slate-900 mb-2">Connect Your Store</h2>
+                        <p class="text-slate-500">Choose your platform to auto-sync failed orders.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mt-6">
+                        <!-- Shopify -->
+                        <button onclick="connectShopify()"
+                            class="p-4 rounded-xl border-2 border-slate-100 hover:border-[#95BF47] hover:bg-[#95BF47]/5 transition group">
+                            <img src="https://cdn.worldvectorlogo.com/logos/shopify.svg"
+                                class="h-8 mx-auto mb-2 grayscale group-hover:grayscale-0 transition">
+                            <span class="text-sm font-semibold text-slate-600 group-hover:text-[#95BF47]">Shopify</span>
+                        </button>
+
+                        <!-- WooCommerce -->
+                        <button
+                            class="p-4 rounded-xl border-2 border-slate-100 hover:border-purple-500 hover:bg-purple-50 transition group">
+                            <img src="https://cdn.worldvectorlogo.com/logos/woocommerce.svg"
+                                class="h-8 mx-auto mb-2 grayscale group-hover:grayscale-0 transition">
+                            <span
+                                class="text-sm font-semibold text-slate-600 group-hover:text-purple-600">WooCommerce</span>
+                        </button>
                     </div>
 
                     <div class="pt-8 flex gap-3 w-full">
@@ -239,7 +258,7 @@
                         </button>
                         <button onclick="nextStep()"
                             class="flex-1 bg-brand-600 text-white font-semibold py-3.5 rounded-xl hover:bg-brand-700 transition shadow-lg shadow-brand-600/20">
-                            Continue
+                            Skip for now
                         </button>
                     </div>
                 </div>
@@ -489,7 +508,198 @@
             }
         }
 
+        // -----------------------
+        // SHOPIFY CONNECTOR LOGIC
+        // -----------------------
+        let currentSlug = null;
+
+        async function connectShopify() {
+            const btn = document.querySelector('button[onclick="connectShopify()"]');
+            const originalContent = btn.innerHTML;
+
+            try {
+                // 1. Show Loading State
+                btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i>';
+
+                // 2. Fetch Profile to get Slug (if not already known)
+                const token = localStorage.getItem('tinko_access_token');
+                const res = await fetch(`${API_BASE}/v1/customer/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                if (!data.slug) {
+                    alert("Please complete the previous steps to generate your organization first.");
+                    btn.innerHTML = originalContent;
+                    return;
+                }
+                currentSlug = data.slug;
+
+                // 3. Construct Webhook URL
+                const webhookUrl = `${API_BASE}/v1/connectors/shopify/webhooks/${currentSlug}/orders/cancelled`;
+
+                // 4. Populate Modal
+                document.getElementById('webhook-url-input').value = webhookUrl;
+
+                // 5. Show Modal
+                document.getElementById('shopify-modal').classList.remove('hidden');
+                document.getElementById('shopify-modal').classList.add('flex');
+
+            } catch (e) {
+                console.error(e);
+                alert("Could not load connection details.");
+            } finally {
+                btn.innerHTML = originalContent;
+            }
+        }
+
+        function closeShopifyModal() {
+            document.getElementById('shopify-modal').classList.add('hidden');
+            document.getElementById('shopify-modal').classList.remove('flex');
+        }
+
+        function copyWebhookUrl() {
+            const copyText = document.getElementById("webhook-url-input");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value);
+
+            const btn = document.getElementById('copy-btn');
+            const originalIcon = btn.innerHTML;
+            btn.innerHTML = '<i class="ph-bold ph-check text-green-600"></i>';
+            setTimeout(() => btn.innerHTML = originalIcon, 2000);
+        }
+
+        async function saveShopifySecret() {
+            const secret = document.getElementById('shopify-secret').value;
+            if (!secret) return alert("Please paste the Signing Secret from Shopify.");
+
+            const btn = document.getElementById('save-secret-btn');
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Saving...';
+            btn.disabled = true;
+
+            try {
+                const token = localStorage.getItem('tinko_access_token');
+
+                // We reuse the onboarding/profile endpoint to update credentials
+                // The backend requires business_name but ignores it for partial updates if logic allows
+                // We'll send business_name just in case validator is strict
+                const shopName = document.getElementById('storeName').value || "My Store";
+
+                const payload = {
+                    business_name: shopName,
+                    gateway_credentials: {
+                        shopify_secret: secret,
+                        shopify_connected_at: new Date().toISOString()
+                    }
+                };
+
+                const res = await fetch(`${API_BASE}/v1/customer/onboarding`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    closeShopifyModal();
+                    // Optional: Show connected state on the button
+                    const shopifyBtn = document.querySelector('button[onclick="connectShopify()"]');
+                    shopifyBtn.classList.add('border-green-500', 'bg-green-50');
+                    shopifyBtn.innerHTML = `
+                         <div class="flex items-center gap-2 text-green-700">
+                            <i class="ph-fill ph-check-circle text-xl"></i>
+                            <span class="font-bold">Connected</span>
+                         </div>
+                    `;
+                    shopifyBtn.onclick = null; // Disable click
+
+                } else {
+                    alert("Failed to save secret.");
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Network error.");
+            } finally {
+                btn.innerHTML = 'Verify & Connect';
+                btn.disabled = false;
+            }
+        }
     </script>
+
+    <!-- SHOPIFY MODAL -->
+    <div id="shopify-modal"
+        class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden animate-fade-up">
+            <!-- Header -->
+            <div class="bg-slate-50 border-b border-slate-100 p-6 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <img src="https://cdn.worldvectorlogo.com/logos/shopify.svg" class="h-8">
+                    <h3 class="font-bold text-slate-800 text-lg">Connect Shopify</h3>
+                </div>
+                <button onclick="closeShopifyModal()" class="text-slate-400 hover:text-slate-600 transition">
+                    <i class="ph-bold ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6 space-y-6">
+                <!-- Step 1 -->
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="bg-slate-100 text-slate-600 font-bold text-xs px-2 py-0.5 rounded">STEP 1</span>
+                        <p class="text-sm font-semibold text-slate-700">Copy this URL</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="webhook-url-input" type="text" readonly
+                            class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-600 outline-none focus:border-brand-500 transition"
+                            value="Loading...">
+                        <button id="copy-btn" onclick="copyWebhookUrl()"
+                            class="p-2 bg-white border border-slate-200 rounded-lg text-slate-600 hover:text-brand-600 hover:border-brand-600 transition">
+                            <i class="ph-bold ph-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-dotted border-slate-300">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="bg-slate-200 text-slate-600 font-bold text-xs px-2 py-0.5 rounded">STEP 2</span>
+                        <p class="text-sm font-semibold text-slate-700">Paste in Shopify Admin</p>
+                    </div>
+                    <ol class="list-decimal list-inside text-xs text-slate-500 space-y-1 ml-1">
+                        <li>Go to <b>Settings > Notifications > Webhooks</b></li>
+                        <li>Click <b>Create webhook</b></li>
+                        <li><b>Event:</b> Order Cancelled</li>
+                        <li><b>Format:</b> JSON</li>
+                        <li><b>URL:</b> (Paste the link from Step 1)</li>
+                    </ol>
+                </div>
+
+                <!-- Step 3 -->
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="bg-slate-100 text-slate-600 font-bold text-xs px-2 py-0.5 rounded">STEP 3</span>
+                        <p class="text-sm font-semibold text-slate-700">Paste 'Signing Secret' Here</p>
+                    </div>
+                    <input id="shopify-secret" type="text" placeholder="shpss_xxxxxxxx..."
+                        class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm font-mono outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition">
+                    <p class="text-[10px] text-slate-400 mt-1">This allows us to verify the data is authentic.</p>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="p-6 pt-0">
+                <button id="save-secret-btn" onclick="saveShopifySecret()"
+                    class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 transition shadow-lg">
+                    Verify & Connect
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Awesome Store - Tinko Test</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center">
+        <div class="font-black text-xl tracking-tight">STORE.</div>
+        <div class="text-sm font-semibold text-gray-500">Powered by Tinko</div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex items-center justify-center p-6">
+        <div
+            class="bg-white rounded-2xl shadow-xl border border-gray-100 max-w-4xl w-full overflow-hidden flex flex-col md:flex-row">
+
+            <!-- Product Image -->
+            <div class="w-full md:w-1/2 bg-gray-100 relative group">
+                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+                    alt="Product"
+                    class="w-full h-full object-cover absolute inset-0 transition duration-500 group-hover:scale-105">
+            </div>
+
+            <!-- Product Details -->
+            <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
+                <div class="uppercase tracking-wide text-sm text-indigo-500 font-bold mb-2">New Arrival</div>
+                <h1 class="text-3xl font-extrabold text-gray-900 mb-4">Minimalist Watch</h1>
+                <p class="text-gray-500 mb-6 leading-relaxed">
+                    The perfect companion for your daily adventures. Features a genuine leather strap, water resistance,
+                    and a 2-year warranty.
+                </p>
+
+                <div class="flex items-center justify-between mb-8">
+                    <span class="text-3xl font-bold text-gray-900">₹4,999</span>
+                    <div class="flex items-center gap-1 text-yellow-400 text-sm">
+                        <span>★★★★★</span>
+                        <span class="text-gray-400 ml-1">(42)</span>
+                    </div>
+                </div>
+
+                <!-- Tinko Config (Hidden by default, toggleable) -->
+                <div class="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Tinko API Key (From
+                        Dashboard)</label>
+                    <input type="password" id="apiKey"
+                        class="w-full bg-white border border-gray-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-500 transition"
+                        placeholder="Paste your key here...">
+                </div>
+
+                <button onclick="buyNow()" id="buyBtn"
+                    class="w-full bg-black hover:bg-gray-800 text-white font-bold py-4 rounded-xl transition transform active:scale-95 shadow-lg">
+                    Buy Now
+                </button>
+
+                <p class="text-xs text-center text-gray-400 mt-4">
+                    Secure payment powered by Tinko & Razorpay
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Dev Tools -->
+    <div class="bg-gray-900 text-gray-400 p-4 text-xs font-mono">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <span>DEV MODE: Tinko Integration Test</span>
+            <button onclick="simulateWebhook()" class="text-indigo-400 hover:text-white underline">Simulate Webhook
+                (Localhost)</button>
+        </div>
+    </div>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        // Use local backend if on localhost, else production
+        const API_BASE = "http://127.0.0.1:8000"; // Assuming user is running backend locally
+
+        let lastOrderId = null;
+
+        async function buyNow() {
+            const apiKey = document.getElementById("apiKey").value.trim();
+            if (!apiKey) return alert("Please enter your Tinko API Key first.");
+
+            const btn = document.getElementById("buyBtn");
+            const originalText = btn.innerText;
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            try {
+                // 1. Create Order via Tinko
+                const res = await fetch(`${API_BASE}/v1/payments/create`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + apiKey
+                    },
+                    body: JSON.stringify({
+                        amount: 499900, // paise
+                        currency: "INR",
+                        customer_email: "test@example.com", // In real app, get from form
+                        description: "Minimalist Watch",
+                        product_image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80"
+                    })
+                });
+
+                if (!res.ok) throw new Error("Failed to create order");
+                const data = await res.json();
+                lastOrderId = data.razorpay_order_id;
+
+                // 2. Open Razorpay
+                const options = {
+                    "key": data.key_id,
+                    "amount": data.amount,
+                    "currency": data.currency,
+                    "name": "My Awesome Store",
+                    "description": "Minimalist Watch",
+                    "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30",
+                    "order_id": data.razorpay_order_id,
+                    "handler": function (response) {
+                        alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
+                    },
+                    "modal": {
+                        "ondismiss": function () {
+                            console.log('Checkout form closed');
+                            // This is where we simulate the "Abandonment" / "Failure"
+                            if (confirm("Simulate Payment Failure? (This will trigger Tinko Recovery)")) {
+                                simulateWebhook();
+                            }
+                        }
+                    },
+                    "prefill": {
+                        "name": "Test User",
+                        "email": "test@example.com",
+                        "contact": "9999999999"
+                    },
+                    "theme": {
+                        "color": "#000000"
+                    }
+                };
+
+                const rzp1 = new Razorpay(options);
+                rzp1.open();
+
+            } catch (e) {
+                console.error(e);
+                alert("Error: " + e.message);
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function simulateWebhook() {
+            if (!lastOrderId) return alert("No order created yet. Click Buy Now first.");
+
+            const apiKey = document.getElementById("apiKey").value.trim();
+
+            // Call Tinko Webhook (Simulated via backend test endpoint or direct webhook)
+            // Since we are on localhost, we can hit the webhook endpoint directly.
+            // But we need to sign it.
+            // EASIER: Use the /v1/recoveries/simulate endpoint we just built!
+            // But that sends a generic email.
+            // The user wants "webhook test".
+
+            // Let's try to hit the webhook endpoint with a dummy signature?
+            // Or just tell the user to use the "Test Webhook" button in Razorpay Dashboard?
+
+            alert("To test recovery:\n1. Go to Razorpay Dashboard > Webhooks\n2. Add Webhook: http://YOUR_NGROK_URL/v1/webhooks/razorpay\n3. Event: payment.failed\n4. Trigger a test event.");
+
+            // Alternatively, we can use the "Simulate" endpoint we built in the dashboard demo.
+            // But that requires Auth Token, not API Key.
+            // Here we have API Key (which is the Auth Token).
+
+            if (confirm("Do you want to force-send a recovery email now using Tinko Simulation?")) {
+                try {
+                    const res = await fetch(`${API_BASE}/v1/recoveries/simulate`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + apiKey
+                        },
+                        body: JSON.stringify({
+                            amount: 4999,
+                            description: "Minimalist Watch",
+                            product_image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30",
+                            channels: ["email"]
+                        })
+                    });
+                    if (res.ok) alert("Recovery email sent!");
+                    else alert("Failed to send recovery.");
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

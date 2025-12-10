@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     TWILIO_PHONE_NUMBER: Optional[str] = os.getenv("TWILIO_PHONE_NUMBER")
     TWILIO_VERIFY_SERVICE_SID: Optional[str] = os.getenv("TWILIO_VERIFY_SERVICE_SID")
     
+    # Twilio Content API Templates (WhatsApp)
+    TWILIO_SID_FRIENDLY: Optional[str] = os.getenv("TWILIO_SID_FRIENDLY")
+    TWILIO_SID_PROFESSIONAL: Optional[str] = os.getenv("TWILIO_SID_PROFESSIONAL")
+    TWILIO_SID_WITTY: Optional[str] = os.getenv("TWILIO_SID_WITTY")
+    
     # Redis (for OTP storage)
     REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379")
     

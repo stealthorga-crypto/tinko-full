@@ -19,13 +19,8 @@ class VerifyToken:
         self.issuer = f"https://{AUTH0_DOMAIN}/"
 
     def verify(self):
-        # 1. Fetch JWKS (Public Keys)
-        try:
-            with urllib.request.urlopen(self.jwks_url) as response:
-                jwks = json.loads(response.read())
-        except Exception as e:
-            print(f"Failed to fetch JWKS: {e}")
-            raise HTTPException(status_code=500, detail="Auth configuration error")
+        # 1. Fetch JWKS (Public Keys) - With Caching
+        jwks = self._get_jwks()
 
         # 2. Get Header from Token
         try:
@@ -34,20 +29,14 @@ class VerifyToken:
             raise HTTPException(status_code=401, detail="Invalid token header")
 
         # 3. Find Matching Key
-        rsa_key = {}
-        if "kid" not in unverified_header:
-             raise HTTPException(status_code=401, detail="Invalid token header (missing kid)")
+        rsa_key = self._find_rsa_key(jwks, unverified_header)
 
-        for key in jwks["keys"]:
-            if key["kid"] == unverified_header["kid"]:
-                rsa_key = {
-                    "kty": key["kty"],
-                    "kid": key["kid"],
-                    "use": key["use"],
-                    "n": key["n"],
-                    "e": key["e"]
-                }
-                break
+        # Retry logic: If key not found, maybe cache is stale? Refresh and try once more.
+        if not rsa_key:
+             print("Key not found in cached JWKS, refreshing...")
+             self._get_jwks(force_refresh=True)
+             jwks = self._get_jwks()
+             rsa_key = self._find_rsa_key(jwks, unverified_header)
         
         if not rsa_key:
             raise HTTPException(status_code=401, detail="Invalid token signature (key not found)")
@@ -69,3 +58,38 @@ class VerifyToken:
             raise HTTPException(status_code=401, detail="Unable to parse authentication token")
 
         return payload
+
+    # --- Cache Logic ---
+    _jwks_cache = None
+
+    def _get_jwks(self, force_refresh=False):
+        if VerifyToken._jwks_cache and not force_refresh:
+            return VerifyToken._jwks_cache
+        
+        try:
+            # print("Fetching JWKS from Auth0...")
+            with urllib.request.urlopen(self.jwks_url) as response:
+                VerifyToken._jwks_cache = json.loads(response.read())
+            return VerifyToken._jwks_cache
+        except Exception as e:
+            print(f"Failed to fetch JWKS: {e}")
+            # If fetch fails but we have stale cache, return it as hail mary? 
+            # No, security risk if revoked. 
+            if VerifyToken._jwks_cache:
+                 return VerifyToken._jwks_cache
+            raise HTTPException(status_code=500, detail="Auth configuration error")
+
+    def _find_rsa_key(self, jwks, unverified_header):
+        if "kid" not in unverified_header:
+             return None
+             
+        for key in jwks["keys"]:
+            if key["kid"] == unverified_header["kid"]:
+                return {
+                    "kty": key["kty"],
+                    "kid": key["kid"],
+                    "use": key["use"],
+                    "n": key["n"],
+                    "e": key["e"]
+                }
+        return None

@@ -170,6 +170,10 @@ app.include_router(support.router, prefix="/v1/support", tags=["Support"])
 # Demo
 app.include_router(demo.router, prefix="/v1/demo", tags=["Demo"])
 
+# Connectors
+from app.routers import connectors_shopify
+app.include_router(connectors_shopify.router, prefix="/v1/connectors", tags=["Connectors"])
+
 
 # ---------------------------------------------------------
 # ROOT

@@ -57,9 +57,17 @@ class SMSService:
         
         logger.warning("No SMS provider configured. Using development mode.")
     
-    async def send_whatsapp(self, mobile_number: str, message: str) -> Dict[str, Any]:
+    async def send_whatsapp(
+        self, 
+        mobile_number: str, 
+        message: str = None, 
+        content_sid: str = None, 
+        content_variables: Dict[str, str] = None,
+        media_url: str = None # Added for Product Image
+    ) -> Dict[str, Any]:
         """
         Send WhatsApp message via Twilio
+        Supports both free-form (active session) and Templates (business-initiated).
         """
         if not self.provider:
             return await self._development_fallback(mobile_number)
@@ -76,11 +84,33 @@ class SMSService:
             if not self.twilio_client:
                  return {"success": False, "error": "Twilio client not initialized"}
 
-            msg = self.twilio_client.messages.create(
-                body=message,
-                from_=from_number,
-                to=to_number
-            )
+            # Scenario A: Template Message (Content API) - Required for initiating convo
+            if content_sid:
+                # If template has media header, Twilio expects it in variables often as header params
+                # But typically Content API handles media separate or via variable mapping in the template definition
+                # We will just pass content_variables. User must map {{1}} in Header to Image URL.
+                
+                msg = self.twilio_client.messages.create(
+                    content_sid=content_sid,
+                    content_variables=str(content_variables).replace("'", '"'), 
+                    from_=from_number,
+                    to=to_number
+                )
+            
+            # Scenario B: Free-form Text (Only works if user messaged us first in 24h)
+            elif message:
+                create_kwargs = {
+                    "body": message,
+                    "from_": from_number,
+                    "to": to_number
+                }
+                if media_url:
+                    create_kwargs["media_url"] = [media_url]
+                    
+                msg = self.twilio_client.messages.create(**create_kwargs)
+            else:
+                return {"success": False, "error": "Must provide either message body or content_sid"}
+
             logger.info(f"WhatsApp sent: {msg.sid}")
             return {
                 "success": True,
@@ -279,8 +309,18 @@ class SMSService:
         mobile_number: str, 
         recovery_link: str, 
         amount: str, 
+    async def send_recovery_notification(
+        self, 
+        mobile_number: str, 
+        recovery_link: str, 
+        amount: str, 
         merchant: str,
-        channel: str = "sms"
+        channel: str = "sms",
+        content_sid: str = None, 
+        voice_preference: str = "PROFESSIONAL",
+        customer_name: str = "Customer",
+        order_ref: str = None,
+        product_image: str = None # Added for Header Media
     ) -> Dict[str, Any]:
         """
         Send payment recovery notification
@@ -292,17 +332,62 @@ class SMSService:
         if not formatted_number:
             return {"success": False, "error": "Invalid mobile number"}
         
-        message = (
-            f"Payment Failed - TINKO Recovery\n"
-            f"Merchant: {merchant}\n"
-            f"Amount: {amount}\n"
-            f"Complete payment: {recovery_link}\n"
-            f"Link expires in 24 hours."
-        )
-
+        # 1. WHATSAPP STRATEGY
         if channel == "whatsapp":
-             return await self.send_whatsapp(mobile_number, message)
+             template_map = {
+                 "FRIENDLY": settings.TWILIO_SID_FRIENDLY,
+                 "PROFESSIONAL": settings.TWILIO_SID_PROFESSIONAL,
+                 "WITTY": settings.TWILIO_SID_WITTY
+             }
+             
+             selected_sid = content_sid or template_map.get(voice_preference)
+
+             if selected_sid:
+                 # Map to Standard Template + HEADER IMAGE
+                 variables = {
+                     "1": customer_name or "Customer",
+                     "2": merchant or "Merchant",
+                     "3": order_ref or "Order",
+                     "4": recovery_link
+                 }
+                 
+                 # If product image exists, we assume the template might have a Media Header
+                 # Twilio Content API often uses strict variable mapping. 
+                 # We'll pass it as a separate key just in case user configures it as {{5}} or Header Param
+                 if product_image:
+                     variables["header_1"] = product_image  # Common convention for Header Variable
+                     
+                 return await self.send_whatsapp(
+                     mobile_number, 
+                     content_sid=selected_sid,
+                     content_variables=variables
+                 )
+             
+             # Fallback Text (If no SID configured)
+             text_body = f"Payment Alert: {merchant} order {amount} failed. Fix: {recovery_link}"
+             if voice_preference == "WITTY":
+                 text_body = f"Oops! 🙊 Gremlins ate your {merchant} payment. Rescue it: {recovery_link}"
+             elif voice_preference == "FRIENDLY":
+                 text_body = f"Hi {customer_name}! 👋 {merchant} order needs attention. Secure it: {recovery_link}"
+
+             return await self.send_whatsapp(
+                 mobile_number, 
+                 message=text_body, 
+                 media_url=product_image
+             )
         
+        # 2. SMS STRATEGY
+        # Vary SMS text slightly by tone too
+        if voice_preference == "WITTY":
+             message = f"Tinko: Whoops! Payment to {merchant} ({amount}) failed. Fix it fast: {recovery_link}"
+        else:
+             message = (
+                f"Payment Failed - TINKO Recovery\n"
+                f"Merchant: {merchant}\n"
+                f"Amount: {amount}\n"
+                f"Complete payment: {recovery_link}\n"
+             )
+
         # Use basic Twilio for recovery notifications (not Verify)
         if self.twilio_client and settings.TWILIO_PHONE_NUMBER:
             try:
