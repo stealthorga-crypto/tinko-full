@@ -217,40 +217,55 @@
 
     <main class="max-w-7xl mx-auto px-6 py-12">
         <section class="animate-fade-in-up">
-            <h1 class="text-4xl md:text-5xl font-bold mb-4 text-slate-900">Welcome back! 👋</h1>
-            <p class="text-xl text-slate-500" id="businessGreeting">Loading your business performance...</p>
+            <h1 class="text-[clamp(2rem,5vw,3rem)] font-bold mb-4 text-slate-900 tracking-tight">Welcome back! 👋</h1>
+            <p class="text-lg md:text-xl text-slate-500" id="businessGreeting">Loading your business performance...</p>
         </section>
 
         <!-- Stats Grid -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mt-12">
             <!-- Total Revenue Recovered -->
-            <div class="bento-card rounded-3xl p-8 relative overflow-hidden group">
-                <div class="absolute top-4 right-4 opacity-10 group-hover:opacity-20 transition">
-                    <i class="ph-duotone ph-currency-inr text-4xl text-emerald-500"></i>
+            <div
+                class="bento-card rounded-3xl p-8 relative overflow-hidden group min-h-[220px] flex flex-col justify-between">
+                <div
+                    class="absolute top-4 right-4 opacity-10 group-hover:opacity-20 transition transform group-hover:rotate-12 duration-500">
+                    <i class="ph-duotone ph-currency-inr text-6xl text-emerald-500"></i>
                 </div>
-                <p class="text-slate-500 text-sm font-semibold uppercase tracking-wide mb-3">Total Revenue Recovered</p>
-                <p class="text-4xl font-bold text-emerald-600 mb-2" id="totalRecovered">Loading...</p>
-                <p class="text-xs text-slate-400">Since you joined Tinko</p>
+                <div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Total Recovered</p>
+                    <p class="text-[clamp(2.5rem,4vw,3.5rem)] font-bold text-emerald-600 leading-none tracking-tight"
+                        id="totalRecovered">Loading...</p>
+                </div>
+                <p class="text-xs text-slate-400 font-medium">Since you joined Tinko</p>
             </div>
 
             <!-- Failed Payments Detected -->
-            <div class="bento-card rounded-3xl p-8 relative overflow-hidden group">
-                <div class="absolute top-4 right-4 opacity-10 group-hover:opacity-20 transition">
-                    <i class="ph-duotone ph-x-circle text-4xl text-amber-500"></i>
+            <div
+                class="bento-card rounded-3xl p-8 relative overflow-hidden group min-h-[220px] flex flex-col justify-between">
+                <div
+                    class="absolute top-4 right-4 opacity-10 group-hover:opacity-20 transition transform group-hover:rotate-12 duration-500">
+                    <i class="ph-duotone ph-x-circle text-6xl text-amber-500"></i>
                 </div>
-                <p class="text-slate-500 text-sm font-semibold uppercase tracking-wide mb-3">Failed Payments</p>
-                <p class="text-4xl font-bold text-amber-500 mb-2" id="totalFailed">Loading...</p>
-                <p class="text-xs text-slate-400">Detected by Tinko</p>
+                <div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Failed Payments</p>
+                    <p class="text-[clamp(2.5rem,4vw,3.5rem)] font-bold text-amber-500 leading-none tracking-tight"
+                        id="totalFailed">Loading...</p>
+                </div>
+                <p class="text-xs text-slate-400 font-medium">Detected by Tinko</p>
             </div>
 
             <!-- Recovery Rate -->
-            <div class="bento-card rounded-3xl p-8 relative overflow-hidden group">
-                <div class="absolute top-4 right-4 opacity-10 group-hover:opacity-20 transition">
-                    <i class="ph-duotone ph-chart-line-up text-4xl text-brand-500"></i>
+            <div
+                class="bento-card rounded-3xl p-8 relative overflow-hidden group min-h-[220px] flex flex-col justify-between">
+                <div
+                    class="absolute top-4 right-4 opacity-10 group-hover:opacity-20 transition transform group-hover:rotate-12 duration-500">
+                    <i class="ph-duotone ph-chart-line-up text-6xl text-brand-500"></i>
                 </div>
-                <p class="text-slate-500 text-sm font-semibold uppercase tracking-wide mb-3">Recovery Rate</p>
-                <p class="text-4xl font-bold text-brand-600 mb-2" id="recoveryRate">Loading...</p>
-                <p class="text-xs text-slate-400">Success percentage</p>
+                <div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Recovery Rate</p>
+                    <p class="text-[clamp(2.5rem,4vw,3.5rem)] font-bold text-brand-600 leading-none tracking-tight"
+                        id="recoveryRate">Loading...</p>
+                </div>
+                <p class="text-xs text-slate-400 font-medium">Success percentage</p>
             </div>
         </section>
 

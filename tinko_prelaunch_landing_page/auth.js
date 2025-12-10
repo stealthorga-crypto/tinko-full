@@ -100,15 +100,6 @@ async function startLogin() {
         // If user clicked "Create Account"
         if (intent === "signup") {
             popupOptions.screen_hint = "signup";
-
-            // Update UI Text to reflect Signup mode
-            const title = document.getElementById('pageTitle');
-            const sub = document.getElementById('pageSubtitle');
-            const btn = document.getElementById('loginBtnText');
-
-            if (title) title.innerText = "Create your account";
-            if (sub) sub.innerText = "Start recovering lost revenue in minutes.";
-            if (btn) btn.innerText = "Sign up with Tinko ID";
         }
 
         console.log("Opening Auth0 popup…", popupOptions);
@@ -221,5 +212,31 @@ function showError(msg) {
 // 7. INIT ON PAGE LOAD
 // -----------------------------------------------------------------------------
 
-window.onload = initAuth;
+function updateUIState() {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("intent") === "signup") {
+        const title = document.getElementById('pageTitle');
+        const sub = document.getElementById('pageSubtitle');
+        const btn = document.getElementById('loginBtnText');
+
+        if (title) title.innerText = "Create your account";
+        if (sub) sub.innerText = "Start recovering lost revenue in minutes.";
+        if (btn) btn.innerText = "Sign up with Tinko ID";
+    }
+}
+
+window.onload = async () => {
+    // 1. Set correct text immediately (Login vs Signup)
+    updateUIState();
+
+    // 2. Attach Event Listener (Fixes broken button)
+    const loginBtn = document.getElementById('loginBtn');
+    if (loginBtn) {
+        loginBtn.addEventListener('click', startLogin);
+        console.log("Login button listener attached.");
+    }
+
+    // 3. Init Auth0
+    await initAuth();
+};
 
