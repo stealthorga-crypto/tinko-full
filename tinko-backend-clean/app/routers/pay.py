@@ -3,6 +3,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 from app.deps import get_db
 from app import models
+from app.services.smart_router import smart_router
 import os
 
 router = APIRouter()
@@ -20,7 +21,17 @@ def recovery_page(token: str, db: Session = Depends(get_db)):
         
     org = txn.organization
     
-    # 2. Prepare Data
+    # 2. Smart Routing Logic
+    # Determine which gateway to use based on attempt count & config
+    gateway_config = smart_router.select_gateway(org, attempt_count=attempt.attempt_count)
+    
+    if not gateway_config:
+        return "<h1>Payment Configuration Error: No active gateway found.</h1>"
+        
+    provider = gateway_config["provider"]
+    creds = gateway_config["creds"]
+    
+    # 3. Prepare Data
     merchant_name = org.name if org else "Merchant"
     amount = txn.amount / 100 # Assuming cents/paise
     currency = txn.currency.upper()
@@ -28,79 +39,110 @@ def recovery_page(token: str, db: Session = Depends(get_db)):
     customer_email = txn.customer_email or ""
     customer_phone = txn.customer_phone or ""
     
-    # 3. Render HTML
-    # In a real app, use Jinja2 templates. Here we use f-string for simplicity.
+    # 4. Render HTML Dynamic Template
     
-    html = f"""
+    # Common Head
+    html_head = f"""
     <!DOCTYPE html>
     <html>
     <head>
         <title>Pay {merchant_name}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
         <style>
             body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f9fafb; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }}
             .card {{ background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); width: 100%; max-width: 400px; text-align: center; }}
             .amount {{ font-size: 2.5rem; font-weight: 800; color: #111827; margin: 1rem 0; }}
             .merchant {{ color: #6b7280; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; }}
-            .btn {{ background: #DE6B06; color: white; border: none; padding: 1rem; width: 100%; border-radius: 0.5rem; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 1rem; }}
-            .btn:hover {{ background: #c25e05; }}
-            .upi-options {{ display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }}
-            .upi-icon {{ width: 48px; height: 48px; border-radius: 12px; border: 1px solid #e5e7eb; padding: 8px; cursor: pointer; }}
+            .btn {{ background: #0F172A; color: white; border: none; padding: 1rem; width: 100%; border-radius: 0.5rem; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 1rem; transition: background 0.2s; }}
+            .btn:hover {{ background: #334155; }}
+            .razorpay-btn {{ background: #3395FF; }} /* Razorpay Blueish */
+            .stripe-btn {{ background: #635BFF; }} /* Stripe Purple */
+            .error {{ color: red; font-size: 0.8rem; margin-top: 10px; }}
+            .secure-badge {{ margin-top: 20px; font-size: 0.75rem; color: #9CA3AF; display: flex; align-items: center; justify-content: center; gap: 5px; }}
         </style>
-    </head>
-    <body>
+    """
+    
+    # Gateway Specific Scripts
+    if provider == "razorpay":
+        html_head += '<script src="https://checkout.razorpay.com/v1/checkout.js"></script>'
+    elif provider == "stripe":
+        html_head += '<script src="https://js.stripe.com/v3/"></script>'
+        
+    html_head += "</head><body>"
+    
+    # Body Content
+    html_body = f"""
         <div class="card">
             <div class="merchant">Paying {merchant_name}</div>
             <div class="amount">{currency} {amount:.2f}</div>
-            <p style="color: #374151; font-size: 0.9rem;">Complete your payment securely.</p>
+            <p style="color: #374151; font-size: 0.9rem;">Complete your secure payment via <strong>{provider.title()}</strong>.</p>
             
-            <button id="rzp-button1" class="btn">Pay Now</button>
+            <button id="pay-btn" class="btn {provider}-btn">Pay Now</button>
+            <div id="error-msg" class="error"></div>
             
-            <div id="upi-section" style="display: none;">
-                <p style="margin-top: 1.5rem; font-size: 0.8rem; color: #6b7280;">OR PAY VIA UPI APP</p>
-                <div class="upi-options">
-                    <a href="upi://pay?pa=merchant@upi&pn={merchant_name}&am={amount}&tr={txn.transaction_ref}&cu={currency}"><img src="https://cdn.iconscout.com/icon/free/png-256/free-google-pay-2038779-1721670.png" class="upi-icon" alt="GPay"></a>
-                    <a href="upi://pay?pa=merchant@upi&pn={merchant_name}&am={amount}&tr={txn.transaction_ref}&cu={currency}"><img src="https://cdn.iconscout.com/icon/free/png-256/free-phonepe-2709167-2249157.png" class="upi-icon" alt="PhonePe"></a>
-                    <a href="upi://pay?pa=merchant@upi&pn={merchant_name}&am={amount}&tr={txn.transaction_ref}&cu={currency}"><img src="https://cdn.iconscout.com/icon/free/png-256/free-paytm-226448.png" class="upi-icon" alt="Paytm"></a>
-                </div>
+            <div class="secure-badge">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Secured by Tinko & {provider.title()}
             </div>
         </div>
-
-        <script>
-            // Auto-detect mobile for UPI
-            if (/Android|iPhone/i.test(navigator.userAgent)) {{
-                document.getElementById('upi-section').style.display = 'block';
-            }}
-
-            document.getElementById('rzp-button1').onclick = function(e){{
+    """
+    
+    # Script Logic
+    html_script = "<script>"
+    
+    if provider == "razorpay":
+        key_id = creds.get('key_id', 'rzp_test_missing')
+        html_script += f"""
+            document.getElementById('pay-btn').onclick = function(e){{
                 var options = {{
-                    "key": "{org.gateway_credentials.get('razorpay', {}).get('key_id', 'rzp_test_123456789') if org.gateway_credentials else 'rzp_test_123456789'}",
+                    "key": "{key_id}",
                     "amount": "{int(txn.amount)}", 
                     "currency": "{currency}",
                     "name": "{merchant_name}",
-                    "description": "Payment Recovery",
-                    "image": "{org.logo_url or 'https://example.com/logo.png'}",
-                    "order_id": "{txn.razorpay_order_id or ''}", // If we have one
+                    "description": "Recovery #{attempt.id}",
+                    "image": "{org.logo_url or 'https://tinko.in/logo.png'}",
+                    "order_id": "{txn.gateway_order_id or ''}", 
                     "handler": function (response){{
-                        alert("Payment Successful: " + response.razorpay_payment_id);
-                        // Call backend to mark as paid
+                        window.location.href = "/pay/success?id={txn.id}&provider=razorpay&ref=" + response.razorpay_payment_id;
                     }},
                     "prefill": {{
-                        "name": "{customer_email.split('@')[0] if customer_email else 'Customer'}",
                         "email": "{customer_email}",
                         "contact": "{customer_phone}"
                     }},
-                    "theme": {{
-                        "color": "#DE6B06"
-                    }}
+                    "theme": {{ "color": "#3395FF" }}
                 }};
                 var rzp1 = new Razorpay(options);
                 rzp1.open();
                 e.preventDefault();
             }}
-        </script>
-    </body>
-    </html>
-    """
-    return html
+        """
+        
+    elif provider == "stripe":
+        publishable_key = creds.get('publishable_key', 'pk_test_missing')
+        # For Stripe, we usually need a ClientSecret from backend meant for Elements.
+        # But for this V1 SmartRouter, we might assume Checkout or Payment Links.
+        # Since we are in a 'Recoveries' flow, we likely need to Create a Payment Intent on the fly or use pre-created one.
+        # SIMPLIFICATION FOR V1: Redirect to a Stripe Checkout URL if available, or just show alert that "Stripe integration requires ClientSecret".
+        
+        # NOTE: Real Stripe integration requires creating a session on backend first.
+        # We will assume for this 'SmartRouter' demo that we just trigger a mock flow or redirect.
+        
+        html_script += f"""
+            var stripe = Stripe('{publishable_key}');
+            
+            document.getElementById('pay-btn').onclick = function(e){{
+                // In real implementation: Call backend to create Checkout Session -> get ID -> redirectToCheckout
+                // Check if we have a session ID in transaction?
+                var sessionId = "{txn.gateway_order_id or ''}";
+                
+                if (sessionId && sessionId.startsWith('cs_')) {{
+                     stripe.redirectToCheckout({{ sessionId: sessionId }});
+                }} else {{
+                     alert("Stripe Checkout Session not initialized. (Dev Note: Need backend to create session first)");
+                }}
+            }}
+        """
+
+    html_script += "</script></body></html>"
+    
+    return html_head + html_body + html_script
