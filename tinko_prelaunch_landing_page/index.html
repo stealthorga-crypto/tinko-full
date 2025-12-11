@@ -7,20 +7,28 @@
     <title>Tinko — The Revenue Recovery Engine</title>
     <meta name="description"
         content="Recover failed payments automatically. Enterprise-grade security. Multiple payment gateway support.">
-    <!-- FIX: Valid Production CSP with Vercel support -->
+    <!-- ✅ FINAL SECURE PRODUCTION CSP -->
     <meta http-equiv="Content-Security-Policy" content="
-            default-src 'self';
-            script-src 'self' 'unsafe-inline' 'unsafe-eval'
-                https://cdn.tailwindcss.com
-                https://unpkg.com
-                https://checkout.razorpay.com
-                https://vercel.live;
-            style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-            font-src 'self' https://fonts.gstatic.com;
-            img-src 'self' https://cdn.worldvectorlogo.com data:;
-            connect-src 'self' https://vercel.live;
-            frame-src https://checkout.razorpay.com;
-        ">
+        default-src 'self';
+
+        script-src 'self'
+            https://cdn.tailwindcss.com
+            https://unpkg.com
+            https://checkout.razorpay.com
+            https://vercel.live;
+
+        style-src 'self' 'unsafe-inline'
+            https://fonts.googleapis.com
+            https://cdn.tailwindcss.com;
+
+        font-src 'self' https://fonts.gstatic.com;
+
+        img-src 'self' https://cdn.worldvectorlogo.com data:;
+
+        connect-src 'self' https://vercel.live;
+
+        frame-src https://checkout.razorpay.com;
+    ">
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -30,45 +38,9 @@
 
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            500: '#0ea5e9',
-                            600: '#0284c7',
-                            900: '#0c4a6e',
-                            dark: '#0B1120'
-                        }
-                    },
-                    boxShadow: {
-                        'glow': '0 0 40px -10px rgba(14, 165, 233, 0.3)',
-                    },
-                    animation: {
-                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
-                        'width-pulse': 'widthPulse 2s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        fadeInUp: {
-                            '0%': { opacity: '0', transform: 'translateY(20px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        },
-                        widthPulse: {
-                            '0%, 100%': { width: '60%' },
-                            '50%': { width: '80%' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- Tailwind Config -->
+    <!-- External Config (CSP Compliant) -->
+    <script src="assets/js/config.js"></script>
 
     <style>
         .bento-card {
@@ -464,38 +436,8 @@
         </div>
     </div>
 
-    <script>
-        /* SOCIAL PROOF RANDOMIZER */
-        const stores = ["Fashion Store", "Saree Label", "D2C Brand", "Electronics Shop", "Shoe Brand"];
-        const amounts = [1200, 4500, 890, 12500, 3200, 6700];
-
-        function showToast() {
-            const toast = document.getElementById('toast');
-            const text = document.getElementById('toast-text');
-
-            const store = stores[Math.floor(Math.random() * stores.length)];
-            const amount = amounts[Math.floor(Math.random() * amounts.length)];
-
-            // Format currency
-            const fmtAmount = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
-
-            text.innerHTML = `${fmtAmount} for a ${store}`;
-
-            // Slide In
-            toast.classList.remove('translate-y-32', 'opacity-0');
-
-            // Wait then Slide Out
-            setTimeout(() => {
-                toast.classList.add('translate-y-32', 'opacity-0');
-            }, 5000);
-        }
-
-        // Loop the toast
-        setTimeout(() => {
-            showToast();
-            setInterval(showToast, 15000);
-        }, 2000);
-    </script>
+    <!-- External Scripts (CSP Compliant) -->
+    <script src="assets/js/toast.js"></script>
 </body>
 
 </html>
