@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Awesome Store — Tinko Test Site</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="font-black text-xl tracking-tight flex items-center gap-2">
+            <span class="bg-black text-white px-2 py-1 rounded">STORE.</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <div
+                class="text-xs font-semibold uppercase tracking-wider text-green-600 bg-green-50 px-2 py-1 rounded border border-green-200">
+                Test Mode Active
+            </div>
+            <a href="index.html" class="text-sm font-semibold text-gray-500 hover:text-black transition">Back to
+                Tinko</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex items-center justify-center p-6 bg-gradient-to-br from-gray-50 to-gray-100">
+        <div
+            class="bg-white rounded-3xl shadow-2xl border border-gray-100 max-w-5xl w-full overflow-hidden flex flex-col md:flex-row">
+
+            <!-- Product Image -->
+            <div class="w-full md:w-1/2 bg-gray-100 relative group overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+                    alt="Product"
+                    class="w-full h-full object-cover absolute inset-0 transition duration-700 group-hover:scale-105">
+                <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition"></div>
+            </div>
+
+            <!-- Product Details -->
+            <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center relative">
+                <div
+                    class="uppercase tracking-wide text-xs font-bold text-indigo-600 mb-3 bg-indigo-50 w-fit px-3 py-1 rounded-full">
+                    New Arrival</div>
+                <h1 class="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">Minimalist Watch</h1>
+                <p class="text-gray-500 mb-8 leading-relaxed text-lg">
+                    The perfect companion for your daily adventures. Features a genuine leather strap, water resistance,
+                    and a 2-year warranty.
+                </p>
+
+                <div class="flex items-end justify-between mb-8 border-b border-gray-100 pb-8">
+                    <div>
+                        <span class="text-gray-400 text-sm font-medium line-through">₹8,999</span>
+                        <div class="text-4xl font-bold text-gray-900">₹4,999</div>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <div class="flex items-center gap-1 text-yellow-500 text-sm">
+                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i
+                                class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i
+                                class="ph-fill ph-star"></i>
+                        </div>
+                        <span class="text-gray-400 text-xs font-medium mt-1">4.9/5 (42 Reviews)</span>
+                    </div>
+                </div>
+
+                <!-- Config -->
+                <div class="mb-6 space-y-2">
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Step 1: Enter Tinko API Key</label>
+                    <input type="password" id="apiKey"
+                        class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-black focus:ring-1 focus:ring-black transition font-mono"
+                        placeholder="sk_live_...">
+                    <p class="text-[10px] text-gray-400">Find this in your Tinko Dashboard > Settings</p>
+                </div>
+
+                <!-- Buy Button -->
+                <button onclick="buyNow()" id="buyBtn"
+                    class="w-full bg-black hover:bg-gray-800 text-white font-bold text-lg py-4 rounded-xl transition transform active:scale-[0.98] shadow-xl shadow-gray-200 flex items-center justify-center gap-2 group">
+                    <span>Buy Now</span>
+                    <i class="ph-bold ph-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                </button>
+
+                <!-- Massive Test Button (Secret) -->
+                <button onclick="runMassiveTest()" id="massiveBtn"
+                    class="w-full mt-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm py-3 rounded-xl transition border border-indigo-200 hidden">
+                    ⚡ Run Massive Test (50 Orders)
+                </button>
+
+                <!-- Footer -->
+                <div class="mt-8 flex items-center justify-center gap-6 text-gray-300">
+                    <i class="ph-fill ph-shield-check text-2xl"></i>
+                    <i class="ph-fill ph-credit-card text-2xl"></i>
+                    <i class="ph-fill ph-lock-key text-2xl"></i>
+                </div>
+                <p class="text-xs text-center text-gray-400 mt-2">
+                    Secure payment powered by Tinko & Razorpay
+                </p>
+
+                <!-- Dev Toggle -->
+                <div class="absolute top-4 right-4 md:hidden">
+                    <button onclick="toggleDev()" class="p-2 text-gray-300 hover:text-gray-600"><i
+                            class="ph-bold ph-code"></i></button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Dev Console -->
+    <div id="devConsole"
+        class="bg-gray-900 text-green-400 p-4 font-mono text-xs fixed bottom-0 w-full h-48 overflow-y-auto hidden border-t-4 border-indigo-500 z-50">
+        <div class="flex justify-between items-start mb-2 border-b border-gray-700 pb-2">
+            <span class="font-bold text-white">DEV CONSOLE</span>
+            <button onclick="document.getElementById('devConsole').classList.add('hidden')"
+                class="text-gray-500 hover:text-white">Close</button>
+        </div>
+        <div id="logs" class="space-y-1"></div>
+    </div>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        // API URL Logic
+        const API_BASE = (() => {
+            const h = window.location.hostname;
+            if (h === 'localhost' || h === '127.0.0.1') return "http://127.0.0.1:8000";
+            return "https://tinko-2.onrender.com";
+        })();
+
+        // Log to custom console
+        function log(msg, type = 'info') {
+            const consoleEl = document.getElementById('devConsole');
+            const logs = document.getElementById('logs');
+            consoleEl.classList.remove('hidden');
+
+            const color = type === 'error' ? 'text-red-400' : (type === 'success' ? 'text-white' : 'text-green-400');
+            const line = document.createElement('div');
+            line.className = `${color} border-l-2 ${type === 'error' ? 'border-red-500' : 'border-green-500'} pl-2 mb-1`;
+            line.innerText = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            logs.insertBefore(line, logs.firstChild);
+        }
+
+        // Secret Toggle
+        let clicks = 0;
+        document.querySelector('h1').addEventListener('click', () => {
+            clicks++;
+            if (clicks >= 3) {
+                document.getElementById('massiveBtn').classList.remove('hidden');
+                log("Unlocked Developer Mode! 'Massive Test' button visible.", 'success');
+            }
+        });
+
+        async function buyNow() {
+            const apiKey = document.getElementById("apiKey").value.trim();
+            if (!apiKey) return alert("Please enter your Tinko API Key first.");
+
+            const btn = document.getElementById("buyBtn");
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i class="ph-bold ph-spinner animate-spin text-xl"></i> Processing...`;
+            btn.disabled = true;
+
+            try {
+                log("Starting Payment Creation...");
+
+                const res = await fetch(`${API_BASE}/v1/payments/create`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + apiKey
+                    },
+                    body: JSON.stringify({
+                        amount: 499900,
+                        currency: "INR",
+                        customer_email: `test_${Date.now()}@tinko.dev`, // Unique email for testing
+                        customer_phone: "9999999999",
+                        description: "Minimalist Watch",
+                        product_image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30"
+                    })
+                });
+
+                if (!res.ok) throw new Error((await res.json()).detail || "Failed to create order");
+                const data = await res.json();
+
+                log(`Order Created: ${data.razorpay_order_id}`, 'success');
+
+                const options = {
+                    "key": data.key_id,
+                    "amount": data.amount,
+                    "currency": data.currency,
+                    "name": "My Awesome Store",
+                    "description": "Minimalist Watch",
+                    "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30",
+                    "order_id": data.razorpay_order_id,
+                    "handler": function (response) {
+                        alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
+                        log("Payment Success: " + response.razorpay_payment_id, 'success');
+                    },
+                    "modal": {
+                        "ondismiss": function () {
+                            log("User closed payment popup (Abandonment)");
+                            // Could trigger webhook simulation here if needed
+                        }
+                    },
+                    "prefill": {
+                        "email": data.prefill?.email || "test@example.com",
+                        "contact": data.prefill?.contact || "9999999999"
+                    },
+                    "theme": { "color": "#000000" }
+                };
+
+                const rzp1 = new Razorpay(options);
+                rzp1.open();
+
+            } catch (e) {
+                log(e.message, 'error');
+                alert("Error: " + e.message);
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // MASSIVE TEST
+        async function runMassiveTest() {
+            const apiKey = document.getElementById("apiKey").value.trim();
+            if (!apiKey) return alert("API Key required");
+
+            if (!confirm("⚠️ WARNING: You are about to create 50 orders in rapid succession. This is for load testing. Continue?")) return;
+
+            const btn = document.getElementById("massiveBtn");
+            btn.disabled = true;
+            btn.innerText = "Running Test... Check Console";
+
+            log("🚀 STARTING MASSIVE TEST (50 Orders)...", 'success');
+
+            let success = 0;
+            let fail = 0;
+
+            for (let i = 1; i <= 50; i++) {
+                try {
+                    const res = await fetch(`${API_BASE}/v1/payments/create`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + apiKey
+                        },
+                        body: JSON.stringify({
+                            amount: (1000 + i) * 100, // Varied amounts
+                            currency: "INR",
+                            customer_email: `loadtest_${Date.now()}_${i}@tinko.dev`,
+                            customer_phone: "9999999999",
+                            description: `Load Test Item #${i}`,
+                            product_image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30"
+                        })
+                    });
+
+                    if (res.ok) {
+                        const d = await res.json();
+                        log(`[${i}/50] OK: ${d.razorpay_order_id}`);
+                        success++;
+                    } else {
+                        log(`[${i}/50] FAIL: ${res.status}`, 'error');
+                        fail++;
+                    }
+                } catch (e) {
+                    log(`[${i}/50] ERR: ${e.message}`, 'error');
+                    fail++;
+                }
+
+                // Small delay to prevent complete browser freeze
+                await new Promise(r => setTimeout(r, 100));
+            }
+
+            log(`🏁 TEST COMPLETE. Success: ${success}, Fail: ${fail}`, 'success');
+            btn.disabled = false;
+            btn.innerText = "⚡ Run Massive Test (50 Orders)";
+        }
+    </script>
+</body>
+
+</html>

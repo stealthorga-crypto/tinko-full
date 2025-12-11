@@ -99,10 +99,7 @@ async function startLogin() {
 
         const popupOptions = {};
 
-        // If user clicked "Create Account"
-        if (intent === "signup") {
-            popupOptions.screen_hint = "signup";
-        }
+        // REMOVED: intent === 'signup' logic. We now use Unified Login.
 
         console.log("Opening Auth0 popup…", popupOptions);
         await auth0Client.loginWithPopup(popupOptions);
@@ -214,22 +211,8 @@ function showError(msg) {
 // 7. INIT ON PAGE LOAD
 // -----------------------------------------------------------------------------
 
-function updateUIState() {
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get("intent") === "signup") {
-        const title = document.getElementById('pageTitle');
-        const sub = document.getElementById('pageSubtitle');
-        const btn = document.getElementById('loginBtnText');
-
-        if (title) title.innerText = "Create your account";
-        if (sub) sub.innerText = "Start recovering lost revenue in minutes.";
-        if (btn) btn.innerText = "Sign up with Tinko ID";
-    }
-}
-
 window.onload = async () => {
-    // 1. Set correct text immediately (Login vs Signup)
-    updateUIState();
+    // 1. Unified Flow (No UI updates needed)
 
     // 2. Attach Event Listener (Fixes broken button)
     const loginBtn = document.getElementById('loginBtn');
