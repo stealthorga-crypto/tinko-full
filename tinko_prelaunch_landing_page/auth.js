@@ -59,14 +59,16 @@ let auth0Client = null;
 
 async function initAuth() {
     try {
-        console.log("Initializing Auth0...");
+        console.log("Initializing Auth0 with redirect_uri:", window.location.origin);
 
         auth0Client = await auth0.createAuth0Client({
             domain: AUTH0_DOMAIN,
             clientId: AUTH0_CLIENT_ID,
             cacheLocation: "localstorage",
-            useRefreshTokens: true
-            // NOTE: No redirect_uri needed for popup flow
+            useRefreshTokens: true,
+            authorizationParams: {
+                redirect_uri: window.location.origin
+            }
         });
 
         console.log("Auth0 client ready.");
