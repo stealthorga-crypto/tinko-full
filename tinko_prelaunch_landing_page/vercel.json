@@ -1,0 +1,13 @@
+{
+    "headers": [
+        {
+            "source": "/(.*)",
+            "headers": [
+                {
+                    "key": "Content-Security-Policy",
+                    "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://js.stripe.com https://checkout.payu.in https://checkout.cashfree.com https://api.ccavenue.com https://unpkg.com https://cdn.auth0.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; style-src-elem 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://unpkg.com data:; img-src 'self' https://cdn.worldvectorlogo.com data:; connect-src 'self' https://api.tinko.in https://*.auth0.com https://unpkg.com; frame-src https://checkout.razorpay.com https://js.stripe.com https://checkout.payu.in https://checkout.cashfree.com https://api.ccavenue.com; base-uri 'self'; form-action 'self';"
+                }
+            ]
+        }
+    ]
+}

@@ -7,40 +7,23 @@
     <title>Tinko — The Revenue Recovery Engine</title>
     <meta name="description"
         content="Recover failed payments automatically. Enterprise-grade security. Multiple payment gateway support.">
-    <!-- ✅ FINAL SECURE PRODUCTION CSP -->
-    <meta http-equiv="Content-Security-Policy" content="
-        default-src 'self';
 
-        script-src 'self'
-            https://cdn.tailwindcss.com
-            https://unpkg.com
-            https://checkout.razorpay.com
-            https://vercel.live;
+    <!-- FINAL DEV CSP (Clean & Secure) -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://js.stripe.com https://checkout.payu.in https://checkout.cashfree.com https://api.ccavenue.com https://unpkg.com https://cdn.auth0.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; style-src-elem 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://unpkg.com data:; img-src 'self' https://cdn.worldvectorlogo.com data:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https://*.trycloudflare.com https://api.tinko.in https://unpkg.com https://*.vercel.app https://*.auth0.com; frame-src https://checkout.razorpay.com https://js.stripe.com https://checkout.payu.in https://checkout.cashfree.com https://api.ccavenue.com; base-uri 'self'; form-action 'self';">
 
-        style-src 'self' 'unsafe-inline'
-            https://fonts.googleapis.com
-            https://cdn.tailwindcss.com;
+    <!-- Tailwind (Local Build) -->
+    <link rel="stylesheet" href="output.css">
 
-        font-src 'self' https://fonts.gstatic.com;
-
-        img-src 'self' https://cdn.worldvectorlogo.com data:;
-
-        connect-src 'self' https://vercel.live;
-
-        frame-src https://checkout.razorpay.com;
-    ">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-
+    <!-- Google Fonts -->
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
 
+    <!-- Phosphor Icons (CSP FIXED) -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-    <!-- Tailwind Config -->
-    <!-- External Config (CSP Compliant) -->
-    <script src="assets/js/config.js"></script>
+
 
     <style>
         .bento-card {
@@ -57,8 +40,10 @@
     </style>
 </head>
 
+
 <body class="bg-gray-50 text-slate-900 font-sans antialiased relative selection:bg-brand-500 selection:text-white">
 
+    <!-- Background Blur Effects -->
     <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] bg-blue-200 rounded-full blur-[120px] opacity-20">
         </div>
@@ -66,6 +51,7 @@
         </div>
     </div>
 
+    <!-- NAVBAR -->
     <nav class="fixed w-full z-50 transition-all duration-300 bg-white/80 backdrop-blur-md border-b border-slate-100"
         id="navbar">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -88,17 +74,18 @@
                     class="hidden md:block text-sm font-medium text-slate-600 hover:text-slate-900">Login</a>
                 <a href="login.html"
                     class="bg-brand-900 text-white px-5 py-2.5 rounded-full text-sm font-medium hover:bg-slate-900 transition shadow-lg shadow-brand-900/20 flex items-center gap-2">
-                    Get Started
-                    <i class="ph-bold ph-arrow-right"></i>
+                    Get Started <i class="ph-bold ph-arrow-right"></i>
                 </a>
             </div>
         </div>
     </nav>
 
+    <!-- MAIN HERO -->
     <main class="relative z-10 pt-32 pb-20 px-6">
         <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
 
             <div class="max-w-2xl animate-fade-in-up">
+
                 <div
                     class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-sm text-xs font-semibold text-slate-600 mb-8">
                     <span class="relative flex h-2 w-2">
@@ -111,8 +98,9 @@
 
                 <h1 class="text-5xl lg:text-7xl font-bold tracking-tight text-slate-900 mb-6 leading-[1.1]">
                     Revenue Recovery <br>
-                    <span
-                        class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-600">Autopilot.</span>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-600">
+                        Autopilot.
+                    </span>
                 </h1>
 
                 <p class="text-lg text-slate-500 mb-10 leading-relaxed max-w-lg">
@@ -130,12 +118,14 @@
                     <div class="flex items-center gap-4 px-6 text-sm text-slate-500">
                         <div class="flex items-center gap-1"><i class="ph-fill ph-check-circle text-green-500"></i>
                             5-min Onboarding</div>
-                        <div class="flex items-center gap-1"><i class="ph-fill ph-check-circle text-green-500"></i> Free
-                            Trial</div>
+                        <div class="flex items-center gap-1"><i class="ph-fill ph-check-circle text-green-500"></i>
+                            Free Trial</div>
                     </div>
                 </div>
+
             </div>
 
+            <!-- RIGHT PHONE UI MOCKUP -->
             <div class="relative lg:h-[600px] w-full flex items-center justify-center animate-fade-in-up"
                 style="animation-delay: 0.2s;">
                 <div class="absolute inset-0 bg-gradient-to-tr from-blue-100 to-white rounded-full blur-3xl opacity-50">
@@ -154,6 +144,7 @@
                     </div>
 
                     <div class="p-6 space-y-6">
+
                         <div class="flex justify-between items-end">
                             <div>
                                 <div class="text-xs text-slate-500 font-medium uppercase tracking-wider mb-1">Recovered
@@ -167,6 +158,7 @@
                         <div class="space-y-3">
                             <div class="text-xs text-slate-400 font-medium mb-2">RECENT ACTIVITY</div>
 
+                            <!-- Activity 1 -->
                             <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
                                 <div
                                     class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
@@ -179,6 +171,7 @@
                                 <div class="text-sm font-bold text-slate-900">₹4,200</div>
                             </div>
 
+                            <!-- Activity 2 -->
                             <div
                                 class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-100 shadow-sm relative overflow-hidden">
                                 <div class="absolute bottom-0 left-0 h-0.5 bg-blue-500 animate-width-pulse"></div>
@@ -192,12 +185,14 @@
                                 </div>
                                 <div class="text-sm font-bold text-slate-400">₹1,899</div>
                             </div>
+
                         </div>
 
                         <div
                             class="pt-4 border-t border-slate-100 flex justify-center items-center gap-2 text-xs text-slate-400">
                             <i class="ph-fill ph-shield-check text-green-500"></i> Secured by Auth0 & AES-256
                         </div>
+
                     </div>
                 </div>
 
@@ -206,9 +201,12 @@
                     <div class="bg-green-500 w-2 h-2 rounded-full"></div>
                     <div class="text-xs font-medium">Tinko connected</div>
                 </div>
+
             </div>
+
         </div>
 
+        <!-- INTEGRATION LOGOS -->
         <div class="mt-20 border-y border-slate-200 bg-white/50 backdrop-blur-sm">
             <div class="max-w-7xl mx-auto px-6 py-10">
                 <p class="text-center text-sm font-medium text-slate-400 mb-8">WORKS WITH YOUR EXISTING STACK</p>
@@ -225,10 +223,13 @@
                 </div>
             </div>
         </div>
+
     </main>
 
+    <!-- PRODUCT SECTION -->
     <section id="product" class="py-24 bg-white relative">
         <div class="max-w-7xl mx-auto px-6">
+
             <div class="text-center max-w-2xl mx-auto mb-16">
                 <h2 class="text-3xl font-bold text-slate-900 mb-4">Everything you need to recover revenue.</h2>
                 <p class="text-slate-500">We combined enterprise-grade security with consumer-grade UX.</p>
@@ -236,6 +237,7 @@
 
             <div class="grid md:grid-cols-3 gap-6 auto-rows-[300px]">
 
+                <!-- SECURITY CARD -->
                 <div id="security" class="md:col-span-2 bento-card rounded-3xl p-8 relative overflow-hidden group">
                     <div class="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition">
                         <i class="ph-duotone ph-shield-check text-9xl text-brand-600"></i>
@@ -260,6 +262,7 @@
                     </div>
                 </div>
 
+                <!-- WEBHOOK CARD -->
                 <div class="bento-card rounded-3xl p-8 flex flex-col justify-between group">
                     <div>
                         <div
@@ -274,6 +277,7 @@
                     </div>
                 </div>
 
+                <!-- AI AGENT CARD -->
                 <div class="bento-card rounded-3xl p-8 flex flex-col justify-between">
                     <div>
                         <div
@@ -281,7 +285,8 @@
                             <i class="ph-bold ph-robot text-2xl"></i>
                         </div>
                         <h3 class="text-xl font-bold text-slate-900">Adaptive AI Agents</h3>
-                        <p class="text-slate-500 text-sm mt-2">Switch between "Professional" & "Witty" tones based on
+                        <p class="text-slate-500 text-sm mt-2">Switch between &quot;Professional&quot; &amp;
+                            &quot;Witty&quot; tones based on
                             customer demographics.</p>
                     </div>
                     <div class="flex -space-x-2 mt-4">
@@ -293,6 +298,7 @@
                     </div>
                 </div>
 
+                <!-- INTEGRATIONS CARD -->
                 <div id="integrations"
                     class="md:col-span-2 bento-card rounded-3xl p-8 relative overflow-hidden bg-white border border-slate-200">
                     <div class="relative z-10 flex md:flex-row flex-col items-center justify-between h-full gap-8">
@@ -328,6 +334,7 @@
                                 <span class="text-xs font-bold text-slate-400">WooCommerce</span>
                             </div>
                         </div>
+
                     </div>
                 </div>
 
@@ -335,6 +342,7 @@
         </div>
     </section>
 
+    <!-- PRICING SECTION -->
     <section id="pricing" class="py-24 bg-slate-50 border-t border-slate-200">
         <div class="max-w-7xl mx-auto px-6 text-center">
             <h2 class="text-3xl font-bold text-slate-900 mb-4">Pricing that makes sense.</h2>
@@ -344,6 +352,7 @@
                 class="max-w-lg mx-auto bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden relative">
                 <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-brand-500 to-indigo-500"></div>
                 <div class="p-10">
+
                     <div
                         class="inline-block px-4 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold tracking-wide uppercase mb-6">
                         Fair Use Policy</div>
@@ -377,15 +386,20 @@
                         class="block w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-slate-800 transition shadow-lg">
                         Start for Free
                     </a>
+
                     <p class="text-xs text-slate-400 mt-4">No credit card required for sign up.</p>
+
                 </div>
             </div>
         </div>
     </section>
 
+    <!-- FOOTER -->
     <footer class="bg-white border-t border-slate-200 pt-16 pb-8">
         <div class="max-w-7xl mx-auto px-6">
+
             <div class="grid md:grid-cols-4 gap-12 mb-16">
+
                 <div class="col-span-1 md:col-span-2">
                     <a href="#" class="flex items-center gap-2 mb-6">
                         <div
@@ -398,6 +412,7 @@
                         A product of <strong>Blocks and Loops Technologies Pvt Ltd.</strong>
                     </p>
                 </div>
+
                 <div>
                     <h4 class="font-bold text-slate-900 mb-4">Product</h4>
                     <ul class="space-y-2 text-sm text-slate-500">
@@ -406,6 +421,7 @@
                         <li><a href="#pricing" class="hover:text-brand-600">Pricing</a></li>
                     </ul>
                 </div>
+
                 <div>
                     <h4 class="font-bold text-slate-900 mb-4">Legal</h4>
                     <ul class="space-y-2 text-sm text-slate-500">
@@ -413,6 +429,7 @@
                         <li><a href="#" class="hover:text-brand-600">Terms of Service</a></li>
                     </ul>
                 </div>
+
             </div>
 
             <div class="border-t border-slate-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
@@ -422,9 +439,11 @@
                     <i class="ph-fill ph-linkedin-logo hover:text-slate-900 cursor-pointer"></i>
                 </div>
             </div>
+
         </div>
     </footer>
 
+    <!-- TOAST NOTIFICATION -->
     <div id="toast"
         class="fixed bottom-6 left-6 bg-white p-4 rounded-xl shadow-2xl border border-slate-100 transform translate-y-32 opacity-0 transition-all duration-700 z-50 flex items-center gap-4 max-w-xs">
         <div class="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center text-green-600 shrink-0">
@@ -436,8 +455,35 @@
         </div>
     </div>
 
-    <!-- External Scripts (CSP Compliant) -->
-    <script src="assets/js/toast.js"></script>
+    <script>
+        /* SOCIAL PROOF RANDOMIZER */
+        const stores = ["Fashion Store", "Saree Label", "D2C Brand", "Electronics Shop", "Shoe Brand"];
+        const amounts = [1200, 4500, 890, 12500, 3200, 6700];
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            const text = document.getElementById('toast-text');
+
+            const store = stores[Math.floor(Math.random() * stores.length)];
+            const amount = amounts[Math.floor(Math.random() * amounts.length)];
+
+            const fmtAmount = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
+
+            text.innerHTML = `${fmtAmount} for a ${store}`;
+
+            toast.classList.remove('translate-y-32', 'opacity-0');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-32', 'opacity-0');
+            }, 5000);
+        }
+
+        setTimeout(() => {
+            showToast();
+            setInterval(showToast, 15000);
+        }, 2000);
+    </script>
+
 </body>
 
 </html>

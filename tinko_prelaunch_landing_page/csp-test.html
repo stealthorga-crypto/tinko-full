@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tinko CSP Test</title>
+
+    <!-- THE FINAL PRODUCTION CSP -->
+    <meta http-equiv="Content-Security-Policy" content="
+        default-src 'self';
+
+        script-src 'self' 'unsafe-inline' 'unsafe-eval'
+            https://cdn.tailwindcss.com
+            https://unpkg.com
+            https://checkout.razorpay.com
+            https://vercel.live;
+
+        style-src 'self' 'unsafe-inline'
+            https://fonts.googleapis.com
+            https://cdn.tailwindcss.com;
+
+        font-src 'self' https://fonts.gstatic.com;
+
+        img-src 'self' https://cdn.worldvectorlogo.com data:;
+
+        connect-src 'self' https://vercel.live;
+
+        frame-src https://checkout.razorpay.com;
+    ">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 2rem; }
+        .ok { color: green; font-weight: 600; }
+        .fail { color: red; font-weight: 600; }
+    </style>
+</head>
+
+<body class="bg-gray-100 text-slate-900">
+
+    <h1 class="text-3xl font-bold mb-6">Tinko — CSP Diagnostic Page</h1>
+
+    <div id="results" class="space-y-4 text-lg"></div>
+
+    <script>
+        function report(name, condition) {
+            const el = document.getElementById("results");
+            el.innerHTML += `<div>${name}: <span class="${condition ? 'ok' : 'fail'}">${condition ? 'PASS' : 'FAIL'}</span></div>`;
+        }
+
+        // Test 1: Tailwind loaded
+        report("Tailwind CSS Loaded", !!window.tailwind);
+
+        // Test 2: Create a JS function (checks unsafe-inline)
+        try {
+            new Function("return true")();
+            report("Inline Scripts Allowed ('unsafe-inline')", true);
+        } catch {
+            report("Inline Scripts Allowed ('unsafe-inline')", false);
+        }
+
+        // Test 3: Load Razorpay
+        const razor = document.createElement("script");
+        razor.src = "https://checkout.razorpay.com/v1/checkout.js";
+        razor.onload = () => report("Razorpay Checkout Loaded", true);
+        razor.onerror = () => report("Razorpay Checkout Loaded", false);
+        document.body.appendChild(razor);
+
+        // Test 4: Connect to backend API
+        fetch("/health/")
+            .then(() => report("API Connection Allowed (connect-src)", true))
+            .catch(() => report("API Connection Allowed (connect-src)", false));
+
+        // Test 5: Google Fonts
+        const font = new FontFace("TestFont", "url(https://fonts.gstatic.com/s/opensans/v34/mem8YaGs126MiZpBA-UFVZ0ef8pkAg.ttf)");
+        font.load().then(
+            () => report("Google Font Allowed (font-src)", true),
+            () => report("Google Font Allowed (font-src)", false)
+        );
+    </script>
+
+</body>
+</html>

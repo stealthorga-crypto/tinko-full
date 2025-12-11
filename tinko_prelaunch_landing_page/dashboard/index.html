@@ -8,11 +8,17 @@
     <meta name="description"
         content="Recover failed payments automatically. Enterprise-grade security. Multiple payment gateway support.">
 
-    <!-- Tailwind -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FINAL DEV CSP (Clean & Secure) -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://js.stripe.com https://checkout.payu.in https://checkout.cashfree.com https://api.ccavenue.com https://unpkg.com https://cdn.auth0.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; style-src-elem 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://unpkg.com data:; img-src 'self' https://cdn.worldvectorlogo.com data:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https://*.trycloudflare.com https://api.tinko.in https://unpkg.com https://*.vercel.app https://*.auth0.com; frame-src https://checkout.razorpay.com https://js.stripe.com https://checkout.payu.in https://checkout.cashfree.com https://api.ccavenue.com; base-uri 'self'; form-action 'self';">
+
+    <!-- Tailwind (Local Build) -->
+    <link rel="stylesheet" href="../output.css">
 
     <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
 
     <!-- Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
@@ -80,12 +86,15 @@
 <body class="bg-gray-50 text-slate-900 font-sans antialiased relative selection:bg-brand-500 selection:text-white">
 
     <!-- NAVBAR -->
-    <nav class="bg-white/90 backdrop-blur-md border border-slate-200 sticky top-4 z-50 mx-6 rounded-3xl shadow-sm mt-6 bento-card">
+    <nav
+        class="bg-white/90 backdrop-blur-md border border-slate-200 sticky top-4 z-50 mx-6 rounded-3xl shadow-sm mt-6 bento-card">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
 
             <div class="flex items-center gap-8">
                 <a href="index.html" class="flex items-center gap-2 group">
-                    <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg group-hover:scale-105 transition-transform">T</div>
+                    <div
+                        class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg group-hover:scale-105 transition-transform">
+                        T</div>
                     <span class="font-bold text-xl tracking-tight text-slate-900">Tinko.</span>
                 </a>
 
@@ -112,12 +121,19 @@
                 <div id="mobileMenu"
                     class="hidden absolute top-24 left-0 right-0 mx-6 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 p-2 md:hidden bento-card origin-top animate-fade-in-up">
                     <div class="flex flex-col">
-                        <a href="index.html" class="px-4 py-3 text-sm font-semibold text-brand-600 bg-brand-50 rounded-xl">Dashboard</a>
-                        <a href="transactions.html" class="px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl">Transactions</a>
-                        <a href="integration.html" class="px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl">Integrations</a>
-                        <a href="demo.html" class="px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl">Demo</a>
-                        <a href="settings.html" class="px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl">Settings</a>
-                        <a href="support.html" class="px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl">Get Support</a>
+                        <a href="index.html"
+                            class="px-4 py-3 text-sm font-semibold text-brand-600 bg-brand-50 rounded-xl">Dashboard</a>
+                        <a href="transactions.html"
+                            class="px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl">Transactions</a>
+                        <a href="integration.html"
+                            class="px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl">Integrations</a>
+                        <a href="demo.html"
+                            class="px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl">Demo</a>
+                        <a href="settings.html"
+                            class="px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl">Settings</a>
+                        <a href="support.html"
+                            class="px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 hover:text-brand-600 rounded-xl">Get
+                            Support</a>
                     </div>
                 </div>
 
@@ -129,7 +145,8 @@
                             id="navProfileInitials">U</div>
 
                         <div class="hidden md:block text-left">
-                            <p class="text-sm font-semibold text-slate-900 max-w-[120px] truncate" id="navProfileName">Loading...</p>
+                            <p class="text-sm font-semibold text-slate-900 max-w-[120px] truncate" id="navProfileName">
+                                Loading...</p>
                         </div>
 
                         <i class="ph-bold ph-caret-down text-slate-400"></i>
@@ -138,18 +155,20 @@
                     <!-- Dropdown -->
                     <div id="profileDropdown"
                         class="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-2xl invisible opacity-0 scale-95 transition-all duration-200 origin-top-right bento-card">
-                        
+
                         <!-- HEADER -->
                         <div class="p-6 border-b border-slate-100 bg-slate-50/50 rounded-t-2xl">
                             <div class="flex items-center gap-4">
-                                <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center text-brand-600 font-bold text-lg border border-slate-100 shadow-sm">
+                                <div
+                                    class="w-14 h-14 bg-white rounded-full flex items-center justify-center text-brand-600 font-bold text-lg border border-slate-100 shadow-sm">
                                     <span id="dropdownInitials">U</span>
                                 </div>
                                 <div class="overflow-hidden">
                                     <p class="text-sm font-bold text-slate-900 truncate" id="dropdownName">User Name</p>
                                     <p class="text-xs text-slate-500 truncate" id="dropdownEmail">email@example.com</p>
 
-                                    <span class="inline-flex items-center gap-1 mt-2 px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-bold uppercase border border-brand-100">
+                                    <span
+                                        class="inline-flex items-center gap-1 mt-2 px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-bold uppercase border border-brand-100">
                                         Pro Member
                                     </span>
                                 </div>
@@ -159,15 +178,19 @@
                         <!-- ACCOUNT -->
                         <div class="p-2 border-b border-slate-100">
                             <a href="profile.html" class="drop-item"><i class="ph-bold ph-user"></i> My Profile</a>
-                            <a href="settings.html" class="drop-item"><i class="ph-bold ph-gear"></i> Account Settings</a>
-                            <a href="settings.html#billing" class="drop-item"><i class="ph-bold ph-receipt"></i> Billing & Subscription</a>
+                            <a href="settings.html" class="drop-item"><i class="ph-bold ph-gear"></i> Account
+                                Settings</a>
+                            <a href="settings.html#billing" class="drop-item"><i class="ph-bold ph-receipt"></i> Billing
+                                & Subscription</a>
                         </div>
 
                         <!-- SUPPORT -->
                         <div class="p-2 border-b border-slate-100">
-                            <a href="support.html" class="drop-item"><i class="ph-bold ph-life-buoy"></i> Help Center</a>
+                            <a href="support.html" class="drop-item"><i class="ph-bold ph-life-buoy"></i> Help
+                                Center</a>
                             <a href="#" class="drop-item"><i class="ph-bold ph-sparkle"></i> Product Updates</a>
-                            <a href="support.html#feedback" class="drop-item"><i class="ph-bold ph-paper-plane-right"></i> Send Feedback</a>
+                            <a href="support.html#feedback" class="drop-item"><i
+                                    class="ph-bold ph-paper-plane-right"></i> Send Feedback</a>
                         </div>
 
                         <!-- LOGOUT -->
@@ -196,37 +219,43 @@
         <section class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mt-12">
 
             <!-- Total Recovered -->
-            <div class="bento-card rounded-3xl p-8 relative overflow-hidden min-h-[220px] flex flex-col justify-between">
+            <div
+                class="bento-card rounded-3xl p-8 relative overflow-hidden min-h-[220px] flex flex-col justify-between">
                 <div class="absolute top-4 right-4 opacity-10">
                     <i class="ph-duotone ph-currency-inr text-6xl text-emerald-500"></i>
                 </div>
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-slate-500">Total Recovered</p>
-                    <p class="text-[clamp(2.5rem,4vw,3.5rem)] font-bold text-emerald-600 leading-none" id="totalRecovered">Loading...</p>
+                    <p class="text-[clamp(2.5rem,4vw,3.5rem)] font-bold text-emerald-600 leading-none"
+                        id="totalRecovered">Loading...</p>
                 </div>
                 <p class="text-xs text-slate-400">Since you joined Tinko</p>
             </div>
 
             <!-- Failed Payments -->
-            <div class="bento-card rounded-3xl p-8 relative overflow-hidden min-h-[220px] flex flex-col justify-between">
+            <div
+                class="bento-card rounded-3xl p-8 relative overflow-hidden min-h-[220px] flex flex-col justify-between">
                 <div class="absolute top-4 right-4 opacity-10">
                     <i class="ph-duotone ph-x-circle text-6xl text-amber-500"></i>
                 </div>
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-slate-500">Failed Payments</p>
-                    <p class="text-[clamp(2.5rem,4vw,3.5rem)] font-bold text-amber-500 leading-none" id="totalFailed">Loading...</p>
+                    <p class="text-[clamp(2.5rem,4vw,3.5rem)] font-bold text-amber-500 leading-none" id="totalFailed">
+                        Loading...</p>
                 </div>
                 <p class="text-xs text-slate-400">Detected by Tinko</p>
             </div>
 
             <!-- Recovery Rate -->
-            <div class="bento-card rounded-3xl p-8 relative overflow-hidden min-h-[220px] flex flex-col justify-between">
+            <div
+                class="bento-card rounded-3xl p-8 relative overflow-hidden min-h-[220px] flex flex-col justify-between">
                 <div class="absolute top-4 right-4 opacity-10">
                     <i class="ph-duotone ph-chart-line-up text-6xl text-brand-500"></i>
                 </div>
                 <div>
                     <p class="text-xs font-bold uppercase tracking-widest text-slate-500">Recovery Rate</p>
-                    <p class="text-[clamp(2.5rem,4vw,3.5rem)] font-bold text-brand-600 leading-none" id="recoveryRate">Loading...</p>
+                    <p class="text-[clamp(2.5rem,4vw,3.5rem)] font-bold text-brand-600 leading-none" id="recoveryRate">
+                        Loading...</p>
                 </div>
                 <p class="text-xs text-slate-400">Success percentage</p>
             </div>
@@ -239,9 +268,11 @@
                 <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-3">
                     <i class="ph-fill ph-activity text-brand-600"></i> Gateway Health Monitor
                 </h2>
-                <div class="inline-flex items-center gap-2 text-sm font-semibold bg-emerald-50 text-emerald-700 px-4 py-2 rounded-full border border-emerald-100">
+                <div
+                    class="inline-flex items-center gap-2 text-sm font-semibold bg-emerald-50 text-emerald-700 px-4 py-2 rounded-full border border-emerald-100">
                     <span class="relative flex h-2.5 w-2.5">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span
+                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                     </span>
                     All Systems Operational
