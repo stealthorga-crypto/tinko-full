@@ -62,8 +62,7 @@ app.add_middleware(
     allow_origins=[
         "https://tinko.in",
         "https://www.tinko.in",
-        "https://tinko-prelaunch-frontend.vercel.app",
-        "http://localhost:5500",
+        "http://localhost:3000",
         "http://127.0.0.1:5500",
         "http://localhost:8000", 
         "http://127.0.0.1:8000"
@@ -72,6 +71,20 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def debug_logging_middleware(request, call_next):
+    print(f"📡 REQUEST: {request.method} {request.url}")
+    print(f"   Origin: {request.headers.get('origin')}")
+    # print(f"   Auth: {request.headers.get('authorization')}") # Careful with secrets
+    
+    try:
+        response = await call_next(request)
+        print(f"✅ RESPONSE: {response.status_code}")
+        return response
+    except Exception as e:
+        print(f"❌ MIDDLEWARE ERROR: {e}")
+        raise e
 
 # ---------------------------------------------------------
 # STATIC FILES
