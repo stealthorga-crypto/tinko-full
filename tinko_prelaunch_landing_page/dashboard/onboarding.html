@@ -364,6 +364,9 @@
         async function completionStep1() {
             try {
                 const btn = document.getElementById('btnStep1');
+                // Ensure button exists before proceeding (safety)
+                if (!btn) return;
+
                 const originalText = btn.innerHTML;
 
                 // 1. Safe Element Access
@@ -431,19 +434,16 @@
                 console.error("Step-1 Error:", error);
                 alert(error.message || "An unexpected error occurred.");
             } finally {
-                // Always reset button state on error or success (if we weren't navigating away, 
-                // but here nextStep() changes the view, so resetting is fine as cleanup)
-                // Actually, if we succeed, we move to next step, so button state matters less, 
-                // but if nextStep fails or is instantaneous, keeping it disabled might be good.
-                // However, requirement says "Spinner must stop on validation failure" (handled above)
-                // and "On failure... spinner must stop". 
-                // If success, we change views.
-                // We'll reset it only if we didn't succeed or if strictly needed. 
-                // To be safe and compliant with "stopLoading() is called in ALL error paths":
-                if (btn.disabled && document.getElementById('step2').classList.contains('opacity-0')) {
-                    // Only reset if we haven't moved to step 2 (primitive check for opacity-0, not 'hidden')
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
+                // Ensure btn is defined in this scope or re-fetch safely
+                const btn = document.getElementById('btnStep1');
+                if (btn) {
+                    // Reset if we didn't succeed (check by seeing if step 2 is still hidden/opacity-0)
+                    // Or if there was an error that didn't trigger navigation
+                    if (btn.disabled && document.getElementById('step2').classList.contains('opacity-0')) {
+                        // Restore original text only if we have it, or set default
+                        btn.innerHTML = '<span>Continue</span><i class="ph-bold ph-arrow-right"></i>';
+                        btn.disabled = false;
+                    }
                 }
             }
         }
