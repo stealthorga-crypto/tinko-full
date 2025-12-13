@@ -153,3 +153,57 @@ def update_next_retry_at(
         "next_retry_at": attempt.next_retry_at.isoformat() if attempt.next_retry_at else None,
         "status": attempt.status,
     }
+
+
+@router.get("/verify/{token}")
+def verify_recovery_token(token: str, db: Session = Depends(get_db)):
+    """
+    JSON API for the static pay.html page.
+    Validates token, selects gateway, and returns credentials/config.
+    """
+    from app.services.smart_router import smart_router
+    
+    # 1. Validate Token
+    attempt = db.query(models.RecoveryAttempt).filter(models.RecoveryAttempt.token == token).first()
+    if not attempt:
+        raise HTTPException(status_code=404, detail="Invalid or Expired Link")
+        
+    # Check expiry
+    if attempt.expires_at and attempt.expires_at.replace(tzinfo=timezone.utc) < datetime.now(timezone.utc):
+         raise HTTPException(status_code=400, detail="Link has expired")
+         
+    txn = attempt.transaction
+    if not txn:
+        raise HTTPException(status_code=404, detail="Transaction Not Found")
+        
+    org = txn.organization
+    
+    # 2. Smart Routing Logic
+    gateway_config = smart_router.select_gateway(org, attempt_count=1) # Default to 1 for verify check
+    
+    if not gateway_config:
+        raise HTTPException(status_code=400, detail="Payment Configuration Error: No active gateway found.")
+        
+    provider = gateway_config["provider"]
+    creds = gateway_config["creds"]
+    
+    # 3. Prepare Response
+    response = {
+        "valid": True,
+        "amount": txn.amount, # In cents/paise
+        "currency": txn.currency.upper(),
+        "merchant_name": org.name if org else "Merchant",
+        "description": txn.description or "Payment Recovery",
+        "customer_email": txn.customer_email,
+        "customer_phone": txn.customer_phone,
+        "provider": provider,
+        "key_id": None,
+        "order_id": txn.gateway_order_id, # In a real implementation, we might need to create a NEW order here
+    }
+    
+    if provider == "razorpay":
+        response["key_id"] = creds.get("key_id")
+    elif provider == "stripe":
+        response["publishable_key"] = creds.get("publishable_key")
+        
+    return response
