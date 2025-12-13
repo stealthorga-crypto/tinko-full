@@ -7,6 +7,8 @@ from fastapi import HTTPException
 # Load Auth0 Config
 AUTH0_DOMAIN = os.getenv("AUTH0_DOMAIN")
 AUTH0_AUDIENCE = os.getenv("AUTH0_AUDIENCE")
+# Add Client ID to allowed audiences to support ID Tokens from frontend
+VALID_AUDIENCES = [AUTH0_AUDIENCE, "mwXrWjQ75jsqOQLxiTgESqLBhAU4yMS0"]
 ALGORITHMS = ["RS256"]
 
 class VerifyToken:
@@ -47,7 +49,8 @@ class VerifyToken:
                 self.token,
                 rsa_key,
                 algorithms=ALGORITHMS,
-                audience=AUTH0_AUDIENCE,
+                algorithms=ALGORITHMS,
+                audience=VALID_AUDIENCES,
                 issuer=self.issuer
             )
         except jwt.ExpiredSignatureError:
