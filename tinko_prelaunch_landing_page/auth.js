@@ -73,12 +73,13 @@ async function initAuth() {
 
         console.log("Auth0 client ready.");
 
-        // If already logged in → process immediately
-        const isLoggedIn = await auth0Client.isAuthenticated();
-        if (isLoggedIn) {
-            console.log("User already logged in. Processing...");
-            await processLogin();
-        }
+        // If already logged in → DO NOT process immediately.
+        // Let the user lick "Login" to verify intent.
+        // const isLoggedIn = await auth0Client.isAuthenticated();
+        // if (isLoggedIn) {
+        //    console.log("User already logged in. Processing...");
+        //    await processLogin();
+        // }
 
     } catch (err) {
         console.error("AUTH0 INIT ERROR:", err);
