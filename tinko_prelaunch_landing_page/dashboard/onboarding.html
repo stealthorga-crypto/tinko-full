@@ -362,14 +362,10 @@
         // API HANDLERS
         // -----------------------
         async function completionStep1() {
-            // Validate Step 1
-            const storeName = document.getElementById('storeName').value;
-            const businessType = document.getElementById('businessType').value;
-            const email = document.getElementById('supportEmail').value;
-            const btn = document.getElementById('btnStep1');
-            const originalText = btn.innerHTML;
-
             try {
+                const btn = document.getElementById('btnStep1');
+                const originalText = btn.innerHTML;
+
                 // 1. Safe Element Access
                 const storeNameEl = document.getElementById('storeName');
                 const businessTypeEl = document.getElementById('businessType');
