@@ -1,0 +1,13 @@
+<!-- callback-cross-auth.html -->
+<!-- Required for Auth0 Cross-Origin Authentication Fallback -->
+
+<head>
+    <script src="https://cdn.auth0.com/js/auth0/9.11/auth0.min.js"></script>
+    <script type="text/javascript">
+        var auth0Client = new auth0.WebAuth({
+            clientID: 'mwXrWjQ75jsqOQLxiTgESqLBhAU4yMS0',
+            domain: 'dev-ukr8ritsk6nfv768.us.auth0.com'
+        });
+        auth0Client.crossOriginVerification();
+    </script>
+</head>
