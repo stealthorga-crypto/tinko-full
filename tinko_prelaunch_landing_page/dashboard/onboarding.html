@@ -366,44 +366,53 @@
             const storeName = document.getElementById('storeName').value;
             const businessType = document.getElementById('businessType').value;
             const email = document.getElementById('supportEmail').value;
-            const phone = document.getElementById('supportPhone').value;
-
-            if (!storeName) return alert("Please enter Store Name.");
-            if (!email) return alert("Please enter Support Email.");
-
-            // API Call Details
             const btn = document.getElementById('btnStep1');
             const originalText = btn.innerHTML;
-            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Saving...';
-            btn.disabled = true;
-
-            const token = localStorage.getItem('tinko_access_token');
-
-            // Gather defaults from Step 2 to satisfy payload requirements
-            const brandColor = document.getElementById('brandColor').value;
-            const contextFont = document.getElementById('fontFamily').value;
-            const voice = document.querySelector('input[name="voice"]:checked').value;
-
-            const payload = {
-                business_name: storeName, // mapped from shop_name
-                business_type: "SAAS",    // Enum mapping or just string
-                support_email: email,
-                email: email,             // Send as both to be safe depending on schema
-                phone: phone,
-
-                // Branding Defaults
-                brand_color: brandColor,
-                font_family: contextFont,
-                voice_preference: voice,
-
-                // Required Schema Fields
-                product_description: "Store Setup",
-            };
-
-            // Map Business Type to Enum if needed, here keeping simple
-            if (businessType) payload.business_type = businessType.toUpperCase() === 'PVT_LTD' ? 'SAAS' : 'ECOMMERCE'; // Simple mapping fallback
 
             try {
+                // 1. Safe Element Access
+                const storeNameEl = document.getElementById('storeName');
+                const businessTypeEl = document.getElementById('businessType');
+                const supportEmailEl = document.getElementById('supportEmail');
+                const supportPhoneEl = document.getElementById('supportPhone');
+
+                // 2. Value Extraction & Trimming
+                const storeName = storeNameEl?.value?.trim();
+                const businessType = businessTypeEl?.value?.trim();
+                const supportEmail = supportEmailEl?.value?.trim();
+                const supportPhone = supportPhoneEl?.value?.trim();
+
+                // 3. Validation
+                if (!storeName || !businessType || !supportEmail || !supportPhone) {
+                    alert("Please fill all required fields.");
+                    return;
+                }
+
+                // 4. Start Loading
+                btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Saving...';
+                btn.disabled = true;
+
+                const token = localStorage.getItem('tinko_access_token');
+                if (!token) {
+                    throw new Error("No access token found. Please login again.");
+                }
+
+                // 5. Payload Construction (Step 1 Fields ONLY)
+                const payload = {
+                    business_name: storeName,
+                    business_type: (businessType && businessType.toUpperCase() === 'PVT_LTD') ? 'SAAS' : 'ECOMMERCE',
+                    support_email: supportEmail,
+                    email: supportEmail,
+                    phone: supportPhone,
+                    product_description: "Store Setup",
+
+                    // Defaults for required schema fields to avoid null errors if backend is strict
+                    // We will update these properly in Step 2
+                    brand_color: "#2563eb",
+                    font_family: "Inter",
+                    voice_preference: "PROFESSIONAL"
+                };
+
                 const res = await fetch(`${API_BASE}/v1/customer/onboarding`, {
                     method: 'POST',
                     headers: {
@@ -416,20 +425,30 @@
                 const data = await res.json();
 
                 if (!res.ok) {
-                    alert(data.detail || "Failed to create organization.");
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
-                    return;
+                    throw new Error(data.detail || "Failed to create organization.");
                 }
 
                 // Success
                 nextStep();
 
-            } catch (e) {
-                console.error(e);
-                alert("Network error occurred.");
-                btn.innerHTML = originalText;
-                btn.disabled = false;
+            } catch (error) {
+                console.error("Step-1 Error:", error);
+                alert(error.message || "An unexpected error occurred.");
+            } finally {
+                // Always reset button state on error or success (if we weren't navigating away, 
+                // but here nextStep() changes the view, so resetting is fine as cleanup)
+                // Actually, if we succeed, we move to next step, so button state matters less, 
+                // but if nextStep fails or is instantaneous, keeping it disabled might be good.
+                // However, requirement says "Spinner must stop on validation failure" (handled above)
+                // and "On failure... spinner must stop". 
+                // If success, we change views.
+                // We'll reset it only if we didn't succeed or if strictly needed. 
+                // To be safe and compliant with "stopLoading() is called in ALL error paths":
+                if (btn.disabled && document.getElementById('step2').classList.contains('opacity-0')) {
+                    // Only reset if we haven't moved to step 2 (primitive check for opacity-0, not 'hidden')
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
             }
         }
 
