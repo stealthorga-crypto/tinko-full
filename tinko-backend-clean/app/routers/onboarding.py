@@ -130,3 +130,48 @@ async def preview_recovery_email(
         body=result.get("body", "")
     )
 
+from pydantic import BaseModel, EmailStr
+from typing import Optional
+
+class BusinessInfoRequest(BaseModel):
+    store_name: str
+    business_type: str
+    support_email: EmailStr
+    support_phone: str
+
+class BusinessInfoResponse(BaseModel):
+    message: str
+    next: str
+
+@router.post("/business", response_model=BusinessInfoResponse)
+def save_business_info(
+    payload: BusinessInfoRequest,
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+):
+    record = (
+        db.query(OnboardingStatus)
+        .filter(OnboardingStatus.user_id == user.user_id)
+        .first()
+    )
+
+    if not record:
+        record = OnboardingStatus(user_id=user.user_id, status="not_started")
+        db.add(record)
+
+    # Save business info (add these columns in model if missing)
+    record.store_name = payload.store_name
+    record.business_type = payload.business_type
+    record.support_email = payload.support_email
+    record.support_phone = payload.support_phone
+
+    # Move onboarding forward (you can decide status name)
+    if record.status != "completed":
+        record.status = "business_completed"
+
+    db.commit()
+
+    return BusinessInfoResponse(
+        message="Business info saved",
+        next="/onboarding/gateway"
+    )
