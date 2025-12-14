@@ -49,7 +49,6 @@ class VerifyToken:
                 self.token,
                 rsa_key,
                 algorithms=ALGORITHMS,
-                algorithms=ALGORITHMS,
                 audience=VALID_AUDIENCES,
                 issuer=self.issuer
             )
