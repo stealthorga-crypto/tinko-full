@@ -2,706 +2,204 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Onboarding — Tinko</title>
-    <link rel="stylesheet" href="../output.css">
-    <link rel="stylesheet" href="../assets/css/fonts.css">
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onboarding — Tinko</title>
 
-    <!-- Tailwind Config Removed: Using output.css -->
+  <link rel="stylesheet" href="../output.css" />
+  <link rel="stylesheet" href="../assets/css/fonts.css" />
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-    <style>
-        .step-circle {
-            transition: all 0.3s ease;
-        }
-
-        .step-line {
-            transition: all 0.3s ease;
-        }
-    </style>
+  <style>
+    .step-circle { transition: all 0.3s ease; }
+  </style>
 </head>
 
-<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4 font-sans text-slate-900 relative">
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4 font-sans text-slate-900">
 
-    <!-- Logout Button -->
-    <button onclick="logout()"
-        class="fixed top-6 right-6 z-50 px-4 py-2 bg-white/80 backdrop-blur border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:text-red-600 hover:border-red-200 transition shadow-sm flex items-center gap-2">
-        <i class="ph-bold ph-sign-out"></i>
-        Logout
-    </button>
+<!-- LOGOUT -->
+<button onclick="logout()"
+  class="fixed top-6 right-6 z-50 px-4 py-2 bg-white border rounded-lg text-sm text-slate-600 hover:text-red-600">
+  <i class="ph-bold ph-sign-out"></i> Logout
+</button>
 
-    <!-- Central Card -->
-    <div class="bg-white rounded-3xl shadow-xl w-full max-w-xl overflow-hidden relative min-h-[500px] flex flex-col">
+<div class="bg-white rounded-3xl shadow-xl w-full max-w-xl min-h-[520px] flex flex-col overflow-hidden">
 
-        <!-- Progress Header -->
-        <div class="px-8 pt-8 pb-4">
-            <div class="flex justify-between items-center relative">
-                <!-- Background Line -->
-                <div class="absolute top-1/2 left-0 w-full h-0.5 bg-slate-200 -z-0"></div>
-                <!-- Active Line -->
-                <div id="progressLine"
-                    class="absolute top-1/2 left-0 h-0.5 bg-blue-600 -z-0 transition-all duration-500"
-                    style="width: 0%"></div>
+  <!-- PROGRESS -->
+  <div class="px-8 pt-8 pb-4 relative">
+    <div class="absolute top-1/2 left-0 w-full h-0.5 bg-slate-200"></div>
+    <div id="progressLine"
+      class="absolute top-1/2 left-0 h-0.5 bg-blue-600 transition-all"
+      style="width:0%"></div>
 
-                <!-- Steps -->
-                <div class="step-circle relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-500"
-                    data-step="1">1</div>
-                <div class="step-circle relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-500"
-                    data-step="2">2</div>
-                <div class="step-circle relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-500"
-                    data-step="3">3</div>
-                <div class="step-circle relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-500"
-                    data-step="4">4</div>
-            </div>
-        </div>
-
-        <!-- Content Area -->
-        <div class="flex-1 relative px-8 py-4">
-
-            <!-- STEP 1: Business Profile -->
-            <div id="step1"
-                class="absolute inset-0 px-8 py-4 transition-all duration-500 opacity-0 translate-y-4 pointer-events-none">
-                <div class="space-y-6">
-                    <div class="text-center mb-6">
-                        <h2 class="text-2xl font-bold text-slate-900">Tell us about your business</h2>
-                        <p class="text-slate-500 text-sm">We need a few details to set up your organization.</p>
-                    </div>
-
-                    <div class="space-y-4">
-                        <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Store Name</label>
-                            <input type="text" id="storeName" placeholder="e.g. Acme Clothing"
-                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none transition text-sm">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Business
-                                Type</label>
-                            <select id="businessType"
-                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none transition text-sm bg-white">
-                                <option value="individual">Individual / Freelancer</option>
-                                <option value="proprietor">Sole Proprietorship</option>
-                                <option value="pvt_ltd" selected>Private Limited</option>
-                                <option value="llp">LLP</option>
-                            </select>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Support
-                                    Email</label>
-                                <input type="email" id="supportEmail" placeholder="help@acme.com"
-                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none transition text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Support
-                                    Phone</label>
-                                <input type="tel" id="supportPhone" placeholder="+91 98765 43210"
-                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none transition text-sm">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="pt-4">
-                        <button onclick="completionStep1()" id="btnStep1"
-                            class="w-full bg-blue-600 text-white font-semibold py-3.5 rounded-xl hover:bg-blue-700 transition flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20">
-                            <span>Continue</span>
-                            <i class="ph-bold ph-arrow-right"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- STEP 2: Branding -->
-            <div id="step2"
-                class="absolute inset-0 px-8 py-4 transition-all duration-500 opacity-0 translate-y-4 pointer-events-none">
-                <div class="space-y-6">
-                    <div class="text-center mb-6">
-                        <h2 class="text-2xl font-bold text-slate-900">Customize your Look</h2>
-                        <p class="text-slate-500 text-sm">Make the recovery emails feel like your blue.</p>
-                    </div>
-
-                    <div class="space-y-5">
-                        <div class="flex items-center gap-4">
-                            <div class="flex-1">
-                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Brand
-                                    Color</label>
-                                <div class="flex items-center gap-3">
-                                    <input type="color" id="blueColor" value="#2563eb"
-                                        class="h-12 w-12 p-1 rounded-lg border border-slate-200 cursor-pointer">
-                                    <input type="text" id="blueColorText" value="#2563eb"
-                                        class="flex-1 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-mono text-sm uppercase"
-                                        readonly>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Font Family</label>
-                            <select id="fontFamily"
-                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none transition text-sm bg-white">
-                                <option value="Inter">Inter (Clean)</option>
-                                <option value="Plus Jakarta Sans">Plus Jakarta Sans (Modern)</option>
-                                <option value="Poppins">Poppins (Friendly)</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-2">Voice
-                                Preference</label>
-                            <div class="grid grid-cols-3 gap-3">
-                                <label class="cursor-pointer">
-                                    <input type="radio" name="voice" value="FRIENDLY" class="peer sr-only">
-                                    <div
-                                        class="p-3 rounded-xl border border-slate-200 text-center peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-600 transition hover:bg-slate-50">
-                                        <div class="text-2xl mb-1">😊</div>
-                                        <div class="text-xs font-bold">Friendly</div>
-                                    </div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="radio" name="voice" value="PROFESSIONAL" class="peer sr-only" checked>
-                                    <div
-                                        class="p-3 rounded-xl border border-slate-200 text-center peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-600 transition hover:bg-slate-50">
-                                        <div class="text-2xl mb-1">💼</div>
-                                        <div class="text-xs font-bold">Pro</div>
-                                    </div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="radio" name="voice" value="WITTY" class="peer sr-only">
-                                    <div
-                                        class="p-3 rounded-xl border border-slate-200 text-center peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-600 transition hover:bg-slate-50">
-                                        <div class="text-2xl mb-1">⚡</div>
-                                        <div class="text-xs font-bold">Witty</div>
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="pt-6 flex gap-3">
-                        <button onclick="prevStep()"
-                            class="px-6 py-3.5 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition">
-                            Back
-                        </button>
-                        <button onclick="completionStep2()" id="btnStep2"
-                            class="flex-1 bg-blue-600 text-white font-semibold py-3.5 rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-600/20">
-                            Continue
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- STEP 3: Gateway (Placeholder) -->
-            <div id="step3"
-                class="absolute inset-0 px-8 py-4 transition-all duration-500 opacity-0 translate-y-4 pointer-events-none">
-                <div class="space-y-6 h-full flex flex-col justify-center text-center">
-                    <div
-                        class="w-20 h-20 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <i class="ph-duotone ph-plugs-connected text-4xl"></i>
-                    </div>
-
-                    <div>
-                        <h2 class="text-2xl font-bold text-slate-900 mb-2">Connect Your Store</h2>
-                        <p class="text-slate-500">Choose your platform to auto-sync failed orders.</p>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4 mt-6">
-                        <!-- Shopify -->
-                        <button onclick="connectShopify()"
-                            class="p-4 rounded-xl border-2 border-slate-100 hover:border-[#95BF47] hover:bg-[#95BF47]/5 transition group">
-                            <img src="https://cdn.worldvectorlogo.com/logos/shopify.svg"
-                                class="h-8 mx-auto mb-2 grayscale group-hover:grayscale-0 transition">
-                            <span class="text-sm font-semibold text-slate-600 group-hover:text-[#95BF47]">Shopify</span>
-                        </button>
-
-                        <!-- WooCommerce -->
-                        <button
-                            class="p-4 rounded-xl border-2 border-slate-100 hover:border-purple-500 hover:bg-purple-50 transition group">
-                            <img src="https://cdn.worldvectorlogo.com/logos/woocommerce.svg"
-                                class="h-8 mx-auto mb-2 grayscale group-hover:grayscale-0 transition">
-                            <span
-                                class="text-sm font-semibold text-slate-600 group-hover:text-purple-600">WooCommerce</span>
-                        </button>
-                    </div>
-
-                    <div class="pt-8 flex gap-3 w-full">
-                        <button onclick="prevStep()"
-                            class="px-6 py-3.5 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition">
-                            Back
-                        </button>
-                        <button onclick="nextStep()"
-                            class="flex-1 bg-blue-600 text-white font-semibold py-3.5 rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-600/20">
-                            Skip for now
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- STEP 4: Complete -->
-            <div id="step4"
-                class="absolute inset-0 px-8 py-4 transition-all duration-500 opacity-0 translate-y-4 pointer-events-none">
-                <div class="space-y-6 h-full flex flex-col justify-center text-center">
-
-                    <div class="relative w-24 h-24 mx-auto mb-6 flex items-center justify-center">
-                        <div class="absolute inset-0 bg-green-100 rounded-full animate-ping opacity-75"></div>
-                        <div class="relative w-24 h-24 bg-green-500 rounded-full flex items-center justify-center text-white scale-0"
-                            id="successIcon">
-                            <i class="ph-bold ph-check text-5xl"></i>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h2 class="text-3xl font-bold text-slate-900 mb-2">Setup Complete!</h2>
-                        <p class="text-slate-500">Your organization is ready to recover revenue.</p>
-                    </div>
-
-                    <div class="pt-8">
-                        <a href="index.html"
-                            class="block w-full bg-blue-600 text-white font-semibold py-4 rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-600/20">
-                            Go to Dashboard
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-        </div>
+    <div class="flex justify-between relative z-10">
+      <div class="step-circle" data-step="1">1</div>
+      <div class="step-circle" data-step="2">2</div>
+      <div class="step-circle" data-step="3">3</div>
+      <div class="step-circle" data-step="4">4</div>
     </div>
+  </div>
 
-    <!-- Scripts -->
-    <script>
-        // -----------------------
-        // STATE & CONFIG
-        // -----------------------
-        let currentStep = 1;
-        const totalSteps = 4;
+  <!-- CONTENT -->
+  <div class="flex-1 relative px-8 py-6">
 
-        const API_BASE = (() => {
-            const h = window.location.hostname;
-            if (!h || h === 'localhost' || h === '127.0.0.1') return "http://127.0.0.1:8000";
-            return 'https://tinko-2.onrender.com';
-        })();
+    <!-- STEP 1 -->
+    <section id="step1" class="step">
+      <h2 class="text-2xl font-bold mb-2 text-center">Business details</h2>
+      <p class="text-sm text-slate-500 mb-6 text-center">Set up your organization</p>
 
-        // -----------------------
-        // INITIALIZATION
-        // -----------------------
-        document.addEventListener('DOMContentLoaded', () => {
-            // Listeners
-            document.getElementById('blueColor').addEventListener('input', (e) => {
-                document.getElementById('blueColorText').value = e.target.value;
-            });
+      <input id="storeName" placeholder="Store Name" class="input" />
+      <select id="businessType" class="input mt-3">
+        <option value="individual">Individual</option>
+        <option value="proprietor">Proprietor</option>
+        <option value="pvt_ltd" selected>Private Limited</option>
+        <option value="llp">LLP</option>
+      </select>
 
-            // Check auth
-            const token = localStorage.getItem('tinko_access_token');
-            if (!token) {
-                // Redirect to login if needed, or just let them stay if it's strictly decoupled
-                // For safety:
-                console.warn("No token found. API calls will fail.");
-            }
+      <input id="supportEmail" placeholder="Support Email" class="input mt-3" />
+      <input id="supportPhone" placeholder="Support Phone" class="input mt-3" />
 
-            // Initial Render
-            renderStep();
-        });
+      <button id="btnStep1" onclick="saveBusiness()"
+        class="btn-primary mt-6 w-full">Continue</button>
+    </section>
 
-        // -----------------------
-        // NAVIGATION LOGIC
-        // -----------------------
-        function renderStep() {
-            // 1. Progress Bar & Circles
-            const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
-            document.getElementById('progressLine').style.width = `${progress}%`;
+    <!-- STEP 2 -->
+    <section id="step2" class="step hidden">
+      <h2 class="text-2xl font-bold mb-2 text-center">Branding</h2>
 
-            for (let i = 1; i <= totalSteps; i++) {
-                const circle = document.querySelector(`.step-circle[data-step="${i}"]`);
-                if (i <= currentStep) {
-                    circle.classList.remove('bg-slate-200', 'text-slate-500');
-                    circle.classList.add('bg-brand-600', 'text-white');
-                } else {
-                    circle.classList.remove('bg-brand-600', 'text-white');
-                    circle.classList.add('bg-slate-200', 'text-slate-500');
-                }
-            }
+      <label class="block text-sm mt-4">Brand Color</label>
+      <input type="color" id="brandColor" value="#2563eb" />
 
-            // 2. Show/Hide Slides
-            for (let i = 1; i <= totalSteps; i++) {
-                const slide = document.getElementById(`step${i}`);
-                if (i === currentStep) {
-                    slide.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
-                    slide.classList.add('animate-fade-up');
-                } else {
-                    slide.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
-                    slide.classList.remove('animate-fade-up');
-                }
-            }
+      <label class="block text-sm mt-4">Font</label>
+      <select id="fontFamily" class="input">
+        <option value="Inter">Inter</option>
+        <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+        <option value="Poppins">Poppins</option>
+      </select>
 
-            // 3. Special Animation for Success Step
-            if (currentStep === 4) {
-                const icon = document.getElementById('successIcon');
-                // Reset animation
-                icon.classList.remove('animate-pop');
-                void icon.offsetWidth; // trigger reflow
-                icon.classList.add('animate-pop');
-            }
-        }
+      <label class="block text-sm mt-4">Voice</label>
+      <select id="voice" class="input">
+        <option value="PROFESSIONAL">Professional</option>
+        <option value="FRIENDLY">Friendly</option>
+        <option value="WITTY">Witty</option>
+      </select>
 
-        function nextStep() {
-            if (currentStep < totalSteps) {
-                currentStep++;
-                renderStep();
-            }
-        }
+      <button id="btnStep2" onclick="saveBranding()"
+        class="btn-primary mt-6 w-full">Continue</button>
+    </section>
 
-        function prevStep() {
-            if (currentStep > 1) {
-                currentStep--;
-                renderStep();
-            }
-        }
+    <!-- STEP 3 -->
+    <section id="step3" class="step hidden text-center">
+      <h2 class="text-2xl font-bold">Connect your store</h2>
+      <p class="text-slate-500 mt-2">You can do this now or later</p>
 
-        // -----------------------
-        // API HANDLERS
-        // -----------------------
-        async function completionStep1() {
-            try {
-                const btn = document.getElementById('btnStep1');
-                // Ensure button exists before proceeding (safety)
-                if (!btn) return;
+      <button onclick="nextStep()" class="btn-primary mt-6">Skip for now</button>
+    </section>
 
-                const originalText = btn.innerHTML;
+    <!-- STEP 4 -->
+    <section id="step4" class="step hidden text-center">
+      <h2 class="text-3xl font-bold">All set 🎉</h2>
+      <p class="text-slate-500 mt-2">Your account is ready</p>
 
-                // 1. Safe Element Access
-                const storeNameEl = document.getElementById('storeName');
-                const businessTypeEl = document.getElementById('businessType');
-                const supportEmailEl = document.getElementById('supportEmail');
-                const supportPhoneEl = document.getElementById('supportPhone');
+      <a href="/dashboard/index.html" class="btn-primary mt-6 inline-block">
+        Go to dashboard
+      </a>
+    </section>
 
-                // 2. Value Extraction & Trimming
-                const storeName = storeNameEl?.value?.trim();
-                const businessType = businessTypeEl?.value?.trim();
-                const supportEmail = supportEmailEl?.value?.trim();
-                const supportPhone = supportPhoneEl?.value?.trim();
+  </div>
+</div>
 
-                // 3. Validation
-                if (!storeName || !businessType || !supportEmail || !supportPhone) {
-                    alert("Please fill all required fields.");
-                    return;
-                }
+<script>
+const API_BASE = location.hostname.includes('localhost')
+  ? 'http://127.0.0.1:8000'
+  : 'https://tinko-2.onrender.com';
 
-                // 4. Start Loading
-                btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Saving...';
-                btn.disabled = true;
+let currentStep = 1;
 
-                const token = localStorage.getItem('tinko_access_token');
-                if (!token) {
-                    throw new Error("No access token found. Please login again.");
-                }
+function render() {
+  document.querySelectorAll('.step').forEach((s, i) => {
+    s.classList.toggle('hidden', i !== currentStep - 1);
+  });
 
-                // 5. Payload Construction (Step 1 Fields ONLY)
-                const payload = {
-                    business_name: storeName,
-                    business_type: (businessType && businessType.toUpperCase() === 'PVT_LTD') ? 'SAAS' : 'ECOMMERCE',
-                    support_email: supportEmail,
-                    email: supportEmail,
-                    phone: supportPhone,
-                    product_description: "Store Setup",
+  document.getElementById('progressLine').style.width =
+    ((currentStep - 1) / 3) * 100 + '%';
+}
 
-                    // Defaults for required schema fields to avoid null errors if backend is strict
-                    // We will update these properly in Step 2
-                    brand_color: "#2563eb",
-                    font_family: "Inter",
-                    voice_preference: "PROFESSIONAL"
-                };
+function nextStep() {
+  currentStep++;
+  render();
+}
 
-                const res = await fetch(`${API_BASE}/v1/onboarding`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify(payload)
-                });
+async function saveBusiness() {
+  const token = localStorage.getItem('tinko_access_token');
+  if (!token) return alert('Login expired');
 
-                const data = await res.json();
+  const payload = {
+    store_name: storeName.value.trim(),
+    business_type: businessType.value,
+    support_email: supportEmail.value.trim(),
+    support_phone: supportPhone.value.trim()
+  };
 
-                if (!res.ok) {
-                    throw new Error(data.detail || "Failed to create organization.");
-                }
+  const res = await fetch(`${API_BASE}/v1/onboarding/business`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify(payload)
+  });
 
-                // Success
-                nextStep();
+  if (!res.ok) return alert('Failed to save business');
 
-            } catch (error) {
-                console.error("Step-1 Error:", error);
-                alert(error.message || "An unexpected error occurred.");
-            } finally {
-                // Ensure btn is defined in this scope or re-fetch safely
-                const btn = document.getElementById('btnStep1');
-                if (btn) {
-                    // Reset if we didn't succeed (check by seeing if step 2 is still hidden/opacity-0)
-                    // Or if there was an error that didn't trigger navigation
-                    if (btn.disabled && document.getElementById('step2').classList.contains('opacity-0')) {
-                        // Restore original text only if we have it, or set default
-                        btn.innerHTML = '<span>Continue</span><i class="ph-bold ph-arrow-right"></i>';
-                        btn.disabled = false;
-                    }
-                }
-            }
-        }
+  nextStep();
+}
 
-        async function completionStep2() {
-            // Validate Step 2
-            // Since API call was Step 1, we should update the branding now 
-            // to ensure meaningful user changes are saved.
+async function saveBranding() {
+  const token = localStorage.getItem('tinko_access_token');
 
-            const btn = document.getElementById('btnStep2');
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Updating...';
-            btn.disabled = true;
+  const payload = {
+    brand_color: brandColor.value,
+    font_family: fontFamily.value,
+    voice_preference: voice.value
+  };
 
-            const storeName = document.getElementById('storeName').value;
-            const brandColor = document.getElementById('brandColor').value;
-            const fontFamily = document.getElementById('fontFamily').value;
-            const voice = document.querySelector('input[name="voice"]:checked').value;
+  const res = await fetch(`${API_BASE}/v1/onboarding/branding`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify(payload)
+  });
 
-            const payload = {
-                business_name: storeName,
-                brand_color: brandColor,
-                font_family: fontFamily,
-                voice_preference: voice
-            };
+  nextStep();
+}
 
-            const token = localStorage.getItem('tinko_access_token');
+function logout() {
+  localStorage.removeItem('tinko_access_token');
+  location.href = '/login.html';
+}
 
-            try {
-                // Using POST /onboarding again or /profile to update
-                // Since onboarding is "Complete Onboarding", hitting it again updates existing org
-                const res = await fetch(`${API_BASE}/v1/onboarding`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify(payload)
-                });
+render();
+</script>
 
-                if (!res.ok) {
-                    // Fail silently or warn? Warn for now.
-                    console.warn("Failed to update branding in backend.");
-                }
+<style>
+.input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+.btn-primary {
+  background: #2563eb;
+  color: white;
+  padding: 12px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.hidden { display: none; }
+</style>
 
-                nextStep(); // Proceed regardless
-
-            } catch (e) {
-                console.error(e);
-                nextStep(); // Proceed on error to not block user
-            }
-        }
-
-        // -----------------------
-        // SHOPIFY CONNECTOR LOGIC
-        // -----------------------
-        let currentSlug = null;
-
-        async function connectShopify() {
-            const btn = document.querySelector('button[onclick="connectShopify()"]');
-            const originalContent = btn.innerHTML;
-
-            try {
-                // 1. Show Loading State
-                btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i>';
-
-                // 2. Fetch Profile to get Slug (if not already known)
-                const token = localStorage.getItem('tinko_access_token');
-                const res = await fetch(`${API_BASE}/v1/customer/profile`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                const data = await res.json();
-
-                if (!data.slug) {
-                    alert("Please complete the previous steps to generate your organization first.");
-                    btn.innerHTML = originalContent;
-                    return;
-                }
-                currentSlug = data.slug;
-
-                // 3. Construct Webhook URL
-                const webhookUrl = `${API_BASE}/v1/connectors/shopify/webhooks/${currentSlug}/orders/cancelled`;
-
-                // 4. Populate Modal
-                document.getElementById('webhook-url-input').value = webhookUrl;
-
-                // 5. Show Modal
-                document.getElementById('shopify-modal').classList.remove('hidden');
-                document.getElementById('shopify-modal').classList.add('flex');
-
-            } catch (e) {
-                console.error(e);
-                alert("Could not load connection details.");
-            } finally {
-                btn.innerHTML = originalContent;
-            }
-        }
-
-        function closeShopifyModal() {
-            document.getElementById('shopify-modal').classList.add('hidden');
-            document.getElementById('shopify-modal').classList.remove('flex');
-        }
-
-        function copyWebhookUrl() {
-            const copyText = document.getElementById("webhook-url-input");
-            copyText.select();
-            copyText.setSelectionRange(0, 99999);
-            navigator.clipboard.writeText(copyText.value);
-
-            const btn = document.getElementById('copy-btn');
-            const originalIcon = btn.innerHTML;
-            btn.innerHTML = '<i class="ph-bold ph-check text-green-600"></i>';
-            setTimeout(() => btn.innerHTML = originalIcon, 2000);
-        }
-
-        async function saveShopifySecret() {
-            const secret = document.getElementById('shopify-secret').value;
-            if (!secret) return alert("Please paste the Signing Secret from Shopify.");
-
-            const btn = document.getElementById('save-secret-btn');
-            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Saving...';
-            btn.disabled = true;
-
-            try {
-                const token = localStorage.getItem('tinko_access_token');
-
-                // We reuse the onboarding/profile endpoint to update credentials
-                // The backend requires business_name but ignores it for partial updates if logic allows
-                // We'll send business_name just in case validator is strict
-                const shopName = document.getElementById('storeName').value || "My Store";
-
-                const payload = {
-                    business_name: shopName,
-                    gateway_credentials: {
-                        shopify_secret: secret,
-                        shopify_connected_at: new Date().toISOString()
-                    }
-                };
-
-                const res = await fetch(`${API_BASE}/v1/onboarding`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                if (res.ok) {
-                    closeShopifyModal();
-                    // Optional: Show connected state on the button
-                    const shopifyBtn = document.querySelector('button[onclick="connectShopify()"]');
-                    shopifyBtn.classList.add('border-green-500', 'bg-green-50');
-                    shopifyBtn.innerHTML = `
-                         <div class="flex items-center gap-2 text-green-700">
-                            <i class="ph-fill ph-check-circle text-xl"></i>
-                            <span class="font-bold">Connected</span>
-                         </div>
-                    `;
-                    shopifyBtn.onclick = null; // Disable click
-
-                } else {
-                    alert("Failed to save secret.");
-                }
-            } catch (e) {
-                console.error(e);
-                alert("Network error.");
-            } finally {
-                btn.innerHTML = 'Verify & Connect';
-                btn.disabled = false;
-            }
-        }
-    </script>
-
-    <!-- SHOPIFY MODAL -->
-    <div id="shopify-modal"
-        class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden animate-fade-up">
-            <!-- Header -->
-            <div class="bg-slate-50 border-b border-slate-100 p-6 flex justify-between items-center">
-                <div class="flex items-center gap-3">
-                    <img src="https://cdn.worldvectorlogo.com/logos/shopify.svg" class="h-8">
-                    <h3 class="font-bold text-slate-800 text-lg">Connect Shopify</h3>
-                </div>
-                <button onclick="closeShopifyModal()" class="text-slate-400 hover:text-slate-600 transition">
-                    <i class="ph-bold ph-x text-xl"></i>
-                </button>
-            </div>
-
-            <!-- Body -->
-            <div class="p-6 space-y-6">
-                <!-- Step 1 -->
-                <div>
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="bg-slate-100 text-slate-600 font-bold text-xs px-2 py-0.5 rounded">STEP 1</span>
-                        <p class="text-sm font-semibold text-slate-700">Copy this URL</p>
-                    </div>
-                    <div class="flex gap-2">
-                        <input id="webhook-url-input" type="text" readonly
-                            class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-600 outline-none focus:border-brand-500 transition"
-                            value="Loading...">
-                        <button id="copy-btn" onclick="copyWebhookUrl()"
-                            class="p-2 bg-white border border-slate-200 rounded-lg text-slate-600 hover:text-brand-600 hover:border-brand-600 transition">
-                            <i class="ph-bold ph-copy"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Step 2 -->
-                <div class="bg-slate-50 p-4 rounded-xl border border-dotted border-slate-300">
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="bg-slate-200 text-slate-600 font-bold text-xs px-2 py-0.5 rounded">STEP 2</span>
-                        <p class="text-sm font-semibold text-slate-700">Paste in Shopify Admin</p>
-                    </div>
-                    <ol class="list-decimal list-inside text-xs text-slate-500 space-y-1 ml-1">
-                        <li>Go to <b>Settings > Notifications > Webhooks</b></li>
-                        <li>Click <b>Create webhook</b></li>
-                        <li><b>Event:</b> Order Cancelled</li>
-                        <li><b>Format:</b> JSON</li>
-                        <li><b>URL:</b> (Paste the link from Step 1)</li>
-                    </ol>
-                </div>
-
-                <!-- Step 3 -->
-                <div>
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="bg-slate-100 text-slate-600 font-bold text-xs px-2 py-0.5 rounded">STEP 3</span>
-                        <p class="text-sm font-semibold text-slate-700">Paste 'Signing Secret' Here</p>
-                    </div>
-                    <input id="shopify-secret" type="text" placeholder="shpss_xxxxxxxx..."
-                        class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm font-mono outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition">
-                    <p class="text-[10px] text-slate-400 mt-1">This allows us to verify the data is authentic.</p>
-                </div>
-
-            </div>
-
-            <!-- Footer -->
-            <div class="p-6 pt-0">
-                <button id="save-secret-btn" onclick="saveShopifySecret()"
-                    class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 transition shadow-lg">
-                    Verify & Connect
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- LOGOUT LOGIC -->
-    <script>
-        function logout() {
-            if (confirm("Are you sure you want to log out?")) {
-                localStorage.removeItem('tinko_access_token');
-                const domain = "dev-ukr8ritsk6nfv768.us.auth0.com";
-                const clientId = "mwXrWjQ75jsqOQLxiTgESqLBhAU4yMS0";
-                const returnTo = window.location.origin + "/login.html";
-                window.location.href = `https://${domain}/v2/logout?client_id=${clientId}&returnTo=${encodeURIComponent(returnTo)}`;
-            }
-        }
-    </script>
 </body>
-
 </html>
