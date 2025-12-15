@@ -164,11 +164,15 @@ async function processLogin() {
             }
 
         } else {
-            // If backend returns 401/403/500 → treat user as NEW
+            // ERROR HANDLING (Do NOT blindly redirect to onboarding)
             console.warn("Profile fetch failed with status:", res.status);
-            console.log("Redirect → Onboarding (fallback)");
 
-            window.location.href = `${basePath}/dashboard/onboarding.html`;
+            if (res.status === 401 || res.status === 403) {
+                showError("Authentication failed. Please try logging in again.");
+                localStorage.removeItem("tinko_access_token");
+            } else {
+                showError(`Login error: Server returned ${res.status}`);
+            }
         }
 
     } catch (err) {
