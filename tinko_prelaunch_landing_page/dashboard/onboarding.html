@@ -135,27 +135,45 @@
 
     async function saveBusiness() {
       const token = localStorage.getItem('tinko_access_token');
-      if (!token) return alert('Login expired');
+      if (!token) return alert('Login expired. Please log in again.');
+
+      const storeNameVal = document.getElementById('storeName').value.trim();
+      const businessTypeVal = document.getElementById('businessType').value;
+      const supportEmailVal = document.getElementById('supportEmail').value.trim();
+      const supportPhoneVal = document.getElementById('supportPhone').value.trim();
+
+      if (!storeNameVal || !supportEmailVal || !supportPhoneVal) {
+        return alert("Please fill in all fields.");
+      }
 
       const payload = {
-        store_name: storeName.value.trim(),
-        business_type: businessType.value,
-        support_email: supportEmail.value.trim(),
-        support_phone: supportPhone.value.trim()
+        store_name: storeNameVal,
+        business_type: businessTypeVal,
+        support_email: supportEmailVal,
+        support_phone: supportPhoneVal
       };
 
-      const res = await fetch(`${API_BASE}/v1/onboarding/business`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(payload)
-      });
+      try {
+        const res = await fetch(`${API_BASE}/v1/onboarding/business`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
 
-      if (!res.ok) return alert('Failed to save business');
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          console.error("Save Business Error:", res.status, errData);
+          return alert(`Failed to save: ${errData.detail || 'Server error ' + res.status}`);
+        }
 
-      nextStep();
+        nextStep();
+      } catch (error) {
+        console.error("Network Error:", error);
+        alert("Network error. Please check your internet connection or try again later.");
+      }
     }
 
     async function saveBranding() {
