@@ -178,23 +178,35 @@
 
     async function saveBranding() {
       const token = localStorage.getItem('tinko_access_token');
+      if (!token) return alert('Login expired. Please log in again.');
 
       const payload = {
-        brand_color: brandColor.value,
-        font_family: fontFamily.value,
-        voice_preference: voice.value
+        brand_color: document.getElementById('brandColor').value,
+        font_family: document.getElementById('fontFamily').value,
+        voice_preference: document.getElementById('voice').value
       };
 
-      const res = await fetch(`${API_BASE}/v1/onboarding/branding`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(payload)
-      });
+      try {
+        const res = await fetch(`${API_BASE}/v1/onboarding/branding`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
 
-      nextStep();
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          console.error("Save Branding Error:", res.status, errData);
+          return alert(`Failed to save branding: ${errData.detail || 'Server error ' + res.status}`);
+        }
+
+        nextStep();
+      } catch (error) {
+        console.error("Network Error:", error);
+        alert("Network error. Please check your internet connection.");
+      }
     }
 
     function logout() {

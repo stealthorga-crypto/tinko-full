@@ -5,6 +5,7 @@ from app.deps import get_db
 from app import models
 from app.services.smart_router import smart_router
 import os
+import stripe
 
 router = APIRouter()
 
@@ -119,26 +120,48 @@ def recovery_page(token: str, db: Session = Depends(get_db)):
         
     elif provider == "stripe":
         publishable_key = creds.get('publishable_key', 'pk_test_missing')
-        # For Stripe, we usually need a ClientSecret from backend meant for Elements.
-        # But for this V1 SmartRouter, we might assume Checkout or Payment Links.
-        # Since we are in a 'Recoveries' flow, we likely need to Create a Payment Intent on the fly or use pre-created one.
-        # SIMPLIFICATION FOR V1: Redirect to a Stripe Checkout URL if available, or just show alert that "Stripe integration requires ClientSecret".
+        secret_key = creds.get('secret_key')
         
-        # NOTE: Real Stripe integration requires creating a session on backend first.
-        # We will assume for this 'SmartRouter' demo that we just trigger a mock flow or redirect.
+        # Initialize Stripe Session (Server-Side)
+        session_id = None
+        if secret_key:
+             try:
+                 stripe.api_key = secret_key
+                 
+                 # Create Checkout Session
+                 checkout_session = stripe.checkout.Session.create(
+                    payment_method_types=['card'],
+                    line_items=[{
+                        'price_data': {
+                            'currency': currency.lower(),
+                            'product_data': {
+                                'name': f"Payment to {merchant_name}",
+                                'description': f"Recovery for {txn.transaction_ref}",
+                            },
+                            'unit_amount': int(txn.amount), # Amount in smallest unit
+                        },
+                        'quantity': 1,
+                    }],
+                    mode='payment',
+                    success_url=f"https://tinko.in/pay/success?id={txn.id}&provider=stripe",
+                    cancel_url=f"https://tinko.in/pay/retry/{token}",
+                    client_reference_id=str(txn.id),
+                    customer_email=customer_email if customer_email else None,
+                 )
+                 session_id = checkout_session.id
+             except Exception as e:
+                 print(f"Stripe Session Creation Failed: {e}")
         
         html_script += f"""
             var stripe = Stripe('{publishable_key}');
             
             document.getElementById('pay-btn').onclick = function(e){{
-                // In real implementation: Call backend to create Checkout Session -> get ID -> redirectToCheckout
-                // Check if we have a session ID in transaction?
-                var sessionId = "{txn.gateway_order_id or ''}";
+                var sessionId = "{session_id or ''}";
                 
-                if (sessionId && sessionId.startsWith('cs_')) {{
+                if (sessionId) {{
                      stripe.redirectToCheckout({{ sessionId: sessionId }});
                 }} else {{
-                     alert("Stripe Checkout Session not initialized. (Dev Note: Need backend to create session first)");
+                     alert("Stripe configuration error: Could not create checkout session.");
                 }}
             }}
         """
