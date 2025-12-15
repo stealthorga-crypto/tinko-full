@@ -14,6 +14,7 @@ def fix_db_schema(db: Session = Depends(get_db)):
     try:
         # Array of ALTER statements to run safely
         statements = [
+            "ALTER TABLE onboarding_status ADD COLUMN IF NOT EXISTS status VARCHAR DEFAULT 'started';",
             "ALTER TABLE onboarding_status ADD COLUMN IF NOT EXISTS api_key VARCHAR;",
             "ALTER TABLE onboarding_status ADD COLUMN IF NOT EXISTS secret_key VARCHAR;",
             "ALTER TABLE onboarding_status ADD COLUMN IF NOT EXISTS gateway VARCHAR;",
