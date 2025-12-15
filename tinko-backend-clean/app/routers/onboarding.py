@@ -151,12 +151,12 @@ def save_business_info(
 ):
     record = (
         db.query(OnboardingStatus)
-        .filter(OnboardingStatus.user_id == user.id)
+        .filter(OnboardingStatus.user_id == str(user.id))
         .first()
     )
 
     if not record:
-        record = OnboardingStatus(user_id=user.id, status="not_started")
+        record = OnboardingStatus(user_id=str(user.id), status="not_started")
         db.add(record)
 
     # Save business info (add these columns in model if missing)

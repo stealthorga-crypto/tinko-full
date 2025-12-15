@@ -22,7 +22,7 @@ def save_credentials(
     user=Depends(get_current_user)
 ):
     record = db.query(OnboardingStatus).filter(
-        OnboardingStatus.user_id == user.id
+        OnboardingStatus.user_id == str(user.id)
     ).first()
 
     if not record:

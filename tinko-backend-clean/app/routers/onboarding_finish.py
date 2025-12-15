@@ -13,7 +13,7 @@ def finish_onboarding(
     user = Depends(get_current_user)
 ):
     record = db.query(OnboardingStatus).filter(
-        OnboardingStatus.user_id == user.id
+        OnboardingStatus.user_id == str(user.id)
     ).first()
 
     if not record or record.status != "credentials_saved":
