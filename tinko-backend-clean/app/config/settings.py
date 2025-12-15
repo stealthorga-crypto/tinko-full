@@ -88,7 +88,7 @@ class Settings(BaseSettings):
     # Security
     BCRYPT_ROUNDS: int = 12
     
-    @field_validator("ALLOWED_ORIGINS")
+    @field_validator("ALLOWED_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v):
         if isinstance(v, str):

@@ -13,7 +13,7 @@ def finish_onboarding(
     user = Depends(get_current_user)
 ):
     record = db.query(OnboardingStatus).filter(
-        OnboardingStatus.user_id == user.user_id
+        OnboardingStatus.user_id == user.id
     ).first()
 
     if not record or record.status != "credentials_saved":
@@ -32,7 +32,7 @@ def finish_onboarding(
     db.refresh(org)
 
     # Attach user to org
-    user_row = db.query(User).filter(User.id == user.user_id).first()
+    user_row = db.query(User).filter(User.id == user.id).first()
     user_row.org_id = org.id
     db.commit()
 
