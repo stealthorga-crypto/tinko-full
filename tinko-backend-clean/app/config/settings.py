@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     ALLOWED_ORIGINS: List[str] = [
         "http://localhost:3000",
         "http://localhost:3001",
+        "https://tinko.in",
+        "https://www.tinko.in",
         "https://stealth-tinko-prod-app-1762804410.azurewebsites.net"
     ]
     
