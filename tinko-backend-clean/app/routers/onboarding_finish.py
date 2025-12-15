@@ -5,7 +5,7 @@ from app.deps import get_db, get_current_user
 from app.onboarding_models.onboarding import OnboardingStatus
 from app.models import Organization, User
 
-router = APIRouter(prefix="/v1/onboarding", tags=["Onboarding"])
+router = APIRouter(tags=["Onboarding"])
 
 @router.post("/finish")
 def finish_onboarding(

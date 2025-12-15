@@ -37,7 +37,6 @@ from app.routers import (
     gateways,
     pay,
     razorpay_oauth,
-    razorpay_oauth,
     recoveries_test,
     branding,
     demo,
@@ -164,9 +163,9 @@ app.include_router(admin_db.router, prefix="/admin/db", tags=["Admin DB"])
 app.include_router(early_access.router, prefix="/v1/early-access", tags=["Early Access"])
 
 # ONBOARDING
-app.include_router(onboarding, prefix="/v1/onboarding", tags=["Onboarding"])
-app.include_router(onboarding_credentials, prefix="/v1/onboarding", tags=["Onboarding"])
-app.include_router(onboarding_finish, prefix="/v1/onboarding", tags=["Onboarding"])
+app.include_router(onboarding.router, prefix="/v1/onboarding", tags=["Onboarding"])
+app.include_router(onboarding_credentials.router, prefix="/v1/onboarding", tags=["Onboarding"])
+app.include_router(onboarding_finish.router, prefix="/v1/onboarding", tags=["Onboarding"])
 
 # GATEWAYS
 app.include_router(gateways.router, prefix="/v1/gateways", tags=["Gateways"])
