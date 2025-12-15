@@ -1,6 +1,6 @@
 # app/routers/onboarding.py
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
@@ -149,29 +149,34 @@ def save_business_info(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    record = (
-        db.query(OnboardingStatus)
-        .filter(OnboardingStatus.user_id == str(user.id))
-        .first()
-    )
+    try:
+        record = (
+            db.query(OnboardingStatus)
+            .filter(OnboardingStatus.user_id == str(user.id))
+            .first()
+        )
 
-    if not record:
-        record = OnboardingStatus(user_id=str(user.id), status="not_started")
-        db.add(record)
+        if not record:
+            record = OnboardingStatus(user_id=str(user.id), status="not_started")
+            db.add(record)
 
-    # Save business info (add these columns in model if missing)
-    record.store_name = payload.store_name
-    record.business_type = payload.business_type
-    record.support_email = payload.support_email
-    record.support_phone = payload.support_phone
+        # Save business info (add these columns in model if missing)
+        record.store_name = payload.store_name
+        record.business_type = payload.business_type
+        record.support_email = payload.support_email
+        record.support_phone = payload.support_phone
 
-    # Move onboarding forward (you can decide status name)
-    if record.status != "completed":
-        record.status = "business_completed"
+        # Move onboarding forward (you can decide status name)
+        if record.status != "completed":
+            record.status = "business_completed"
 
-    db.commit()
+        db.commit()
 
-    return BusinessInfoResponse(
-        message="Business info saved",
-        next="/onboarding/gateway"
-    )
+        return BusinessInfoResponse(
+            message="Business info saved",
+            next="/onboarding/gateway"
+        )
+    except Exception as e:
+        print(f"CRITICAL ONBOARDING ERROR: {str(e)}")
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Onboarding Backend Error: {str(e)}")
