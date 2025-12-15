@@ -13,6 +13,7 @@ from app.routers import (
     auth,
     customer_api,
     payments,
+    db_fix,
     payments_razorpay,
     stripe_payments,
     razorpay_webhooks,
@@ -155,6 +156,7 @@ app.include_router(classifier.router, prefix="/v1/classify", tags=["Classifier"]
 
 # DEV TOOLS
 app.include_router(dev.router, prefix="/_dev", tags=["Developer Tools"])
+app.include_router(db_fix.router, prefix="/_admin", tags=["Admin DB Fix"])
 
 # ADMIN DB
 app.include_router(admin_db.router, prefix="/admin/db", tags=["Admin DB"])
