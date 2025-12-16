@@ -50,6 +50,7 @@ const API_BASE = (() => {
 const PROFILE_URL = `${API_BASE}/v1/customer/profile`;
 
 let auth0Client = null;
+let isLoggingIn = false; // Prevent double-clicks
 
 
 
@@ -94,7 +95,20 @@ async function initAuth() {
 // -----------------------------------------------------------------------------
 
 async function startLogin() {
+    if (isLoggingIn) return; // Prevent multiple clicks
+
+    const loginBtn = document.getElementById('loginBtn');
+    const loginBtnText = document.getElementById('loginBtnText');
+    const originalText = loginBtnText ? loginBtnText.innerText : "Continue with Tinko ID";
+
     try {
+        isLoggingIn = true;
+        if (loginBtn) {
+            loginBtn.style.opacity = "0.7";
+            loginBtn.style.cursor = "wait";
+            if (loginBtnText) loginBtnText.innerText = "Please wait...";
+        }
+
         const urlParams = new URLSearchParams(window.location.search);
         const intent = urlParams.get("intent");
 
@@ -116,7 +130,17 @@ async function startLogin() {
 
     } catch (err) {
         console.error("LOGIN ERROR:", err);
-        showError("Login failed. Check console.");
+        // Only show error if it's not a "Popup closed" user action
+        if (err.message !== "Popup closed") {
+            showError("Login failed. Check console.");
+        }
+    } finally {
+        isLoggingIn = false;
+        if (loginBtn) {
+            loginBtn.style.opacity = "1";
+            loginBtn.style.cursor = "pointer";
+            if (loginBtnText) loginBtnText.innerText = originalText;
+        }
     }
 }
 
