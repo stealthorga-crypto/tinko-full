@@ -87,62 +87,43 @@ def gateway_callback(provider: str, code: str, state: str, db: Session = Depends
     # For now, we return a simple HTML success message
     return {"status": "success", "message": f"Connected to {provider} successfully!"}
 
-@router.post("/verify")
-def verify_manual_gateway(config: ManualGatewayConfig, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+@router.post("/manual-connect")
+def manual_connect_gateway(config: ManualGatewayConfig, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """
-    Verifies and saves manually entered API keys.
+    Manually connects a gateway (Test Mode).
+    Bypasses Easy Connect for testing purposes.
     """
     if not current_user.org_id:
         raise HTTPException(status_code=400, detail="User does not belong to an organization.")
 
-    # TODO: Implement actual ping/verification logic here based on gateway type
-    # For now, we assume keys are valid if they are not empty
     if not config.key_id or not config.key_secret:
-        raise HTTPException(status_code=400, detail="Invalid credentials.")
+        raise HTTPException(status_code=400, detail="Invalid credentials. Key ID and Secret are required.")
 
     org = db.query(Organization).filter(Organization.id == current_user.org_id).first()
     if not org:
         raise HTTPException(status_code=404, detail="Organization not found.")
 
+    # Gateway Name & Mode
+    provider = config.gateway.lower()
+    mode = "test" 
+
+    # Prepare Credentials
     creds = org.gateway_credentials or {}
-    creds[config.gateway.lower()] = {
+    creds[provider] = {
         "auth_type": "manual",
         "key_id": config.key_id,
-        "key_secret": config.key_secret # In prod, encrypt this!
+        "key_secret": config.key_secret, # TODO: Encrypt in production
+        "mode": mode,
+        "is_active": True
     }
 
+    # Update payment_gateways list
     gateways = org.payment_gateways or []
-    gw_name = config.gateway.lower()
-    if gw_name not in gateways:
-        gateways.append(gw_name)
+    if provider not in gateways:
+        gateways.append(provider)
         org.payment_gateways = gateways
 
     org.gateway_credentials = creds
     db.commit()
 
-    # Sync to MerchantCredentials Table (for recovery flow)
-    from app.models import MerchantCredentials
-    
-    # Check if exists
-    mc = db.query(MerchantCredentials).filter(
-        MerchantCredentials.merchant_id == org.id,
-        MerchantCredentials.gateway == config.gateway.lower()
-    ).first()
-
-    if not mc:
-        mc = MerchantCredentials(
-            merchant_id=org.id,
-            gateway=config.gateway.lower(),
-            key_id=config.key_id,
-            key_secret=config.key_secret,
-            is_active=True
-        )
-        db.add(mc)
-    else:
-        mc.key_id = config.key_id
-        mc.key_secret = config.key_secret
-        mc.is_active = True
-    
-    db.commit()
-
-    return {"status": "success", "message": f"Connected to {config.gateway} successfully!"}
+    return {"status": "success", "message": f"Connected to {provider} (Test Mode) successfully!"}
