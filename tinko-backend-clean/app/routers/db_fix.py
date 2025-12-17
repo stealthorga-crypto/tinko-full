@@ -24,7 +24,9 @@ def fix_db_schema(db: Session = Depends(get_db)):
             "ALTER TABLE onboarding_status ADD COLUMN IF NOT EXISTS support_phone VARCHAR;",
             "ALTER TABLE onboarding_status ADD COLUMN IF NOT EXISTS brand_color VARCHAR;",
             "ALTER TABLE onboarding_status ADD COLUMN IF NOT EXISTS font_family VARCHAR;",
-            "ALTER TABLE onboarding_status ADD COLUMN IF NOT EXISTS voice_preference VARCHAR;"
+            "ALTER TABLE onboarding_status ADD COLUMN IF NOT EXISTS voice_preference VARCHAR;",
+            # Fix UUID mismatch - convert to VARCHAR to support integer IDs ('40')
+            "ALTER TABLE onboarding_status ALTER COLUMN user_id TYPE VARCHAR;"
         ]
 
         results = []
