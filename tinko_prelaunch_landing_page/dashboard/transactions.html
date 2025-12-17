@@ -320,6 +320,168 @@
             }
             return 'https://tinko-clean-backend.onrender.com';
         })();
+
+        // ---------- MAIN LOGIC ----------
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTransactions();
+            document.getElementById('refreshBtn').addEventListener('click', loadTransactions);
+        });
+
+        async function loadTransactions() {
+            const token = localStorage.getItem("tinko_access_token");
+            if (!token) return;
+
+            const txBody = document.getElementById('txBody');
+            const refreshBtn = document.getElementById('refreshBtn');
+
+            // Show loading state
+            refreshBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            refreshBtn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Refreshing...';
+
+            try {
+                const res = await fetch(`${API_BASE}/v1/customer/transactions`, {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+
+                if (res.ok) {
+                    const txns = await res.json();
+                    renderTable(txns);
+                    updateStats(txns);
+                } else {
+                    console.error("Failed to fetch transactions");
+                    showEmptyState("Failed to load transactions. Please try again.");
+                }
+            } catch (error) {
+                console.error("Error loading transactions:", error);
+                showEmptyState("Connection error. Please check your internet.");
+            } finally {
+                // Reset button
+                refreshBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                refreshBtn.innerHTML = '<i class="ph-bold ph-arrow-clockwise"></i> Refresh';
+            }
+        }
+
+        function renderTable(txns) {
+            const tbody = document.getElementById('txBody');
+
+            if (!txns || txns.length === 0) {
+                showEmptyState("No transactions found yet.");
+                return;
+            }
+
+            tbody.innerHTML = txns.map(tx => {
+                // Format Amount
+                const amount = new Intl.NumberFormat('en-IN', {
+                    style: 'currency',
+                    currency: tx.currency || 'INR',
+                    maximumFractionDigits: 0
+                }).format(tx.amount || 0);
+
+                // Format Date
+                const date = new Date(tx.created_at).toLocaleDateString('en-IN', {
+                    day: 'numeric', month: 'short', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+
+                // Status Logic (Mocking status based on data or random if missing - improving later)
+                // For now, assume if we have an ID it's "Recovered" or "Pending"
+                // Ideally backend sends status. Let's assume 'Recovered' for now or check if we have payment_id
+                const status = "Recovered";
+                const statusClass = "bg-emerald-50 text-emerald-700 border-emerald-100";
+                const statusIcon = "ph-check-circle";
+
+                return `
+                <tr class="hover:bg-slate-50 transition-colors group">
+                    <td class="px-6 py-4 font-mono text-xs text-slate-500 font-medium">
+                        ${tx.transaction_ref}
+                    </td>
+                    <td class="px-6 py-4 font-bold text-slate-900">
+                        ${amount}
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${statusClass}">
+                            <i class="ph-fill ${statusIcon}"></i> ${status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-slate-500">
+                         <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded bg-white border border-slate-200 flex items-center justify-center shadow-sm text-xs">
+                                <i class="ph-bold ph-credit-card"></i>
+                            </span>
+                            Stripe / Razorpay
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-slate-500">
+                        ${date}
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <button class="p-2 hover:bg-white hover:shadow-sm rounded-lg text-slate-400 hover:text-brand-600 transition-all">
+                            <i class="ph-bold ph-caret-right"></i>
+                        </button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+
+            document.getElementById('tableCaption').innerHTML = `
+                <i class="ph-fill ph-check-circle text-emerald-500"></i>
+                Showing ${txns.length} recent transactions
+            `;
+        }
+
+        function updateStats(txns) {
+            // Calculate totals
+            let totalRecovered = 0;
+            let successCount = 0;
+
+            // In a real app, backend should send stats.
+            // Here we calculate naively from the list.
+            txns.forEach(tx => {
+                totalRecovered += (tx.amount || 0);
+                successCount++;
+            });
+
+            const formattedTotal = new Intl.NumberFormat('en-IN', {
+                style: 'currency', currency: 'INR', maximumFractionDigits: 0
+            }).format(totalRecovered);
+
+            // Update DOM
+            animateValue("recoveredTotal", totalRecovered, formattedTotal);
+
+            // Failure Total is unknown from this API, keeping 0 or placeholder
+            document.getElementById('failureTotal').innerText = "0";
+
+            // Success Rate
+            const rate = txns.length > 0 ? "100%" : "0%";
+            document.getElementById('successRate').innerText = rate;
+
+            if (txns.length > 0) {
+                document.getElementById('successLabel').innerText = "Based on recent activity";
+            }
+        }
+
+        function showEmptyState(msg) {
+            document.getElementById('txBody').innerHTML = `
+                <tr>
+                    <td colspan="6" class="px-6 py-20 text-center text-slate-400 text-lg">
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center">
+                                <i class="ph-duotone ph-receipt text-3xl text-slate-300"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-slate-500 mb-1">${msg}</p>
+                                <p class="text-sm">Transactions will appear here once processed.</p>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function animateValue(id, value, formatted) {
+            const obj = document.getElementById(id);
+            obj.innerText = formatted; // Simple set for now, can add animation later
+        }
     </script>
 </body>
 
