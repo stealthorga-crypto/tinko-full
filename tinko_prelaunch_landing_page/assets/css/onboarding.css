@@ -1,0 +1,335 @@
+/* ==========================================================================
+   TINKO ONBOARDING — ISOLATED STYLES
+   Scope: .tinko-onboarding
+   Do NOT modify global styles.
+   ========================================================================== */
+
+/* Root Scope */
+.tinko-onboarding {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+    background-color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Layout: Split Screen */
+.tinko-onboarding .split-layout {
+    display: flex;
+    flex-direction: column;
+    /* Mobile first */
+    min-height: 100vh;
+}
+
+@media (min-width: 1024px) {
+    .tinko-onboarding .split-layout {
+        flex-direction: row;
+    }
+}
+
+/* Left Panel: Setup Form */
+.tinko-onboarding .panel-left {
+    flex: 1;
+    padding: 2rem;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow-y: auto;
+    border-right: 1px solid #e2e8f0;
+}
+
+@media (min-width: 1024px) {
+    .tinko-onboarding .panel-left {
+        max-width: 50%;
+        padding: 4rem;
+    }
+}
+
+/* Right Panel: Live Preview */
+.tinko-onboarding .panel-right {
+    flex: 1;
+    background-color: #f1f5f9;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+    .tinko-onboarding .panel-right {
+        max-width: 50%;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+    }
+}
+
+/* Form Styles (Scoped) */
+.tinko-onboarding h1 {
+    font-size: 1.875rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: #0f172a;
+}
+
+.tinko-onboarding h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    color: #334155;
+}
+
+.tinko-onboarding .subtitle {
+    font-size: 1rem;
+    color: #64748b;
+    margin-bottom: 2rem;
+}
+
+.tinko-onboarding .form-group {
+    margin-bottom: 1.5rem;
+}
+
+.tinko-onboarding label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #475569;
+    margin-bottom: 0.5rem;
+}
+
+.tinko-onboarding input[type="text"],
+.tinko-onboarding input[type="email"],
+.tinko-onboarding select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    background: white;
+    color: #1e293b;
+}
+
+.tinko-onboarding input:focus,
+.tinko-onboarding select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Gateway Selection Cards */
+.tinko-onboarding .gateway-grid {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.tinko-onboarding .gateway-option {
+    flex: 1;
+    min-width: 120px;
+    position: relative;
+}
+
+.tinko-onboarding .gateway-option input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 100%;
+    width: 100%;
+    z-index: 10;
+}
+
+.tinko-onboarding .gateway-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    text-align: center;
+    transition: all 0.2s;
+    background: white;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.tinko-onboarding .gateway-option input:checked+.gateway-card {
+    border-color: #3b82f6;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+.tinko-onboarding .gateway-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: #64748b;
+}
+
+.tinko-onboarding input:checked+.gateway-card .gateway-icon {
+    color: #2563eb;
+}
+
+/* Tone Selection */
+.tinko-onboarding .tone-options {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.tinko-onboarding .tone-btn {
+    padding: 0.5rem 1rem;
+    border: 1px solid #e2e8f0;
+    background: white;
+    border-radius: 2rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tinko-onboarding .tone-btn.active {
+    background-color: #0f172a;
+    color: white;
+    border-color: #0f172a;
+}
+
+/* Color Picker */
+.tinko-onboarding .color-grid {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.tinko-onboarding .color-swatch {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 0 0 1px #cbd5e1;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.tinko-onboarding .color-swatch:hover {
+    transform: scale(1.1);
+}
+
+.tinko-onboarding .color-swatch.active {
+    box-shadow: 0 0 0 2px #3b82f6;
+}
+
+/* Action Buttons */
+.tinko-onboarding .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 1rem;
+    background-color: #0f172a;
+    color: white;
+    border: none;
+    border-radius: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 2rem;
+}
+
+.tinko-onboarding .btn-primary:hover {
+    background-color: #1e293b;
+}
+
+/* Preview Card Styles */
+.tinko-onboarding .preview-label {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+    margin-bottom: 1rem;
+}
+
+.tinko-onboarding .message-card {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    max-width: 440px;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    border: 1px solid #e5e7eb;
+}
+
+.tinko-onboarding .msg-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #f3f4f6;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.tinko-onboarding .msg-body {
+    padding: 1.5rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #374151;
+}
+
+.tinko-onboarding .msg-product {
+    margin: 1.25rem 0;
+    background: #f9fafb;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border: 1px solid #f3f4f6;
+}
+
+.tinko-onboarding .product-thumbnail {
+    width: 48px;
+    height: 48px;
+    background: #e5e7eb;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    font-size: 0.75rem;
+}
+
+.tinko-onboarding .msg-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 0.875rem;
+    background-color: #0f172a;
+    /* Default, overridden by JS */
+    color: white;
+    text-decoration: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+}
+
+.tinko-onboarding .msg-footer {
+    padding: 1rem 1.5rem;
+    background: #f8fafc;
+    border-top: 1px solid #f3f4f6;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    text-align: center;
+}
+
+.tinko-onboarding .highlight {
+    background-color: rgba(254, 215, 170, 0.3);
+    padding: 0 2px;
+    border-radius: 2px;
+    transition: all 0.3s;
+}
