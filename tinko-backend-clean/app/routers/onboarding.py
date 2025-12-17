@@ -43,6 +43,17 @@ class BusinessInfoResponse(BaseModel):
     next: str
 
 
+class BrandingRequest(BaseModel):
+    brand_color: str
+    font_family: str
+    voice_preference: str
+
+
+class BrandingResponse(BaseModel):
+    message: str
+    next: str
+
+
 # -------------------------------------------------------------------
 # Routes
 # -------------------------------------------------------------------
@@ -68,7 +79,7 @@ def get_onboarding_status(
     if not record:
         return OnboardingStatusResponse(
             status="not_started",
-            next="/onboarding/gateway",
+            next="/onboarding/business",
         )
 
     if record.status == "completed":
@@ -77,89 +88,33 @@ def get_onboarding_status(
             next="/dashboard",
         )
 
+    if record.status == "business_completed":
+        return OnboardingStatusResponse(
+            status="business_completed",
+            next="/onboarding/branding",
+        )
+
+    if record.status == "branding_completed":
+        return OnboardingStatusResponse(
+            status="branding_completed",
+            next="/onboarding/gateway",
+        )
+
     if record.status == "gateway_selected":
         return OnboardingStatusResponse(
             status="gateway_selected",
             next="/onboarding/credentials",
         )
 
-    if record.status == "credentials_completed":
-        return OnboardingStatusResponse(
-            status="credentials_completed",
-            next="/onboarding/finish",
-        )
-
     return OnboardingStatusResponse(
-        status=record.status or "not_started",
-        next="/onboarding/gateway",
+        status=record.status,
+        next="/onboarding/business",
     )
 
 
-@router.post("/gateway", response_model=GatewaySelectResponse)
-def select_gateway(
-    payload: GatewaySelectRequest,
-    db: Session = Depends(get_db),
-    user=Depends(get_current_user),
-):
-    # 🔐 Defensive guard
-    if not getattr(user, "uuid", None):
-        raise HTTPException(
-            status_code=401,
-            detail="User UUID missing (auth sub not available)",
-        )
-
-    record = (
-        db.query(OnboardingStatus)
-        .filter(OnboardingStatus.user_id == user.uuid)
-        .first()
-    )
-
-    if not record:
-        record = OnboardingStatus(
-            user_id=user.uuid,
-            gateway=payload.gateway,
-            status="gateway_selected",
-        )
-        db.add(record)
-    else:
-        if record.status == "completed":
-            return GatewaySelectResponse(
-                message="Onboarding already completed",
-                next="/dashboard",
-            )
-
-        record.gateway = payload.gateway
-        record.status = "gateway_selected"
-
-    db.commit()
-
-    return GatewaySelectResponse(
-        message="Gateway saved successfully",
-        next="/onboarding/credentials",
-    )
-
-
-@router.post("/preview", response_model=EmailPreviewResponse)
-async def preview_recovery_email(
-    payload: EmailPreviewRequest,
-):
-    """
-    Generates a real-time preview of the recovery email based on user input.
-    Public endpoint (used for landing page demo).
-    """
-    result = await generate_recovery_email(
-        business_name=payload.business_name,
-        business_type=payload.business_type,
-        product_description=payload.product_description,
-        voice_preference=payload.voice_preference,
-        customer_name=payload.customer_name,
-    )
-
-    return EmailPreviewResponse(
-        subject=result.get("subject", ""),
-        body=result.get("body", ""),
-    )
-
+# -------------------------------------------------------------------
+# Business Info
+# -------------------------------------------------------------------
 
 @router.post("/business", response_model=BusinessInfoResponse)
 def save_business_info(
@@ -167,7 +122,6 @@ def save_business_info(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    # 🔐 Defensive guard
     if not getattr(user, "uuid", None):
         raise HTTPException(
             status_code=401,
@@ -192,21 +146,127 @@ def save_business_info(
         record.business_type = payload.business_type
         record.support_email = payload.support_email
         record.support_phone = payload.support_phone
-
-        if record.status != "completed":
-            record.status = "business_completed"
+        record.status = "business_completed"
 
         db.commit()
 
         return BusinessInfoResponse(
             message="Business info saved",
-            next="/onboarding/gateway",
+            next="/onboarding/branding",
         )
 
     except Exception as e:
-        print(f"CRITICAL ONBOARDING ERROR: {str(e)}")
         db.rollback()
         raise HTTPException(
             status_code=500,
             detail=f"Onboarding Backend Error: {str(e)}",
         )
+
+
+# -------------------------------------------------------------------
+# Branding & Voice
+# -------------------------------------------------------------------
+
+@router.post("/branding", response_model=BrandingResponse)
+def save_branding(
+    payload: BrandingRequest,
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+):
+    if not getattr(user, "uuid", None):
+        raise HTTPException(
+            status_code=401,
+            detail="User UUID missing (auth sub not available)",
+        )
+
+    record = (
+        db.query(OnboardingStatus)
+        .filter(OnboardingStatus.user_id == user.uuid)
+        .first()
+    )
+
+    if not record:
+        record = OnboardingStatus(
+            user_id=user.uuid,
+            status="not_started",
+        )
+        db.add(record)
+
+    record.brand_color = payload.brand_color
+    record.font_family = payload.font_family
+    record.voice_preference = payload.voice_preference
+    record.status = "branding_completed"
+
+    db.commit()
+
+    return BrandingResponse(
+        message="Branding saved",
+        next="/onboarding/gateway",
+    )
+
+
+# -------------------------------------------------------------------
+# Gateway Selection
+# -------------------------------------------------------------------
+
+@router.post("/gateway", response_model=GatewaySelectResponse)
+def select_gateway(
+    payload: GatewaySelectRequest,
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+):
+    if not getattr(user, "uuid", None):
+        raise HTTPException(
+            status_code=401,
+            detail="User UUID missing (auth sub not available)",
+        )
+
+    record = (
+        db.query(OnboardingStatus)
+        .filter(OnboardingStatus.user_id == user.uuid)
+        .first()
+    )
+
+    if not record:
+        record = OnboardingStatus(
+            user_id=user.uuid,
+            gateway=payload.gateway,
+            status="gateway_selected",
+        )
+        db.add(record)
+    else:
+        record.gateway = payload.gateway
+        record.status = "gateway_selected"
+
+    db.commit()
+
+    return GatewaySelectResponse(
+        message="Gateway saved successfully",
+        next="/onboarding/credentials",
+    )
+
+
+# -------------------------------------------------------------------
+# Live Message Preview (used by split-screen UI)
+# -------------------------------------------------------------------
+
+@router.post("/preview", response_model=EmailPreviewResponse)
+async def preview_recovery_email(
+    payload: EmailPreviewRequest,
+):
+    """
+    Generates a real-time preview of the recovery email
+    Merchant voice only. Tinko appears only as footer.
+    """
+    result = await generate_recovery_email(
+        business_name=payload.business_name,
+        business_type=payload.business_type,
+        product_description=payload.product_description,
+        voice_preference=payload.voice_preference,
+        customer_name=payload.customer_name,
+    )
+
+    return EmailPreviewResponse(
+        subject=result.get("subject", ""),
+        body=result.get("body", ""),
+    )
