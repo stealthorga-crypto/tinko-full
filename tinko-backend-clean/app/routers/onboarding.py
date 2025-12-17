@@ -2,15 +2,20 @@
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
+from typing import Optional
 
 from app.deps import get_db, get_current_user
 from app.onboarding_models.onboarding import OnboardingStatus
 from app.schemas_pkg.merchant import EmailPreviewRequest, EmailPreviewResponse
 from app.services.recovery_generator import generate_recovery_email
 
-router = APIRouter()   # ❗ NO prefix here – prefix is added in main.py
+router = APIRouter()  # prefix is added in main.py
 
+
+# -------------------------------------------------------------------
+# Schemas
+# -------------------------------------------------------------------
 
 class GatewaySelectRequest(BaseModel):
     gateway: str
@@ -22,9 +27,25 @@ class GatewaySelectResponse(BaseModel):
 
 
 class OnboardingStatusResponse(BaseModel):
-    status: str   # not_started / gateway_selected / credentials_completed / completed
-    next: str     # where frontend should navigate next
+    status: str
+    next: str
 
+
+class BusinessInfoRequest(BaseModel):
+    store_name: str
+    business_type: str
+    support_email: EmailStr
+    support_phone: str
+
+
+class BusinessInfoResponse(BaseModel):
+    message: str
+    next: str
+
+
+# -------------------------------------------------------------------
+# Routes
+# -------------------------------------------------------------------
 
 @router.get("/status", response_model=OnboardingStatusResponse)
 def get_onboarding_status(
@@ -33,25 +54,22 @@ def get_onboarding_status(
 ):
     record = (
         db.query(OnboardingStatus)
-        .filter(OnboardingStatus.user_id == user.id)
+        .filter(OnboardingStatus.user_id == user.id)  # ✅ UUID only
         .first()
     )
 
-    # No record = never started onboarding
     if not record:
         return OnboardingStatusResponse(
             status="not_started",
             next="/onboarding/gateway",
         )
 
-    # Fully done – existing customer → straight to dashboard
     if record.status == "completed":
         return OnboardingStatusResponse(
             status="completed",
             next="/dashboard",
         )
 
-    # Map intermediate states to correct next step
     if record.status == "gateway_selected":
         return OnboardingStatusResponse(
             status="gateway_selected",
@@ -64,7 +82,6 @@ def get_onboarding_status(
             next="/onboarding/finish",
         )
 
-    # Fallback – treat unknown as start
     return OnboardingStatusResponse(
         status=record.status or "not_started",
         next="/onboarding/gateway",
@@ -79,19 +96,18 @@ def select_gateway(
 ):
     record = (
         db.query(OnboardingStatus)
-        .filter(OnboardingStatus.user_id == user.user_id)
+        .filter(OnboardingStatus.user_id == user.id)  # ✅ UUID only
         .first()
     )
 
     if not record:
         record = OnboardingStatus(
-            user_id=user.user_id,
+            user_id=user.id,            # ✅ UUID only
             gateway=payload.gateway,
             status="gateway_selected",
         )
         db.add(record)
     else:
-        # 👇 IMPORTANT: if already completed, don't silently reset
         if record.status == "completed":
             return GatewaySelectResponse(
                 message="Onboarding already completed",
@@ -112,36 +128,24 @@ def select_gateway(
 @router.post("/preview", response_model=EmailPreviewResponse)
 async def preview_recovery_email(
     payload: EmailPreviewRequest,
-    # user=Depends(get_current_user), # 🔓 Made public for landing page demo
 ):
     """
     Generates a real-time preview of the recovery email based on user input.
+    Public endpoint (used for landing page demo).
     """
     result = await generate_recovery_email(
         business_name=payload.business_name,
         business_type=payload.business_type,
         product_description=payload.product_description,
         voice_preference=payload.voice_preference,
-        customer_name=payload.customer_name
+        customer_name=payload.customer_name,
     )
-    
+
     return EmailPreviewResponse(
         subject=result.get("subject", ""),
-        body=result.get("body", "")
+        body=result.get("body", ""),
     )
 
-from pydantic import BaseModel, EmailStr
-from typing import Optional
-
-class BusinessInfoRequest(BaseModel):
-    store_name: str
-    business_type: str
-    support_email: EmailStr
-    support_phone: str
-
-class BusinessInfoResponse(BaseModel):
-    message: str
-    next: str
 
 @router.post("/business", response_model=BusinessInfoResponse)
 def save_business_info(
@@ -152,21 +156,22 @@ def save_business_info(
     try:
         record = (
             db.query(OnboardingStatus)
-            .filter(OnboardingStatus.user_id == str(user.id))
+            .filter(OnboardingStatus.user_id == user.id)  # ✅ UUID only
             .first()
         )
 
         if not record:
-            record = OnboardingStatus(user_id=str(user.id), status="not_started")
+            record = OnboardingStatus(
+                user_id=user.id,        # ✅ UUID only
+                status="not_started",
+            )
             db.add(record)
 
-        # Save business info (add these columns in model if missing)
         record.store_name = payload.store_name
         record.business_type = payload.business_type
         record.support_email = payload.support_email
         record.support_phone = payload.support_phone
 
-        # Move onboarding forward (you can decide status name)
         if record.status != "completed":
             record.status = "business_completed"
 
@@ -174,9 +179,13 @@ def save_business_info(
 
         return BusinessInfoResponse(
             message="Business info saved",
-            next="/onboarding/gateway"
+            next="/onboarding/gateway",
         )
+
     except Exception as e:
         print(f"CRITICAL ONBOARDING ERROR: {str(e)}")
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Onboarding Backend Error: {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Onboarding Backend Error: {str(e)}",
+        )
