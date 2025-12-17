@@ -52,9 +52,16 @@ def get_onboarding_status(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
+    # 🔐 Defensive guard
+    if not getattr(user, "uuid", None):
+        raise HTTPException(
+            status_code=401,
+            detail="User UUID missing (auth sub not available)",
+        )
+
     record = (
         db.query(OnboardingStatus)
-        .filter(OnboardingStatus.user_id == user.id)  # ✅ UUID only
+        .filter(OnboardingStatus.user_id == user.uuid)
         .first()
     )
 
@@ -94,15 +101,22 @@ def select_gateway(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
+    # 🔐 Defensive guard
+    if not getattr(user, "uuid", None):
+        raise HTTPException(
+            status_code=401,
+            detail="User UUID missing (auth sub not available)",
+        )
+
     record = (
         db.query(OnboardingStatus)
-        .filter(OnboardingStatus.user_id == user.id)  # ✅ UUID only
+        .filter(OnboardingStatus.user_id == user.uuid)
         .first()
     )
 
     if not record:
         record = OnboardingStatus(
-            user_id=user.id,            # ✅ UUID only
+            user_id=user.uuid,
             gateway=payload.gateway,
             status="gateway_selected",
         )
@@ -153,16 +167,23 @@ def save_business_info(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
+    # 🔐 Defensive guard
+    if not getattr(user, "uuid", None):
+        raise HTTPException(
+            status_code=401,
+            detail="User UUID missing (auth sub not available)",
+        )
+
     try:
         record = (
             db.query(OnboardingStatus)
-            .filter(OnboardingStatus.user_id == user.id)  # ✅ UUID only
+            .filter(OnboardingStatus.user_id == user.uuid)
             .first()
         )
 
         if not record:
             record = OnboardingStatus(
-                user_id=user.id,        # ✅ UUID only
+                user_id=user.uuid,
                 status="not_started",
             )
             db.add(record)
